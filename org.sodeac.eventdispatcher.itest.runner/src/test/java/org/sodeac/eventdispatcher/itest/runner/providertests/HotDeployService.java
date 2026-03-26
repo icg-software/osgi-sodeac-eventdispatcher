@@ -11,27 +11,27 @@
 package org.sodeac.eventdispatcher.itest.runner.providertests;
 
 import org.sodeac.eventdispatcher.api.IQueueController;
-import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 import org.sodeac.eventdispatcher.api.IQueueService;
+import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 
 public class HotDeployService implements IQueueController, IQueueService
 {
 
-	private int count = 0;
+    private int count = 0;
 
-	@Override
-	public void run(IQueueTaskContext context)
-	{
-		this.count++;
-	}
-	
-	public void reset()
-	{
-		this.count = 0;
-	}
+    @Override
+    public void run(IQueueTaskContext context)
+    {
+        this.count++;
+    }
 
-	public int getCount()
-	{
-		return count;
-	}
+    public void reset()
+    {
+        this.count = 0;
+    }
+
+    public int getCount()
+    {
+        return count;
+    }
 }

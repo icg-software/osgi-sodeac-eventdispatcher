@@ -14,7 +14,9 @@ import org.sodeac.eventdispatcher.api.IMetrics;
 
 public interface IExtensibleMetrics extends IMetrics
 {
-	public boolean isEnabled();
-	public String getTaskId();
-	public IExtensibleQueue getQueue();
+    public boolean isEnabled();
+
+    public String getTaskId();
+
+    public IExtensibleQueue getQueue();
 }

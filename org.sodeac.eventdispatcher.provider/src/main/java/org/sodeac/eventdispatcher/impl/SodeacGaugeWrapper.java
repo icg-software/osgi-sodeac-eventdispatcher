@@ -16,45 +16,45 @@ import org.sodeac.eventdispatcher.extension.api.IExtensibleMetrics;
 
 import com.codahale.metrics.Gauge;
 
-public class SodeacGaugeWrapper<T> implements Gauge<T>,IGauge<T>,IExtensibleGauge<T>
+public class SodeacGaugeWrapper<T> implements Gauge<T>, IGauge<T>, IExtensibleGauge<T>
 {
-	private IGauge<T> gauge = null;
-	
-	private String key;
-	private String name;
-	private MetricImpl metrics;
-	
-	
-	public SodeacGaugeWrapper(IGauge<T> gauge,String key, String name, MetricImpl metric)
-	{
-		super();
-		this.gauge = gauge;
-		
-		this.key = key;
-		this.name = name;
-		this.metrics = metric;
-	}
-	@Override
-	public T getValue()
-	{
-		return this.gauge.getValue();
-	}
+    private IGauge<T> gauge = null;
 
-	@Override
-	public String getKey()
-	{
-		return this.key;
-	}
+    private String key;
+    private String name;
+    private MetricImpl metrics;
 
-	@Override
-	public IExtensibleMetrics getMetrics()
-	{
-		return this.metrics;
-	}
+    public SodeacGaugeWrapper(IGauge<T> gauge, String key, String name, MetricImpl metric)
+    {
+        super();
+        this.gauge = gauge;
 
-	@Override
-	public String getName()
-	{
-		return this.name;
-	}
+        this.key = key;
+        this.name = name;
+        this.metrics = metric;
+    }
+
+    @Override
+    public T getValue()
+    {
+        return this.gauge.getValue();
+    }
+
+    @Override
+    public String getKey()
+    {
+        return this.key;
+    }
+
+    @Override
+    public IExtensibleMetrics getMetrics()
+    {
+        return this.metrics;
+    }
+
+    @Override
+    public String getName()
+    {
+        return this.name;
+    }
 }

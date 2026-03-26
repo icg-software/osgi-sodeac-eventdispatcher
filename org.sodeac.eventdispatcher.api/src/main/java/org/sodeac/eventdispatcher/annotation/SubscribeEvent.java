@@ -23,11 +23,13 @@ import org.sodeac.eventdispatcher.api.EventType;
 @Documented
 @Retention(RUNTIME)
 @Target(TYPE)
-@EventDispatcherAnnotation(tag="org.sodeac.eventdispatcher.api.IEventDispatcher")
+@EventDispatcherAnnotation(tag = "org.sodeac.eventdispatcher.api.IEventDispatcher")
 @Repeatable(SubscribeEvents.class)
 public @interface SubscribeEvent
 {
-	String topic();
-	String filter() default "";
-	EventType eventType() default EventType.PublishedByEventAdmin;
+    String topic();
+
+    String filter() default "";
+
+    EventType eventType() default EventType.PublishedByEventAdmin;
 }

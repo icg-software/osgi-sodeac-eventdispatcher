@@ -15,7 +15,9 @@ import org.sodeac.eventdispatcher.api.IPropertyBlockModifyListener;
 
 public interface IExtensiblePropertyBlock extends IPropertyBlock
 {
-	public void addModifyListener(IPropertyBlockModifyListener listener);
-	public void removeModifyListener(IPropertyBlockModifyListener listener);
-	public void dispose();
+    public void addModifyListener(IPropertyBlockModifyListener listener);
+
+    public void removeModifyListener(IPropertyBlockModifyListener listener);
+
+    public void dispose();
 }

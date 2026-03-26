@@ -15,25 +15,25 @@ import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 
 public class BaseTimeOutJob implements IQueueTask
 {
-	private long sleepValue;
+    private long sleepValue;
 
-	public BaseTimeOutJob(long sleepValue)
-	{
-		super();
-		this.sleepValue = sleepValue;
-	}
+    public BaseTimeOutJob(long sleepValue)
+    {
+        super();
+        this.sleepValue = sleepValue;
+    }
 
-	@Override
-	public void run(IQueueTaskContext taskContext)
-	{
-		try
-		{
-			Thread.sleep(this.sleepValue);
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-	}
+    @Override
+    public void run(IQueueTaskContext taskContext)
+    {
+        try
+        {
+            Thread.sleep(this.sleepValue);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
 
 }

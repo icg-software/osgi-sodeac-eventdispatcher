@@ -10,35 +10,35 @@
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.components.base;
 
-import org.sodeac.eventdispatcher.api.ITaskControl;
 import org.sodeac.eventdispatcher.api.IPeriodicQueueTask;
 import org.sodeac.eventdispatcher.api.IQueue;
 import org.sodeac.eventdispatcher.api.IQueueTaskContext;
+import org.sodeac.eventdispatcher.api.ITaskControl;
 
 public class PeriodicTestJob implements IPeriodicQueueTask
 {
-	
-	private int counter = 0;
 
-	@Override
-	public void run(IQueueTaskContext taskContext)
-	{
-		IQueue queue = taskContext.getQueue();
-		ITaskControl taskControl = taskContext.getTaskControl();
-		
-		if(counter < 3)
-		{
-			counter++;
-			queue.signal("COUNTER_"+ counter);
-			return;
-		}
-		taskControl.setDone();
+    private int counter = 0;
 
-	}
+    @Override
+    public void run(IQueueTaskContext taskContext)
+    {
+        IQueue queue = taskContext.getQueue();
+        ITaskControl taskControl = taskContext.getTaskControl();
 
-	@Override
-	public long getPeriodicRepetitionInterval()
-	{
-		return 2000;
-	}
+        if(counter < 3)
+        {
+            counter++;
+            queue.signal("COUNTER_" + counter);
+            return;
+        }
+        taskControl.setDone();
+
+    }
+
+    @Override
+    public long getPeriodicRepetitionInterval()
+    {
+        return 2000;
+    }
 }

@@ -10,18 +10,18 @@
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.components.base;
 
-import org.sodeac.eventdispatcher.api.IQueueController;
 import org.sodeac.eventdispatcher.api.IOnQueueAttach;
 import org.sodeac.eventdispatcher.api.IQueue;
+import org.sodeac.eventdispatcher.api.IQueueController;
 
 public class BaseTestControllerByQueueType implements IQueueController, IOnQueueAttach
 {
 
-	@Override
-	public void onQueueAttach(IQueue queue)
-	{
-		// TODO Auto-generated method stub
+    @Override
+    public void onQueueAttach(IQueue queue)
+    {
+        // TODO Auto-generated method stub
 
-	}
+    }
 
 }

@@ -11,21 +11,21 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * An extension interface for {@link IQueueController} to consume notifications if signal is fired
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IOnQueueSignal extends IQueueController
 {
-	/**
-	 * This is fired, if a signal is fired for on a queue
-	 * <br>
-	 *  invoked and synchronized by queue worker
-	 * 
-	 * @param queue parent queue
-	 * @param signal fired signal
-	 */
-	public void onQueueSignal(IQueue queue, String signal);
+    /**
+     * This is fired, if a signal is fired for on a queue
+     * <br>
+     * invoked and synchronized by queue worker
+     *
+     * @param queue  parent queue
+     * @param signal fired signal
+     */
+    public void onQueueSignal(IQueue queue, String signal);
 }

@@ -15,18 +15,18 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class TracingObject
 {
-	public static final String PROPERTY_KEY_TRACING_OBJECT = "TRACING_OBJECT";
-	
-	public TracingObject()
-	{
-		super();
-		this.tracingEventList = new CopyOnWriteArrayList<>();//ArrayList<TracingEvent>();
-	}
-	
-	private List<TracingEvent> tracingEventList = null;
+    public static final String PROPERTY_KEY_TRACING_OBJECT = "TRACING_OBJECT";
 
-	public List<TracingEvent> getTracingEventList()
-	{
-		return tracingEventList;
-	}
+    public TracingObject()
+    {
+        super();
+        this.tracingEventList = new CopyOnWriteArrayList<>();// ArrayList<TracingEvent>();
+    }
+
+    private List<TracingEvent> tracingEventList = null;
+
+    public List<TracingEvent> getTracingEventList()
+    {
+        return tracingEventList;
+    }
 }

@@ -10,10 +10,9 @@
  *******************************************************************************/
 package org.sodeac.eventdispatcher.api;
 
-
 /**
  * Queue components are services bounded to any number of {@link IQueue}.
- * 
+ *
  * @author Sebastian Palarus *
  */
 public interface IQueueComponent

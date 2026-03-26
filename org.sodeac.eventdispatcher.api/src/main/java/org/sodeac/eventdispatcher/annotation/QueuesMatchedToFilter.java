@@ -20,8 +20,8 @@ import java.lang.annotation.Target;
 @Documented
 @Retention(RUNTIME)
 @Target(TYPE)
-@EventDispatcherAnnotation(tag="org.sodeac.eventdispatcher.api.IEventDispatcher")
+@EventDispatcherAnnotation(tag = "org.sodeac.eventdispatcher.api.IEventDispatcher")
 public @interface QueuesMatchedToFilter
 {
-	QueueMatchedToFilter[] value();
+    QueueMatchedToFilter[] value();
 }

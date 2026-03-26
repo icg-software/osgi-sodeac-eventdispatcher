@@ -12,45 +12,45 @@ package org.sodeac.eventdispatcher.common.queueservice;
 
 import org.osgi.service.component.annotations.Component;
 import org.sodeac.eventdispatcher.api.EventDispatcherConstants;
-import org.sodeac.eventdispatcher.api.ITaskControl;
 import org.sodeac.eventdispatcher.api.IPropertyBlock;
 import org.sodeac.eventdispatcher.api.IQueue;
-import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 import org.sodeac.eventdispatcher.api.IQueueService;
+import org.sodeac.eventdispatcher.api.IQueueTaskContext;
+import org.sodeac.eventdispatcher.api.ITaskControl;
 
 @Component
-(
-	service=IQueueService.class,
-	property=
-	{
-		EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER+"="+"(org.sodeac.eventdispatcher.common.queueservice.TimeOutServiceAdapter=*)",
-		EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL+"= 108000",
-		EventDispatcherConstants.PROPERTY_SERVICE_ID+"=" + TimeOutService.SERVICE_ID
-	}
-)
+        (
+                service = IQueueService.class,
+                property =
+                        {
+                                EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER + "=" + "(org.sodeac.eventdispatcher.common.queueservice.TimeOutServiceAdapter=*)",
+                                EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL + "= 108000",
+                                EventDispatcherConstants.PROPERTY_SERVICE_ID + "=" + TimeOutService.SERVICE_ID
+                        }
+        )
 public class TimeOutService implements IQueueService
 {
-	
-	public static final String SERVICE_ID = "org.sodeac.eventdispatcher.common.queueservice.timeout";
 
-	@Override
-	public void run(IQueueTaskContext taskContext)
-	{
-		IQueue queue = taskContext.getQueue();
-		ITaskControl taskControl = taskContext.getTaskControl();
-		IPropertyBlock propertyBlock = taskContext.getTaskPropertyBlock();
-		
-		TimeOutServiceAdapter adapter = queue.getConfigurationPropertyBlock().getAdapter(TimeOutServiceAdapter.class);
-		long nextTimeOut = adapter.calculateNextTimeOutTimestamp();
-		
-		if(nextTimeOut <= System.currentTimeMillis())
-		{
-			adapter.onTimeout(queue, propertyBlock, taskControl);
-			queue.getConfigurationPropertyBlock().removeAdapter(TimeOutServiceAdapter.class);
-			return;
-		}
-		taskControl.setExecutionTimestamp(nextTimeOut, true);
+    public static final String SERVICE_ID = "org.sodeac.eventdispatcher.common.queueservice.timeout";
 
-	}
+    @Override
+    public void run(IQueueTaskContext taskContext)
+    {
+        IQueue queue = taskContext.getQueue();
+        ITaskControl taskControl = taskContext.getTaskControl();
+        IPropertyBlock propertyBlock = taskContext.getTaskPropertyBlock();
+
+        TimeOutServiceAdapter adapter = queue.getConfigurationPropertyBlock().getAdapter(TimeOutServiceAdapter.class);
+        long nextTimeOut = adapter.calculateNextTimeOutTimestamp();
+
+        if(nextTimeOut <= System.currentTimeMillis())
+        {
+            adapter.onTimeout(queue, propertyBlock, taskControl);
+            queue.getConfigurationPropertyBlock().removeAdapter(TimeOutServiceAdapter.class);
+            return;
+        }
+        taskControl.setExecutionTimestamp(nextTimeOut, true);
+
+    }
 
 }

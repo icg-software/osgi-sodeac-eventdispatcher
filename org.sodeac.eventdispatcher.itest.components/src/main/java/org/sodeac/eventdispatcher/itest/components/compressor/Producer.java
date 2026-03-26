@@ -23,42 +23,41 @@ import org.osgi.service.event.EventConstants;
 import org.osgi.service.event.EventHandler;
 
 @Component
-(
-	immediate=true,
-	service=EventHandler.class,
-	property=EventConstants.EVENT_TOPIC + "=" +	CompressorStatics.TOPIC_START_TEST
-)
+        (
+                immediate = true,
+                service = EventHandler.class,
+                property = EventConstants.EVENT_TOPIC + "=" + CompressorStatics.TOPIC_START_TEST
+        )
 public class Producer implements EventHandler
 {
 
-	@Reference(cardinality=ReferenceCardinality.OPTIONAL,policy=ReferencePolicy.DYNAMIC)
-	protected volatile EventAdmin eventAdmin;
-	
-	
-	@Override
-	public void handleEvent(Event event)
-	{
-		if(event.getTopic().equals(CompressorStatics.TOPIC_START_TEST))
-		{
-			for(int i = 0; i < 100 ; i++)
-			{
-				try
-				{
-					Map<String,Object> properties = new HashMap<String,Object>();
-					properties.put(CompressorStatics.PROPERTY_COUNT, i);
-					Event rawEvent = new Event(CompressorStatics.TOPIC_RAW_EVENT,properties);
-					eventAdmin.sendEvent(rawEvent);
-					if((i == 30) || (i == 70))
-					{
-						Thread.sleep(1600);
-					}
-					else
-					{
-						Thread.sleep(100);
-					}
-				}
-				catch (Exception e) {}
-			}
-		}
-	}
+    @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)
+    protected volatile EventAdmin eventAdmin;
+
+    @Override
+    public void handleEvent(Event event)
+    {
+        if(event.getTopic().equals(CompressorStatics.TOPIC_START_TEST))
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                try
+                {
+                    Map<String, Object> properties = new HashMap<String, Object>();
+                    properties.put(CompressorStatics.PROPERTY_COUNT, i);
+                    Event rawEvent = new Event(CompressorStatics.TOPIC_RAW_EVENT, properties);
+                    eventAdmin.sendEvent(rawEvent);
+                    if((i == 30) || (i == 70))
+                    {
+                        Thread.sleep(1600);
+                    }
+                    else
+                    {
+                        Thread.sleep(100);
+                    }
+                }
+                catch (Exception e) { }
+            }
+        }
+    }
 }

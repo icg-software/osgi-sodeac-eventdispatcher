@@ -11,13 +11,13 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * An extension interface for various of objects to provide unformatted description of object
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IDescriptionProvider
 {
-	public String getDescription();
+    public String getDescription();
 }

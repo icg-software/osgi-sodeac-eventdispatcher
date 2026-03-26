@@ -14,63 +14,62 @@ import java.util.List;
 
 public class DummyQueueEventResult extends QueueEventResultImpl
 {
-	public DummyQueueEventResult(){}
+    public DummyQueueEventResult() { }
 
-	@Override
-	public void markQueued(){}
+    @Override
+    public void markQueued() { }
 
-	@Override
-	public boolean isQeueued()
-	{
-		return false;
-	}
+    @Override
+    public boolean isQeueued()
+    {
+        return false;
+    }
 
-	@Override
-	public void addError(Throwable throwable){}
+    @Override
+    public void addError(Throwable throwable) { }
 
-	@Override
-	public boolean hasErrors()
-	{
-		return false;
-	}
+    @Override
+    public boolean hasErrors()
+    {
+        return false;
+    }
 
-	@Override
-	public List<Throwable> getErrorList()
-	{
-		return null;
-	}
+    @Override
+    public List<Throwable> getErrorList()
+    {
+        return null;
+    }
 
-	@Override
-	public Object getDetailResultObject()
-	{
-		return null;
-	}
+    @Override
+    public Object getDetailResultObject()
+    {
+        return null;
+    }
 
-	@Override
-	public void setDetailResultObject(Object detailResultObject){}
+    @Override
+    public void setDetailResultObject(Object detailResultObject) { }
 
-	@Override
-	public List<Object> getDetailResultObjectList()
-	{
-		return null;
-	}
+    @Override
+    public List<Object> getDetailResultObjectList()
+    {
+        return null;
+    }
 
-	@Override
-	public boolean isDummy()
-	{
-		return true;
-	}
+    @Override
+    public boolean isDummy()
+    {
+        return true;
+    }
 
-	@Override
-	public void addDetailResultObjectList(Object detailResultObject)
-	{
-	}
+    @Override
+    public void addDetailResultObjectList(Object detailResultObject)
+    {
+    }
 
-	@Override
-	protected void waitForProcessingIsFinished(){}
+    @Override
+    protected void waitForProcessingIsFinished() { }
 
-	@Override
-	protected void processPhaseIsFinished(){}
-	
-	
+    @Override
+    protected void processPhaseIsFinished() { }
+
 }

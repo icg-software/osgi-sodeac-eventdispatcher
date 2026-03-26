@@ -22,19 +22,29 @@ import java.util.concurrent.TimeUnit;
 @Documented
 @Retention(RUNTIME)
 @Target(TYPE)
-@EventDispatcherAnnotation(tag="org.sodeac.eventdispatcher.api.IEventDispatcher")
+@EventDispatcherAnnotation(tag = "org.sodeac.eventdispatcher.api.IEventDispatcher")
 @Repeatable(ServiceConfigurations.class)
 public @interface ServiceConfiguration
 {
-	String id();
-	String name() default "";
-	String category() default "";
-	long timeOut() default -1;
-	TimeUnit timeOutUnit() default TimeUnit.MILLISECONDS;
-	long heartbeatTimeOut() default -1;
-	TimeUnit heartbeatTimeOutUnit() default TimeUnit.MILLISECONDS;
-	long startDelay() default 0;
-	TimeUnit startDelayUnit() default TimeUnit.MILLISECONDS;
-	long periodicRepetitionInterval() default -1;
-	TimeUnit periodicRepetitionIntervalyUnit() default TimeUnit.MILLISECONDS;
+    String id();
+
+    String name() default "";
+
+    String category() default "";
+
+    long timeOut() default -1;
+
+    TimeUnit timeOutUnit() default TimeUnit.MILLISECONDS;
+
+    long heartbeatTimeOut() default -1;
+
+    TimeUnit heartbeatTimeOutUnit() default TimeUnit.MILLISECONDS;
+
+    long startDelay() default 0;
+
+    TimeUnit startDelayUnit() default TimeUnit.MILLISECONDS;
+
+    long periodicRepetitionInterval() default -1;
+
+    TimeUnit periodicRepetitionIntervalyUnit() default TimeUnit.MILLISECONDS;
 }

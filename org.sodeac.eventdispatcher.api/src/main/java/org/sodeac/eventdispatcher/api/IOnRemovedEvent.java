@@ -11,20 +11,20 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * An extension interface for {@link IQueueController} to consume notifications if a {@link IQueuedEvent} is removed on {@link IQueue}
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IOnRemovedEvent extends IQueueController
 {
-	/**
-	 * This methode is fired, if {@link IQueueController} removed a queued {@link IQueuedEvent}
-	 * <br>
-	 * invoked and synchronized by queue worker
-	 *  
-	 * @param event removed event
-	 */
-	public void onRemovedEvent(IQueuedEvent event);
+    /**
+     * This methode is fired, if {@link IQueueController} removed a queued {@link IQueuedEvent}
+     * <br>
+     * invoked and synchronized by queue worker
+     *
+     * @param event removed event
+     */
+    public void onRemovedEvent(IQueuedEvent event);
 }

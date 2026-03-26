@@ -11,21 +11,21 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * An extension interface for {@link IQueueController} to consume notifications of finishing a task
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IOnTaskDone extends IQueueController
 {
-	/**
-	 * This is fired, if {@link IQueueTask} remove a scheduled {@link IQueuedEvent}
-	 * <br>
-	 * invoked and synchronized by queue worker
-	 * 
-	 * @param queue  queue of task finished {@link IQueueTask}
-	 * @param task finished {@link IQueueTask}
-	 */
-	public void onTaskDone(IQueue queue,IQueueTask task);
+    /**
+     * This is fired, if {@link IQueueTask} remove a scheduled {@link IQueuedEvent}
+     * <br>
+     * invoked and synchronized by queue worker
+     *
+     * @param queue queue of task finished {@link IQueueTask}
+     * @param task  finished {@link IQueueTask}
+     */
+    public void onTaskDone(IQueue queue, IQueueTask task);
 }

@@ -11,23 +11,23 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * wrapper object for worker thread 
- * 
+ * wrapper object for worker thread
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IQueueWorker
 {
 
-	/**
-	 * invoke {@link java.lang.Thread#interrupt()}  on worker thread
-	 */
-	public void interrupt();
-	
-	/**
-	 * get {@link IQueue} for which the worker works
-	 * 
-	 * @return queue for which the worker works
-	 */
-	public IQueue getQueue();
+    /**
+     * invoke {@link java.lang.Thread#interrupt()}  on worker thread
+     */
+    public void interrupt();
+
+    /**
+     * get {@link IQueue} for which the worker works
+     *
+     * @return queue for which the worker works
+     */
+    public IQueue getQueue();
 }

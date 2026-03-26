@@ -21,101 +21,101 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.event.Event;
 import org.osgi.service.event.EventConstants;
 import org.osgi.service.event.EventHandler;
-import org.sodeac.eventdispatcher.api.IQueueController;
 import org.sodeac.eventdispatcher.api.EventDispatcherConstants;
 import org.sodeac.eventdispatcher.api.IEventDispatcher;
 import org.sodeac.eventdispatcher.api.IOnQueuedEventList;
 import org.sodeac.eventdispatcher.api.IQueue;
-import org.sodeac.eventdispatcher.api.IQueuedEvent;
+import org.sodeac.eventdispatcher.api.IQueueController;
 import org.sodeac.eventdispatcher.api.IQueueEventResult;
+import org.sodeac.eventdispatcher.api.IQueuedEvent;
 import org.sodeac.multichainlist.Snapshot;
 
 @Component
-(
-	immediate=true,
-	service={IQueueController.class,EventHandler.class},
-	property=
-	{
-		EventDispatcherConstants.PROPERTY_QUEUE_ID+"="+ScheduleResultTestController2.QUEUE_ID,
-		EventConstants.EVENT_TOPIC+"=" + ScheduleResultTestController2.SCHEDULE_EVENT
-	}
-)
+        (
+                immediate = true,
+                service = { IQueueController.class, EventHandler.class },
+                property =
+                        {
+                                EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController2.QUEUE_ID,
+                                EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController2.SCHEDULE_EVENT
+                        }
+        )
 public class ScheduleResultTestController2 implements EventHandler, IQueueController, IOnQueuedEventList
 {
-	public static final String QUEUE_ID 						= "scheduleresulttest2"	;
-	public static final String SCHEDULE_EVENT 					= "org/sodeac/eventdispatcher/itest/metrics/scheduleresulttes2/run";
-	public static final String PROPERTY_SCHEDULE_TIME			= "SCHEDULE_TIME";
-	public static final String PROPERTY_WAIT_TIME				= "WAIT_TIME";
-	public static final String PROPERTY_BRIDGE 					= "BRIDGE";
-	public static final String PROPERTY_FUTURE					= "FUTURE";
-	public static final String PROPERTY_SCHEDULE_DONE			= "SCHEDULE_DONE";
-	public static final String PROPERTY_MANUAL_ADD_EXCEPTION	= "MANUAL_ADD_EXCEPTION";
-	public static final String PROPERTY_THROWS_EXCEPTION		= "THROWS_EXCEPTION";
-	
-	@Reference(cardinality=ReferenceCardinality.OPTIONAL,policy=ReferencePolicy.DYNAMIC)
-	protected volatile IEventDispatcher dispatcher;
+    public static final String QUEUE_ID = "scheduleresulttest2";
+    public static final String SCHEDULE_EVENT = "org/sodeac/eventdispatcher/itest/metrics/scheduleresulttes2/run";
+    public static final String PROPERTY_SCHEDULE_TIME = "SCHEDULE_TIME";
+    public static final String PROPERTY_WAIT_TIME = "WAIT_TIME";
+    public static final String PROPERTY_BRIDGE = "BRIDGE";
+    public static final String PROPERTY_FUTURE = "FUTURE";
+    public static final String PROPERTY_SCHEDULE_DONE = "SCHEDULE_DONE";
+    public static final String PROPERTY_MANUAL_ADD_EXCEPTION = "MANUAL_ADD_EXCEPTION";
+    public static final String PROPERTY_THROWS_EXCEPTION = "THROWS_EXCEPTION";
 
-	@Override
-	public void handleEvent(Event event)
-	{
-		try
-		{
-			Map<String,Object> bridge = (Map<String,Object>)event.getProperty(PROPERTY_BRIDGE);
-			Future<IQueueEventResult> resultFuture =  dispatcher.getQueue(QUEUE_ID).queueEventWithResult( event);
-			bridge.put(PROPERTY_FUTURE, resultFuture);
-			
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-	}
+    @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)
+    protected volatile IEventDispatcher dispatcher;
 
-	@Override
-	public void onQueuedEventList(IQueue queue, Snapshot<IQueuedEvent> newEvents)
-	{
-		Iterator<IQueuedEvent> eventList = newEvents.iterator();
-		if(! eventList.hasNext())
-		{
-			return;
-		}
-		IQueuedEvent event = eventList.next();
-		Long scheduleTime = (Long)event.getNativeEventProperties().get(PROPERTY_SCHEDULE_TIME);
-		Boolean scheduleDone = (Boolean)event.getNativeEventProperties().get(PROPERTY_SCHEDULE_DONE);
-		Exception manualAddException = (Exception)event.getNativeEventProperties().get(PROPERTY_MANUAL_ADD_EXCEPTION);
-		Exception throwsException = (Exception)event.getNativeEventProperties().get(PROPERTY_THROWS_EXCEPTION);
-		try
-		{
-			Thread.sleep(scheduleTime);
-			if(manualAddException != null)
-			{
-				for(IQueuedEvent evt : newEvents)
-				{
-					evt.getScheduleResultObject().addError(manualAddException);
-				}
-			}
-			if((scheduleDone != null) && scheduleDone.booleanValue())
-			{
-				for(IQueuedEvent evt : newEvents)
-				{
-					evt.getScheduleResultObject().markQueued();
-				}
-			}
-			
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		if(throwsException != null)
-		{
-			if(throwsException instanceof RuntimeException)
-			{
-				throw (RuntimeException)throwsException;
-			}
-			throw new RuntimeException(throwsException);
-		}
-		
-	}
+    @Override
+    public void handleEvent(Event event)
+    {
+        try
+        {
+            Map<String, Object> bridge = (Map<String, Object>) event.getProperty(PROPERTY_BRIDGE);
+            Future<IQueueEventResult> resultFuture = dispatcher.getQueue(QUEUE_ID).queueEventWithResult(event);
+            bridge.put(PROPERTY_FUTURE, resultFuture);
+
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onQueuedEventList(IQueue queue, Snapshot<IQueuedEvent> newEvents)
+    {
+        Iterator<IQueuedEvent> eventList = newEvents.iterator();
+        if(!eventList.hasNext())
+        {
+            return;
+        }
+        IQueuedEvent event = eventList.next();
+        Long scheduleTime = (Long) event.getNativeEventProperties().get(PROPERTY_SCHEDULE_TIME);
+        Boolean scheduleDone = (Boolean) event.getNativeEventProperties().get(PROPERTY_SCHEDULE_DONE);
+        Exception manualAddException = (Exception) event.getNativeEventProperties().get(PROPERTY_MANUAL_ADD_EXCEPTION);
+        Exception throwsException = (Exception) event.getNativeEventProperties().get(PROPERTY_THROWS_EXCEPTION);
+        try
+        {
+            Thread.sleep(scheduleTime);
+            if(manualAddException != null)
+            {
+                for (IQueuedEvent evt : newEvents)
+                {
+                    evt.getScheduleResultObject().addError(manualAddException);
+                }
+            }
+            if((scheduleDone != null) && scheduleDone.booleanValue())
+            {
+                for (IQueuedEvent evt : newEvents)
+                {
+                    evt.getScheduleResultObject().markQueued();
+                }
+            }
+
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+        if(throwsException != null)
+        {
+            if(throwsException instanceof RuntimeException)
+            {
+                throw (RuntimeException) throwsException;
+            }
+            throw new RuntimeException(throwsException);
+        }
+
+    }
 
 }

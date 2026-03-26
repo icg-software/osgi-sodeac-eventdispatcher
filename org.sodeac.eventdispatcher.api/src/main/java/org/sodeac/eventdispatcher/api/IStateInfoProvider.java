@@ -11,13 +11,13 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * An extension interface for various of objects to provide unformatted runtime informations
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IStateInfoProvider
 {
-	public String getStateInfo();
+    public String getStateInfo();
 }

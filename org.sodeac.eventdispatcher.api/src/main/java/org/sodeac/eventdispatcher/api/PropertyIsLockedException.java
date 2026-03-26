@@ -11,36 +11,36 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public class PropertyIsLockedException extends RuntimeException
 {
 
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = -6738548351245631901L;
+    /**
+     *
+     */
+    private static final long serialVersionUID = -6738548351245631901L;
 
-	public PropertyIsLockedException(String message, Throwable cause, boolean enableSuppression,boolean writableStackTrace)
-	{
-		super(message, cause, enableSuppression, writableStackTrace);
-	}
+    public PropertyIsLockedException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace)
+    {
+        super(message, cause, enableSuppression, writableStackTrace);
+    }
 
-	public PropertyIsLockedException(String message, Throwable cause)
-	{
-		super(message, cause);
-	}
+    public PropertyIsLockedException(String message, Throwable cause)
+    {
+        super(message, cause);
+    }
 
-	public PropertyIsLockedException(String message)
-	{
-		super(message);
-	}
+    public PropertyIsLockedException(String message)
+    {
+        super(message);
+    }
 
-	public PropertyIsLockedException(Throwable cause)
-	{
-		super(cause);
-	}
+    public PropertyIsLockedException(Throwable cause)
+    {
+        super(cause);
+    }
 
 }

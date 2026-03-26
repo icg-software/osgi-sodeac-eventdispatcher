@@ -16,37 +16,37 @@ import org.sodeac.eventdispatcher.api.IPropertyLock;
 
 public class PropertyLockImpl implements IPropertyLock
 {
-	private PropertyBlockImpl block;
-	private String key;
-	private UUID pin;
-	
-	protected PropertyLockImpl(PropertyBlockImpl block,String key, UUID pin)
-	{
-		super();
-		this.block = block;
-		this.key = key;
-		this.pin = pin;
-	}
+    private PropertyBlockImpl block;
+    private String key;
+    private UUID pin;
 
-	@Override
-	public boolean unlock()
-	{
-		return block.unlockProperty(this);
-	}
+    protected PropertyLockImpl(PropertyBlockImpl block, String key, UUID pin)
+    {
+        super();
+        this.block = block;
+        this.key = key;
+        this.pin = pin;
+    }
 
-	protected PropertyBlockImpl getBlock()
-	{
-		return block;
-	}
+    @Override
+    public boolean unlock()
+    {
+        return block.unlockProperty(this);
+    }
 
-	protected String getKey()
-	{
-		return key;
-	}
+    protected PropertyBlockImpl getBlock()
+    {
+        return block;
+    }
 
-	protected UUID getPin()
-	{
-		return pin;
-	}
+    protected String getKey()
+    {
+        return key;
+    }
+
+    protected UUID getPin()
+    {
+        return pin;
+    }
 
 }

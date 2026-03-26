@@ -16,15 +16,15 @@ import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 public class ExceptionJob implements IQueueTask
 {
 
-	public ExceptionJob()
-	{
-		super();
-	}
+    public ExceptionJob()
+    {
+        super();
+    }
 
-	@Override
-	public void run(IQueueTaskContext taskContext)
-	{
-		throw new RuntimeException("JobException");
-	}
+    @Override
+    public void run(IQueueTaskContext taskContext)
+    {
+        throw new RuntimeException("JobException");
+    }
 
 }

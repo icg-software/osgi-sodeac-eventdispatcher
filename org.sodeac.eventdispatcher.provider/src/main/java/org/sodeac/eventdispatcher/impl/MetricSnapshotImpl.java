@@ -14,131 +14,131 @@ import org.sodeac.eventdispatcher.api.IMetricSnapshot;
 
 public class MetricSnapshotImpl implements IMetricSnapshot
 {
-	private com.codahale.metrics.Snapshot snapshot = null;
-	
-	public MetricSnapshotImpl(com.codahale.metrics.Snapshot snapshot)
-	{
-		super();
-		this.snapshot = snapshot;
-	}
+    private com.codahale.metrics.Snapshot snapshot = null;
 
-	@Override
-	public double getValue(double quantile)
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.getValue(quantile);
-	}
+    public MetricSnapshotImpl(com.codahale.metrics.Snapshot snapshot)
+    {
+        super();
+        this.snapshot = snapshot;
+    }
 
-	@Override
-	public long[] getValues()
-	{
-		if(this.snapshot == null)
-		{
-			return new long[0];
-		}
-		return this.snapshot.getValues();
-	}
+    @Override
+    public double getValue(double quantile)
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.getValue(quantile);
+    }
 
-	@Override
-	public int size()
-	{
-		if(this.snapshot == null)
-		{
-			return 0;
-		}
-		return this.snapshot.size();
-	}
+    @Override
+    public long[] getValues()
+    {
+        if(this.snapshot == null)
+        {
+            return new long[0];
+        }
+        return this.snapshot.getValues();
+    }
 
-	@Override
-	public double getMedian()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.getMedian();
-	}
+    @Override
+    public int size()
+    {
+        if(this.snapshot == null)
+        {
+            return 0;
+        }
+        return this.snapshot.size();
+    }
 
-	@Override
-	public double get75thPercentile()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.get75thPercentile();
-	}
+    @Override
+    public double getMedian()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.getMedian();
+    }
 
-	@Override
-	public double get95thPercentile()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.get95thPercentile();
-	}
+    @Override
+    public double get75thPercentile()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.get75thPercentile();
+    }
 
-	@Override
-	public double get98thPercentile()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.get98thPercentile();
-	}
+    @Override
+    public double get95thPercentile()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.get95thPercentile();
+    }
 
-	@Override
-	public double get99thPercentile()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.get99thPercentile();
-	}
+    @Override
+    public double get98thPercentile()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.get98thPercentile();
+    }
 
-	@Override
-	public double get999thPercentile()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.get999thPercentile();
-	}
+    @Override
+    public double get99thPercentile()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.get99thPercentile();
+    }
 
-	@Override
-	public long getMax()
-	{
-		if(this.snapshot == null)
-		{
-			return 0L;
-		}
-		return this.snapshot.getMax();
-	}
+    @Override
+    public double get999thPercentile()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.get999thPercentile();
+    }
 
-	@Override
-	public double getMean()
-	{
-		if(this.snapshot == null)
-		{
-			return 0.0;
-		}
-		return this.snapshot.getMean();
-	}
+    @Override
+    public long getMax()
+    {
+        if(this.snapshot == null)
+        {
+            return 0L;
+        }
+        return this.snapshot.getMax();
+    }
 
-	@Override
-	public long getMin()
-	{
-		if(this.snapshot == null)
-		{
-			return 0L;
-		}
-		return this.snapshot.getMin();
-	}
+    @Override
+    public double getMean()
+    {
+        if(this.snapshot == null)
+        {
+            return 0.0;
+        }
+        return this.snapshot.getMean();
+    }
+
+    @Override
+    public long getMin()
+    {
+        if(this.snapshot == null)
+        {
+            return 0L;
+        }
+        return this.snapshot.getMin();
+    }
 }

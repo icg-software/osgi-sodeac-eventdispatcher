@@ -12,39 +12,38 @@ package org.sodeac.eventdispatcher.api;
 
 /**
  * Wrapper for io.dropwizard.metrics.Histogram
- * 
- * @see <a href="http://metrics.dropwizard.io/3.2.3/manual/core.html#histograms">Coda Hale Metrics</a>
- * 
+ *
  * @author Sebastian Palarus
+ * @see <a href="http://metrics.dropwizard.io/3.2.3/manual/core.html#histograms">Coda Hale Metrics</a>
  *
  */
 public interface IHistogram
-{	
-	/**
-	 * Adds a recorded value.
-	 *
-	 * @param value the length of the value
-	 */
-	public void update(int value);
-	
-	/**
-	 * Adds a recorded value.
-	 *
-	 * @param value the length of the value
-	 */
-	public void update(long value);
-	
-	/**
-	 * Returns the number of values recorded.
-	 *
-	 * @return the number of values recorded
-	 */
-	public long getCount();
-	
-	/**
-	 * Returns a snapshot of values.
-	 *
-	 * @return a snapshot of values
-	 */
-	public IMetricSnapshot getSnapshot();
+{
+    /**
+     * Adds a recorded value.
+     *
+     * @param value the length of the value
+     */
+    public void update(int value);
+
+    /**
+     * Adds a recorded value.
+     *
+     * @param value the length of the value
+     */
+    public void update(long value);
+
+    /**
+     * Returns the number of values recorded.
+     *
+     * @return the number of values recorded
+     */
+    public long getCount();
+
+    /**
+     * Returns a snapshot of values.
+     *
+     * @return a snapshot of values
+     */
+    public IMetricSnapshot getSnapshot();
 }

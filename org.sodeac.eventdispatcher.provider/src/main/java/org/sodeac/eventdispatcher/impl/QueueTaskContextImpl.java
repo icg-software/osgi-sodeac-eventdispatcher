@@ -13,76 +13,76 @@ import org.sodeac.eventdispatcher.api.ITaskControl;
 
 public class QueueTaskContextImpl implements IQueueTaskContext
 {
-	private IQueue queue;
-	private TaskContainer dueTask;
-	private List<IQueueTask> currentProcessedTaskList;
-	private List<IQueueTask> currentProcessedTaskListWritable;
-	private List<IQueueTask> currentProcessedTaskListReadOnly;
-	private List<TaskContainer> dueTaskList;
-	
-	public QueueTaskContextImpl(List<TaskContainer> dueTaskList)
-	{
-		super();
-		this.dueTaskList = dueTaskList;
-		currentProcessedTaskListWritable = new ArrayList<IQueueTask>();
-		currentProcessedTaskListReadOnly = Collections.unmodifiableList(currentProcessedTaskListWritable);
-	}
-	
-	@Override
-	public IQueue getQueue()
-	{
-		return this.queue;
-	}
+    private IQueue queue;
+    private TaskContainer dueTask;
+    private List<IQueueTask> currentProcessedTaskList;
+    private List<IQueueTask> currentProcessedTaskListWritable;
+    private List<IQueueTask> currentProcessedTaskListReadOnly;
+    private List<TaskContainer> dueTaskList;
 
-	@Override
-	public IMetrics getTaskMetrics()
-	{
-		return this.dueTask.getMetrics();
-	}
+    public QueueTaskContextImpl(List<TaskContainer> dueTaskList)
+    {
+        super();
+        this.dueTaskList = dueTaskList;
+        currentProcessedTaskListWritable = new ArrayList<IQueueTask>();
+        currentProcessedTaskListReadOnly = Collections.unmodifiableList(currentProcessedTaskListWritable);
+    }
 
-	@Override
-	public IPropertyBlock getTaskPropertyBlock()
-	{
-		return this.dueTask.getPropertyBlock();
-	}
+    @Override
+    public IQueue getQueue()
+    {
+        return this.queue;
+    }
 
-	@Override
-	public ITaskControl getTaskControl()
-	{
-		return this.dueTask.getTaskControl();
-	}
+    @Override
+    public IMetrics getTaskMetrics()
+    {
+        return this.dueTask.getMetrics();
+    }
 
-	@Override
-	public List<IQueueTask> currentProcessedTaskList()
-	{
-		if(currentProcessedTaskList == null)
-		{
-			currentProcessedTaskListWritable.clear();
-			for(TaskContainer taskContainer : this.dueTaskList)
-			{
-				currentProcessedTaskListWritable.add(taskContainer.getTask());
-			}
-		}
-		this.currentProcessedTaskList = this.currentProcessedTaskListReadOnly;
-		return this.currentProcessedTaskList;
-	}
+    @Override
+    public IPropertyBlock getTaskPropertyBlock()
+    {
+        return this.dueTask.getPropertyBlock();
+    }
 
-	public void setQueue(IQueue queue)
-	{
-		this.queue = queue;
-	}
+    @Override
+    public ITaskControl getTaskControl()
+    {
+        return this.dueTask.getTaskControl();
+    }
 
-	public void resetCurrentProcessedTaskList()
-	{
-		this.currentProcessedTaskList = null;
-		if(! this.currentProcessedTaskListWritable.isEmpty())
-		{
-			this.currentProcessedTaskListWritable.clear();
-		}
-	}
+    @Override
+    public List<IQueueTask> currentProcessedTaskList()
+    {
+        if(currentProcessedTaskList == null)
+        {
+            currentProcessedTaskListWritable.clear();
+            for (TaskContainer taskContainer : this.dueTaskList)
+            {
+                currentProcessedTaskListWritable.add(taskContainer.getTask());
+            }
+        }
+        this.currentProcessedTaskList = this.currentProcessedTaskListReadOnly;
+        return this.currentProcessedTaskList;
+    }
 
-	public void setDueTask(TaskContainer dueTask)
-	{
-		this.dueTask = dueTask;
-	}
+    public void setQueue(IQueue queue)
+    {
+        this.queue = queue;
+    }
+
+    public void resetCurrentProcessedTaskList()
+    {
+        this.currentProcessedTaskList = null;
+        if(!this.currentProcessedTaskListWritable.isEmpty())
+        {
+            this.currentProcessedTaskListWritable.clear();
+        }
+    }
+
+    public void setDueTask(TaskContainer dueTask)
+    {
+        this.dueTask = dueTask;
+    }
 }

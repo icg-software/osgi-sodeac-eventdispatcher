@@ -15,22 +15,22 @@ import com.codahale.metrics.MetricFilter;
 
 public class MetricFilterByName implements MetricFilter
 {
-	private String name = null;
-	
-	public MetricFilterByName(String name)
-	{
-		super();
-		this.name = name;
-	}
+    private String name = null;
 
-	@Override
-	public boolean matches(String name, Metric metric)
-	{
-		if(name == null)
-		{
-			return false;
-		}
-		return name.equals(this.name);
-	}
+    public MetricFilterByName(String name)
+    {
+        super();
+        this.name = name;
+    }
+
+    @Override
+    public boolean matches(String name, Metric metric)
+    {
+        if(name == null)
+        {
+            return false;
+        }
+        return name.equals(this.name);
+    }
 
 }

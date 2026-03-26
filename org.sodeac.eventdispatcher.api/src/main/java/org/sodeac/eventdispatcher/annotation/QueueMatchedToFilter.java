@@ -25,14 +25,19 @@ import org.sodeac.eventdispatcher.api.PrivateQueueWorkerRequirement;
 @Documented
 @Retention(RUNTIME)
 @Target(TYPE)
-@EventDispatcherAnnotation(tag="org.sodeac.eventdispatcher.api.IEventDispatcher")
+@EventDispatcherAnnotation(tag = "org.sodeac.eventdispatcher.api.IEventDispatcher")
 @Repeatable(QueuesMatchedToFilter.class)
 public @interface QueueMatchedToFilter
 {
-	String value();
-	String dispatcherId() default EventDispatcherConstants.DEFAULT_DISPATCHER_ID;
-	String name() default "";
-	String category() default "";
-	MetricsRequirement queueMetricRequirement() default MetricsRequirement.RequireMetrics;
-	PrivateQueueWorkerRequirement privateQueueWorkerRequirement() default PrivateQueueWorkerRequirement.NoPreferenceOrRequirement;
+    String value();
+
+    String dispatcherId() default EventDispatcherConstants.DEFAULT_DISPATCHER_ID;
+
+    String name() default "";
+
+    String category() default "";
+
+    MetricsRequirement queueMetricRequirement() default MetricsRequirement.RequireMetrics;
+
+    PrivateQueueWorkerRequirement privateQueueWorkerRequirement() default PrivateQueueWorkerRequirement.NoPreferenceOrRequirement;
 }

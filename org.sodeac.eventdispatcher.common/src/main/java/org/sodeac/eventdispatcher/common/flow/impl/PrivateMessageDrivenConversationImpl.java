@@ -14,8 +14,8 @@ import org.sodeac.eventdispatcher.common.flow.api.IMessageDrivenConversationBuil
 
 public class PrivateMessageDrivenConversationImpl implements IMessageDrivenConversationBuilders
 {
-	public static IMessageDrivenConversationBuilder newBuilder()
-	{
-		return new LocalMessageDrivenConversationBuilder();
-	}
+    public static IMessageDrivenConversationBuilder newBuilder()
+    {
+        return new LocalMessageDrivenConversationBuilder();
+    }
 }

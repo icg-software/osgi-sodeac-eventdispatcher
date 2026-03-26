@@ -11,20 +11,20 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * An extension interface for {@link IQueueController} to consume notifications if instance of {@link IQueueController} detach from a {@link IQueue}
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IOnQueueDetach extends IQueueController
 {
-	/**
-	 * This is fired, if {@link IQueueController} detach from a {@link IQueue}
-	 * <br>
-	 * Attention! This call is not synchronized by worker thread!
-	 * 
-	 * @param queue is detach from {@link IQueueController}
-	 */
-	public void onQueueDetach(IQueue queue);
+    /**
+     * This is fired, if {@link IQueueController} detach from a {@link IQueue}
+     * <br>
+     * Attention! This call is not synchronized by worker thread!
+     *
+     * @param queue is detach from {@link IQueueController}
+     */
+    public void onQueueDetach(IQueue queue);
 }

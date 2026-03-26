@@ -22,95 +22,94 @@ import org.sodeac.eventdispatcher.api.IQueueChildScope;
 
 public class QueueSessionScopeImpl extends QueueImpl implements IQueueChildScope
 {
-	private UUID scopeId;
-	private UUID parentScopeId;
-	private String scopeName = null;
-	private boolean adoptContoller = false;
-	private boolean adoptServices = false;
-	
-	protected QueueSessionScopeImpl(UUID scopeId,UUID parentScopeId,QueueImpl parent, String scopeName, boolean adoptContoller, boolean adoptServices, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
-	{
-		super(parent.getId() + "." + scopeId.toString(),(EventDispatcherImpl)parent.getDispatcher(), parent.isMetricsEnabled(), null, null,configurationProperties,stateProperties);
-		
-		super.parent = parent;
-		this.scopeName = scopeName;
-		this.adoptContoller = adoptContoller;
-		this.adoptServices = adoptServices;
-		this.scopeId = scopeId;
-		this.parentScopeId = parentScopeId;
-		super.queueId = parent.getId() + "." + this.scopeId.toString();
-	}
+    private UUID scopeId;
+    private UUID parentScopeId;
+    private String scopeName = null;
+    private boolean adoptContoller = false;
+    private boolean adoptServices = false;
 
-	@Override
-	public IQueue getGlobalScope()
-	{
-		return parent;
-	}
+    protected QueueSessionScopeImpl(UUID scopeId, UUID parentScopeId, QueueImpl parent, String scopeName, boolean adoptContoller, boolean adoptServices, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    {
+        super(parent.getId() + "." + scopeId.toString(), (EventDispatcherImpl) parent.getDispatcher(), parent.isMetricsEnabled(), null, null, configurationProperties, stateProperties);
 
-	@Override
-	public UUID getScopeId()
-	{
-		return scopeId;
-	}
-	
-	protected UUID getParentScopeId()
-	{
-		return this.parentScopeId;
-	}
-	
-	protected void unlinkFromParent()
-	{
-		this.parentScopeId = null;
-	}
-	
-	@Override
-	public IQueueChildScope getParentScope()
-	{
-		return this.parentScopeId == null ? null : this.parent.getChildScope(this.parentScopeId);
-	}
+        super.parent = parent;
+        this.scopeName = scopeName;
+        this.adoptContoller = adoptContoller;
+        this.adoptServices = adoptServices;
+        this.scopeId = scopeId;
+        this.parentScopeId = parentScopeId;
+        super.queueId = parent.getId() + "." + this.scopeId.toString();
+    }
 
-	@Override
-	public List<IQueueChildScope> getChildScopes()
-	{
-		if(this.parentScopeId == null)
-		{
-			return Collections.unmodifiableList(new ArrayList<IQueueChildScope>());
-		}
-		return parent.getChildSessionScopes(this.parentScopeId);
-	}
+    @Override
+    public IQueue getGlobalScope()
+    {
+        return parent;
+    }
 
-	@Override
-	public String getScopeName()
-	{
-		return this.scopeName;
-	}
-	
-	public boolean isAdoptContoller()
-	{
-		return adoptContoller;
-	}
+    @Override
+    public UUID getScopeId()
+    {
+        return scopeId;
+    }
 
-	public boolean isAdoptServices()
-	{
-		return adoptServices;
-	}
+    protected UUID getParentScopeId()
+    {
+        return this.parentScopeId;
+    }
 
-	@Override
-	public void dispose()
-	{
-		super.dispose();
-	}
+    protected void unlinkFromParent()
+    {
+        this.parentScopeId = null;
+    }
 
-	public IQueueChildScope createScope(String scopeName, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
-	{
-		return null; // TODO
-	}
+    @Override
+    public IQueueChildScope getParentScope()
+    {
+        return this.parentScopeId == null ? null : this.parent.getChildScope(this.parentScopeId);
+    }
 
+    @Override
+    public List<IQueueChildScope> getChildScopes()
+    {
+        if(this.parentScopeId == null)
+        {
+            return Collections.unmodifiableList(new ArrayList<IQueueChildScope>());
+        }
+        return parent.getChildSessionScopes(this.parentScopeId);
+    }
 
-	@Override
-	public List<IQueueChildScope> getChildScopes(Filter filter)
-	{
-		return null; // TODO
-	}
+    @Override
+    public String getScopeName()
+    {
+        return this.scopeName;
+    }
+
+    public boolean isAdoptContoller()
+    {
+        return adoptContoller;
+    }
+
+    public boolean isAdoptServices()
+    {
+        return adoptServices;
+    }
+
+    @Override
+    public void dispose()
+    {
+        super.dispose();
+    }
+
+    public IQueueChildScope createScope(String scopeName, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    {
+        return null; // TODO
+    }
+
+    @Override
+    public List<IQueueChildScope> getChildScopes(Filter filter)
+    {
+        return null; // TODO
+    }
 
 }

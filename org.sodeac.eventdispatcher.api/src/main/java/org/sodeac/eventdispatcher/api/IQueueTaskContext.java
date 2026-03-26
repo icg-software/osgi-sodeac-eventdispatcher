@@ -14,44 +14,44 @@ import java.util.List;
 
 /**
  * Context of task running
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IQueueTaskContext
 {
-	/**
-	 * getter for queue
-	 * 
-	 * @return queue
-	 */
-	public IQueue getQueue();
-	
-	/**
-	 * getter for task metrics
-	 * 
-	 * @return task metrics
-	 */
-	public IMetrics getTaskMetrics();
-	
-	/**
-	 * getter for task property block
-	 * 
-	 * @return task property block
-	 */
-	public IPropertyBlock getTaskPropertyBlock(); 
-	
-	/**
-	 * getter for task control
-	 * 
-	 * @return task control
-	 */
-	public ITaskControl getTaskControl();
-	
-	/**
-	 * getter for current processing task list
-	 * 
-	 * @return current processing task list
-	 */
-	public List<IQueueTask> currentProcessedTaskList();
+    /**
+     * getter for queue
+     *
+     * @return queue
+     */
+    public IQueue getQueue();
+
+    /**
+     * getter for task metrics
+     *
+     * @return task metrics
+     */
+    public IMetrics getTaskMetrics();
+
+    /**
+     * getter for task property block
+     *
+     * @return task property block
+     */
+    public IPropertyBlock getTaskPropertyBlock();
+
+    /**
+     * getter for task control
+     *
+     * @return task control
+     */
+    public ITaskControl getTaskControl();
+
+    /**
+     * getter for current processing task list
+     *
+     * @return current processing task list
+     */
+    public List<IQueueTask> currentProcessedTaskList();
 }

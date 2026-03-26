@@ -11,57 +11,57 @@
 package org.sodeac.eventdispatcher.api;
 
 /**
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public class QueueIsFullException extends IllegalStateException
 {
-	
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = -5515576205080660949L;
-	
-	private String queueId;
-	private int limit;
 
-	public QueueIsFullException(String queueId,int limit)
-	{
-		super();
-		this.queueId = queueId;
-		this.limit = limit;
-	}
+    /**
+     *
+     */
+    private static final long serialVersionUID = -5515576205080660949L;
 
-	public QueueIsFullException(String queueId,int limit, String message, Throwable cause)
-	{
-		super(message, cause);
-		this.queueId = queueId;
-		this.limit = limit;
-	}
+    private String queueId;
+    private int limit;
 
-	public QueueIsFullException(String queueId,int limit, String s)
-	{
-		super(s);
-		this.queueId = queueId;
-		this.limit = limit;
-	}
+    public QueueIsFullException(String queueId, int limit)
+    {
+        super();
+        this.queueId = queueId;
+        this.limit = limit;
+    }
 
-	public QueueIsFullException(String queueId,int limit, Throwable cause)
-	{
-		super(cause);
-		this.queueId = queueId;
-		this.limit = limit;
-	}
+    public QueueIsFullException(String queueId, int limit, String message, Throwable cause)
+    {
+        super(message, cause);
+        this.queueId = queueId;
+        this.limit = limit;
+    }
 
-	public String getQueueId()
-	{
-		return queueId;
-	}
+    public QueueIsFullException(String queueId, int limit, String s)
+    {
+        super(s);
+        this.queueId = queueId;
+        this.limit = limit;
+    }
 
-	public int getLimit()
-	{
-		return limit;
-	}
+    public QueueIsFullException(String queueId, int limit, Throwable cause)
+    {
+        super(cause);
+        this.queueId = queueId;
+        this.limit = limit;
+    }
+
+    public String getQueueId()
+    {
+        return queueId;
+    }
+
+    public int getLimit()
+    {
+        return limit;
+    }
 
 }

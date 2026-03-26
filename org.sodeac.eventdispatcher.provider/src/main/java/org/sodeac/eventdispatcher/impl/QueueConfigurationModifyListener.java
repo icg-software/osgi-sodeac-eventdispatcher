@@ -17,38 +17,38 @@ import org.sodeac.eventdispatcher.api.PropertyBlockModifyItem;
 
 public class QueueConfigurationModifyListener implements IPropertyBlockModifyListener
 {
-	private QueueImpl queue;
-	
-	public QueueConfigurationModifyListener(QueueImpl queue)
-	{
-		super();
-		this.queue = queue;
-	}
+    private QueueImpl queue;
 
-	@Override
-	public void onModify(ModifyType type, String key, Object valueOld, Object valueNew)
-	{
-		((EventDispatcherImpl)queue.getDispatcher()).onConfigurationModify(this.queue, key);
-	}
+    public QueueConfigurationModifyListener(QueueImpl queue)
+    {
+        super();
+        this.queue = queue;
+    }
 
-	@Override
-	public void onModifySet(List<PropertyBlockModifyItem> modifySet)
-	{
-		if(modifySet == null)
-		{
-			return;
-		}
-		if(modifySet.isEmpty())
-		{
-			return;
-		}
-		String[] attributes = new String[modifySet.size()];
-		int index = 0;
-		for(PropertyBlockModifyItem item : modifySet)
-		{
-			attributes[index++] = item.getKey();
-		}
- 		((EventDispatcherImpl)queue.getDispatcher()).onConfigurationModify(this.queue,attributes);
-	}
+    @Override
+    public void onModify(ModifyType type, String key, Object valueOld, Object valueNew)
+    {
+        ((EventDispatcherImpl) queue.getDispatcher()).onConfigurationModify(this.queue, key);
+    }
+
+    @Override
+    public void onModifySet(List<PropertyBlockModifyItem> modifySet)
+    {
+        if(modifySet == null)
+        {
+            return;
+        }
+        if(modifySet.isEmpty())
+        {
+            return;
+        }
+        String[] attributes = new String[modifySet.size()];
+        int index = 0;
+        for (PropertyBlockModifyItem item : modifySet)
+        {
+            attributes[index++] = item.getKey();
+        }
+        ((EventDispatcherImpl) queue.getDispatcher()).onConfigurationModify(this.queue, attributes);
+    }
 
 }

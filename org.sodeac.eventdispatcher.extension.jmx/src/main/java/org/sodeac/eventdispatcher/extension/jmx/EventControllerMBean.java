@@ -12,16 +12,27 @@ package org.sodeac.eventdispatcher.extension.jmx;
 
 public interface EventControllerMBean
 {
-	public boolean isImplementsOnEventScheduled();
-	public boolean isImplementsOnFireEvent();
-	public boolean isImplementsOnTaskDone();
-	public boolean isImplementsOnTaskError();
-	public boolean isImplementsOnTaskTimeout();
-	public boolean isImplementsOnQueueAttach();
-	public boolean isImplementsOnQueueDetach();
-	public boolean isImplementsOnQueueSignal();
-	public boolean isImplementsOnRemoveEvent();
-	public String getControllerClassName();
-	public String showStateInfo();
-	public String showDescription();
+    public boolean isImplementsOnEventScheduled();
+
+    public boolean isImplementsOnFireEvent();
+
+    public boolean isImplementsOnTaskDone();
+
+    public boolean isImplementsOnTaskError();
+
+    public boolean isImplementsOnTaskTimeout();
+
+    public boolean isImplementsOnQueueAttach();
+
+    public boolean isImplementsOnQueueDetach();
+
+    public boolean isImplementsOnQueueSignal();
+
+    public boolean isImplementsOnRemoveEvent();
+
+    public String getControllerClassName();
+
+    public String showStateInfo();
+
+    public String showDescription();
 }

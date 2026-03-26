@@ -16,41 +16,41 @@ import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 
 public class BaseTimeOutAndStop1Job implements IQueueTask
 {
-	private long sleepValue;
+    private long sleepValue;
 
-	public BaseTimeOutAndStop1Job(long sleepValue)
-	{
-		super();
-		this.sleepValue = sleepValue;
-	}
-	
-	@Override
-	public void run(IQueueTaskContext taskContext)
-	{
-		IQueue queue = taskContext.getQueue();
-		
-		try
-		{
-			Thread.sleep(this.sleepValue);
-		}
-		catch (InterruptedException e) 
-		{
-			queue.signal("INTERRUPT");
-			
-			try
-			{
-				Thread.sleep(this.sleepValue);
-			}
-			catch (Exception ie) {}
-			catch(ThreadDeath td )
-			{
-				queue.signal("THREAD_DEATH");
-				throw td;
-			}
-			
-			return;
-		}
-		queue.signal("JOB_DONE_SIGNAL");
-	}
+    public BaseTimeOutAndStop1Job(long sleepValue)
+    {
+        super();
+        this.sleepValue = sleepValue;
+    }
+
+    @Override
+    public void run(IQueueTaskContext taskContext)
+    {
+        IQueue queue = taskContext.getQueue();
+
+        try
+        {
+            Thread.sleep(this.sleepValue);
+        }
+        catch (InterruptedException e)
+        {
+            queue.signal("INTERRUPT");
+
+            try
+            {
+                Thread.sleep(this.sleepValue);
+            }
+            catch (Exception ie) { }
+            catch (ThreadDeath td)
+            {
+                queue.signal("THREAD_DEATH");
+                throw td;
+            }
+
+            return;
+        }
+        queue.signal("JOB_DONE_SIGNAL");
+    }
 
 }

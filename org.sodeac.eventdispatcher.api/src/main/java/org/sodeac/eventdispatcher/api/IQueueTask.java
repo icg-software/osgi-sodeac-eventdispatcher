@@ -10,33 +10,35 @@
  *******************************************************************************/
 package org.sodeac.eventdispatcher.api;
 
-
 /**
  * A {@link IQueueTask} acts as processor for queued {@link IQueuedEvent}s or as service.
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 @FunctionalInterface
 public interface IQueueTask
 {
-	
-	/**
-	 * invoked one time at initialization of this task
-	 * 
-	 * @param queue parent-{@link IQueue} 
-	 * @param id registration-id of this task
-	 * @param metrics metric-handler for this task
-	 * @param propertyBlock properties for this task
-	 * @param taskControl state-handler for this task
-	 */
-	public default void configure(IQueue queue, String id, IMetrics metrics, IPropertyBlock propertyBlock, ITaskControl taskControl) {};
-	
-	/**
-	 * run this task, invoked by queue-worker.
-	 * 
-	 * @param context of task running
-	 * @throws Exception
-	 */
-	public void run(IQueueTaskContext taskContext) throws Exception;
+
+    /**
+     * invoked one time at initialization of this task
+     *
+     * @param queue         parent-{@link IQueue}
+     * @param id            registration-id of this task
+     * @param metrics       metric-handler for this task
+     * @param propertyBlock properties for this task
+     * @param taskControl   state-handler for this task
+     */
+    public default void configure(IQueue queue, String id, IMetrics metrics, IPropertyBlock propertyBlock, ITaskControl taskControl) { }
+
+    ;
+
+    /**
+     * run this task, invoked by queue-worker.
+     *
+     * @param context of task running
+     *
+     * @throws Exception
+     */
+    public void run(IQueueTaskContext taskContext) throws Exception;
 }

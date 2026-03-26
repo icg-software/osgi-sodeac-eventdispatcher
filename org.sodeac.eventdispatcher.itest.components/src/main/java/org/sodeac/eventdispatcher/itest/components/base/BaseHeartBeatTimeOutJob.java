@@ -16,71 +16,71 @@ import org.sodeac.eventdispatcher.api.IQueueTaskContext;
 
 public class BaseHeartBeatTimeOutJob implements IQueueTask
 {
-	public static final long HEARTBEATS_IN_TIME = 1000 + 2000 + 3000;
-	
-	public BaseHeartBeatTimeOutJob()
-	{
-		super();
-	}
+    public static final long HEARTBEATS_IN_TIME = 1000 + 2000 + 3000;
 
-	@Override
-	public void run(IQueueTaskContext taskContext)
-	{
-		IMetrics metrics = taskContext.getTaskMetrics();
-		
-		try
-		{
-			Thread.sleep(1000);
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		
-		metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
-		
-		try
-		{
-			Thread.sleep(2000);
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		
-		metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
-		
-		try
-		{
-			Thread.sleep(3000);
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		
-		metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
-		
-		try
-		{
-			Thread.sleep(4000);
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		
-		metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
-		try
-		{
-			Thread.sleep(5000);
-		}
-		catch (Exception e) 
-		{
-			e.printStackTrace();
-		}
-		
-		metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
-	}
+    public BaseHeartBeatTimeOutJob()
+    {
+        super();
+    }
+
+    @Override
+    public void run(IQueueTaskContext taskContext)
+    {
+        IMetrics metrics = taskContext.getTaskMetrics();
+
+        try
+        {
+            Thread.sleep(1000);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
+
+        try
+        {
+            Thread.sleep(2000);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
+
+        try
+        {
+            Thread.sleep(3000);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
+
+        try
+        {
+            Thread.sleep(4000);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
+        try
+        {
+            Thread.sleep(5000);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        metrics.setQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT, System.currentTimeMillis());
+    }
 
 }

@@ -17,44 +17,44 @@ import org.sodeac.eventdispatcher.api.IEventDispatcher;
 
 public class ConsumeEventHandler implements EventHandler
 {
-	private IEventDispatcher dispatcher = null;
-	private String queueId = null;
-	private ServiceRegistration<EventHandler> registration = null;
-	private String key = null;
-	
-	public ConsumeEventHandler(IEventDispatcher dispatcher,String queueId, String key)
-	{
-		super();
-		this.dispatcher = dispatcher;
-		this.queueId = queueId;
-		this.key = key;
-	}
+    private IEventDispatcher dispatcher = null;
+    private String queueId = null;
+    private ServiceRegistration<EventHandler> registration = null;
+    private String key = null;
 
-	@Override
-	public void handleEvent(Event event)
-	{
-		this.dispatcher.queueEvent(this.queueId, event);
-	}
+    public ConsumeEventHandler(IEventDispatcher dispatcher, String queueId, String key)
+    {
+        super();
+        this.dispatcher = dispatcher;
+        this.queueId = queueId;
+        this.key = key;
+    }
 
-	public String getQueueId()
-	{
-		return queueId;
-	}
+    @Override
+    public void handleEvent(Event event)
+    {
+        this.dispatcher.queueEvent(this.queueId, event);
+    }
 
-	public ServiceRegistration<EventHandler> getRegistration()
-	{
-		return registration;
-	}
+    public String getQueueId()
+    {
+        return queueId;
+    }
 
-	public void setRegistration(ServiceRegistration<EventHandler> registration)
-	{
-		this.registration = registration;
-	}
+    public ServiceRegistration<EventHandler> getRegistration()
+    {
+        return registration;
+    }
 
-	public String getKey()
-	{
-		return key;
-	}
-	
+    public void setRegistration(ServiceRegistration<EventHandler> registration)
+    {
+        this.registration = registration;
+    }
+
+    public String getKey()
+    {
+        return key;
+    }
+
 }
 

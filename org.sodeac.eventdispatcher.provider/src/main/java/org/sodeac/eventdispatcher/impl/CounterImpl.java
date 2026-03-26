@@ -18,85 +18,85 @@ import com.codahale.metrics.Counter;
 
 public class CounterImpl implements ICounter, IExtensibleCounter
 {
-	private Counter counter;
-	private String key;
-	private String name;
-	private MetricImpl metrics;
-	
-	public CounterImpl(Counter counter, String key, String name, MetricImpl metric)
-	{
-		super();
-		this.counter = counter;
-		this.key = key;
-		this.name = name;
-		this.metrics = metric;
-	}
+    private Counter counter;
+    private String key;
+    private String name;
+    private MetricImpl metrics;
 
-	@Override
-	public void inc()
-	{
-		if(this.counter != null)
-		{
-			this.counter.inc();
-			metrics.updateCounter(this);
-		}
-	}
+    public CounterImpl(Counter counter, String key, String name, MetricImpl metric)
+    {
+        super();
+        this.counter = counter;
+        this.key = key;
+        this.name = name;
+        this.metrics = metric;
+    }
 
-	@Override
-	public void inc(long n)
-	{
-		if(this.counter != null)
-		{
-			this.counter.inc(n);
-			metrics.updateCounter(this);
-		}
-	}
+    @Override
+    public void inc()
+    {
+        if(this.counter != null)
+        {
+            this.counter.inc();
+            metrics.updateCounter(this);
+        }
+    }
 
-	@Override
-	public void dec()
-	{
-		if(this.counter != null)
-		{
-			this.counter.dec();
-			metrics.updateCounter(this);
-		}
-	}
+    @Override
+    public void inc(long n)
+    {
+        if(this.counter != null)
+        {
+            this.counter.inc(n);
+            metrics.updateCounter(this);
+        }
+    }
 
-	@Override
-	public void dec(long n)
-	{
-		if(this.counter != null)
-		{
-			this.counter.dec(n);
-			metrics.updateCounter(this);
-		}
-	}
+    @Override
+    public void dec()
+    {
+        if(this.counter != null)
+        {
+            this.counter.dec();
+            metrics.updateCounter(this);
+        }
+    }
 
-	@Override
-	public long getCount()
-	{
-		if(this.counter != null)
-		{
-			return this.counter.getCount();
-		}
-		return 0L;
-	}
+    @Override
+    public void dec(long n)
+    {
+        if(this.counter != null)
+        {
+            this.counter.dec(n);
+            metrics.updateCounter(this);
+        }
+    }
 
-	@Override
-	public String getKey()
-	{
-		return this.key;
-	}
+    @Override
+    public long getCount()
+    {
+        if(this.counter != null)
+        {
+            return this.counter.getCount();
+        }
+        return 0L;
+    }
 
-	@Override
-	public IExtensibleMetrics getMetrics()
-	{
-		return this.metrics;
-	}
+    @Override
+    public String getKey()
+    {
+        return this.key;
+    }
 
-	@Override
-	public String getName()
-	{
-		return this.name;
-	}
+    @Override
+    public IExtensibleMetrics getMetrics()
+    {
+        return this.metrics;
+    }
+
+    @Override
+    public String getName()
+    {
+        return this.name;
+    }
 }

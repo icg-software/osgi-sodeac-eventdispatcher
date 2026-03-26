@@ -12,17 +12,18 @@ package org.sodeac.eventdispatcher.api;
 
 /**
  * An extension-interface for {@link IQueueController} to declare relations or responsibilities to events.
- * 
+ *
  * @author Sebastian Palarus
  *
  */
 public interface IConcernEvent
 {
-	/**
-	 * request for relation or responsibility to an event
-	 * 
-	 * @param event {@link IQueuedEvent} to test relation
-	 * @return true if object concern {@code event}, otherwise false
-	 */
-	public boolean concernEvent(IQueuedEvent event);
+    /**
+     * request for relation or responsibility to an event
+     *
+     * @param event {@link IQueuedEvent} to test relation
+     *
+     * @return true if object concern {@code event}, otherwise false
+     */
+    public boolean concernEvent(IQueuedEvent event);
 }
