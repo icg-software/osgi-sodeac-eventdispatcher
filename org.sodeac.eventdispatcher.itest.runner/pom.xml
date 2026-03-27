@@ -11,7 +11,6 @@
     <artifactId>org.sodeac.eventdispatcher.itest.runner</artifactId>
     <name>Runner for In Container Tests</name>
 
-
     <dependencies>
         <dependency>
             <groupId>org.sodeac</groupId>
@@ -39,5 +38,27 @@
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- so this will work: configProps.asOption(); -->
+        <dependency>
+            <groupId>biz.aQute.bnd</groupId>
+            <artifactId>biz.aQute.bndlib</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <!-- pass the current version to the integrationTest -->
+                        <sodeac.version>${project.version}</sodeac.version>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

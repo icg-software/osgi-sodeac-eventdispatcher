@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017, 2018 Sebastian Palarus
+ * Copyright (c) 2017, 2019 Sebastian Palarus
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v2.0
  * which accompanies this distribution, and is available at
@@ -17,106 +17,97 @@ import static org.ops4j.pax.exam.CoreOptions.mavenBundle;
 import static org.ops4j.pax.exam.karaf.options.KarafDistributionOption.*;
 
 import java.io.File;
+import java.io.IOException;
 
+import org.junit.runner.RunWith;
+import org.ops4j.pax.exam.Configuration;
 import org.ops4j.pax.exam.Option;
+import org.ops4j.pax.exam.junit.PaxExam;
 import org.ops4j.pax.exam.karaf.options.LogLevelOption.LogLevel;
 import org.ops4j.pax.exam.options.MavenArtifactUrlReference;
 import org.ops4j.pax.exam.options.MavenUrlReference;
 import org.ops4j.pax.exam.options.ProvisionOption;
+import org.ops4j.pax.exam.spi.reactors.ExamReactorStrategy;
+import org.ops4j.pax.exam.spi.reactors.PerSuite;
 import org.ops4j.pax.exam.util.PathUtils;
 import org.osgi.framework.Bundle;
 import org.sodeac.eventdispatcher.api.IEventDispatcher;
 
-public abstract class AbstractTest
+import lombok.val;
+
+@RunWith(PaxExam.class)
+@ExamReactorStrategy(PerSuite.class)
+public abstract class AbstractIT
 {
-    protected boolean testStrictTime = true;
-
-    public static ProvisionOption<?> reactorBundle(final String artifactId, final String version)
+    public static ProvisionOption<?> reactorBundle(final String artifactId, final String version) throws IOException
     {
+        // System.out.println("reactorBundle: artifactId=" + artifactId + ", version=" + version);
+        // System.out.println("reactorBundle: baseDir=" + PathUtils.getBaseDir());
+
         String fileName = String.format("%s/../%s/target/%s-%s.jar", PathUtils.getBaseDir(), artifactId, artifactId, version);
+        if(new File(fileName).exists()) { return bundle("file:" + new File(fileName).getCanonicalPath()); }
 
-        if(new File(fileName).exists())
-        {
-            try
-            {
-                final String url = "file:" + new File(fileName).getCanonicalPath();
-                return bundle(url);
-            }
-            catch (final Exception e)
-            {
-                e.printStackTrace();
-            }
-        }
-        else
-        {
-            fileName = String.format("%s/../%s/target/%s-%s-SNAPSHOT.jar", PathUtils.getBaseDir(), artifactId, artifactId, version);
+        fileName = String.format("%s/../%s/target/%s-%s-SNAPSHOT.jar", PathUtils.getBaseDir(), artifactId, artifactId, version);
+        if(new File(fileName).exists()) { return bundle("file:" + new File(fileName).getCanonicalPath()); }
 
-            if(new File(fileName).exists())
-            {
-                try
-                {
-                    final String url = "file:" + new File(fileName).getCanonicalPath();
-                    return bundle(url);
-                }
-                catch (final Exception e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        }
-        return null;
+        throw new IllegalStateException("Bundle jar not found for artifactId=%s, version=%s, baseDir=%s"
+                .formatted(artifactId, version, PathUtils.getBaseDir()));
     }
 
     public static String getBundleStateName(final int state)
     {
-        switch (state)
+        return switch (state)
         {
-        case Bundle.UNINSTALLED:
-
-            return "UNINSTALLED";
-
-        case Bundle.INSTALLED:
-
-            return "INSTALLED";
-
-        case Bundle.RESOLVED:
-
-            return "RESOLVED";
-
-        case Bundle.STARTING:
-
-            return "STARTING";
-
-        case Bundle.STOPPING:
-
-            return "STOPPING";
-
-        case Bundle.ACTIVE:
-
-            return "ACTIVE";
-        default:
-
-            return "State " + state;
-        }
+            case Bundle.UNINSTALLED -> "UNINSTALLED";
+            case Bundle.INSTALLED -> "INSTALLED";
+            case Bundle.RESOLVED -> "RESOLVED";
+            case Bundle.STARTING -> "STARTING";
+            case Bundle.STOPPING -> "STOPPING";
+            case Bundle.ACTIVE -> "ACTIVE";
+            default -> "State " + state;
+        };
     }
 
-    public Option[] config()
+    @Configuration
+    public static Option[] config() throws IOException
     {
+
         final MavenArtifactUrlReference karafUrl = maven()
                 .groupId("org.apache.karaf")
                 .artifactId("apache-karaf")
-                .version("4.2.2")
+                .versionAsInProject()
                 .type("zip");
 
         final MavenUrlReference karafStandardRepo = maven()
                 .groupId("org.apache.karaf.features")
                 .artifactId("standard")
-                .version("4.2.2")
+                .versionAsInProject()
                 .classifier("features")
                 .type("xml");
 
+        val easymock = mavenBundle("org.easymock", "easymock").versionAsInProject();
+        val jsonSimple = mavenBundle("com.googlecode.json-simple", "json-simple").versionAsInProject();
+        val metrics = mavenBundle("io.dropwizard.metrics", "metrics-core").versionAsInProject();
+
+        val sodeacCommon = mavenBundle("org.sodeac", "org.sodeac.common").versionAsInProject();
+        val sodeacMultichainlist = mavenBundle("org.sodeac", "org.sodeac.multichainlist").versionAsInProject();
+        val sodeacXuri = mavenBundle("org.sodeac", "org.sodeac.xuri").versionAsInProject();
+
+        val sodeacVersion = System.getProperty("sodeac.version");
+        System.out.println("########################################################################################");
+        System.out.println(karafUrl);
+        System.out.println(karafStandardRepo);
+        System.out.println(easymock);
+        System.out.println(jsonSimple);
+        System.out.println(metrics);
+        System.out.println(sodeacCommon);
+        System.out.println(sodeacMultichainlist);
+        System.out.println(sodeacXuri);
+        System.out.println("sodeacVersion=" + sodeacVersion);
+
         return new Option[]
                 {
+                        // debugConfiguration("5005", true),
                         karafDistributionConfiguration()
                                 .frameworkUrl(karafUrl)
                                 .unpackDirectory(new File("target", "exam"))
@@ -132,18 +123,21 @@ public abstract class AbstractTest
                         cleanCaches(true),
                         logLevel(LogLevel.INFO),
                         features(karafStandardRepo, "scr"),
-                        mavenBundle("io.dropwizard.metrics", "metrics-core", "3.2.6").start(),
-                        mavenBundle("org.easymock", "easymock", "3.4").start(),
-                        mavenBundle("org.sodeac", "org.sodeac.common", "0.1.0").start(),
-                        mavenBundle("org.sodeac", "org.sodeac.xuri", "1.0.0").start(),
-                        mavenBundle("org.sodeac", "org.sodeac.multichainlist", "1.0.1").start(),
-                        mavenBundle("com.googlecode.json-simple", "json-simple", "1.1.1").start(),
-                        mavenBundle("com.google.guava", "guava", "25.1-jre").start(),
-                        reactorBundle("org.sodeac.eventdispatcher.api", "0.9.14").start(),
-                        reactorBundle("org.sodeac.eventdispatcher.provider", "0.9.14").start(),
-                        reactorBundle("org.sodeac.eventdispatcher.extension.jmx", "0.9.14").start(),
-                        reactorBundle("org.sodeac.eventdispatcher.common", "0.9.14").start(),
-                        reactorBundle("org.sodeac.eventdispatcher.itest.components", "0.9.0").start()
+
+                        // other sodeac bundles
+                        sodeacCommon.start(),
+                        sodeacMultichainlist.start(),
+                        sodeacXuri.start(),
+                        // necessary bundles
+                        metrics.start(),
+                        easymock.start(),
+                        jsonSimple.start(),
+                        // project bundles
+                        reactorBundle("org.sodeac.eventdispatcher.api", sodeacVersion).start(),
+                        reactorBundle("org.sodeac.eventdispatcher.provider", sodeacVersion).start(),
+                        reactorBundle("org.sodeac.eventdispatcher.extension.jmx", sodeacVersion).start(),
+                        reactorBundle("org.sodeac.eventdispatcher.common", sodeacVersion).start(),
+                        reactorBundle("org.sodeac.eventdispatcher.itest.components", sodeacVersion).start()
                 };
     }
 

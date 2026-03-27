@@ -14,7 +14,6 @@
     <name>Sodeac Eventdispatcher Parent</name>
     <description>Parent pom for Sodeac Eventdispatcher modules</description>
 
-
     <modules>
         <module>org.sodeac.eventdispatcher.api</module>
         <module>org.sodeac.eventdispatcher.provider</module>
@@ -23,27 +22,6 @@
         <module>org.sodeac.eventdispatcher.itest.components</module>
         <module>org.sodeac.eventdispatcher.itest.runner</module>
     </modules>
-
-    <licenses>
-        <license>
-            <name>Eclipse Public License v2.0</name>
-            <url>http://www.eclipse.org/legal/epl-v20.html</url>
-        </license>
-    </licenses>
-
-    <developers>
-        <developer>
-            <id>sebastian.palarus</id>
-            <name>Sebastian Palarus</name>
-        </developer>
-    </developers>
-
-    <scm>
-        <connection>scm:git:https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</connection>
-        <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</url>
-    </scm>
-
-    <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher</url>
 
     <properties>
         <sodeac.common.version>2.0.0-SNAPSHOT</sodeac.common.version>
@@ -142,4 +120,25 @@
             </snapshots>
         </repository>
     </repositories>
+
+    <licenses>
+        <license>
+            <name>Eclipse Public License v2.0</name>
+            <url>http://www.eclipse.org/legal/epl-v20.html</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>sebastian.palarus</id>
+            <name>Sebastian Palarus</name>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</connection>
+        <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</url>
+    </scm>
+
+    <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher</url>
 </project>

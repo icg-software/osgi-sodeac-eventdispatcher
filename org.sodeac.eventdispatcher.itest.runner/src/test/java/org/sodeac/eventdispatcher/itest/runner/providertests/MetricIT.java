@@ -25,13 +25,7 @@ import javax.inject.Inject;
 import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.junit.runners.MethodSorters;
-import org.ops4j.pax.exam.Configuration;
-import org.ops4j.pax.exam.Option;
-import org.ops4j.pax.exam.junit.PaxExam;
-import org.ops4j.pax.exam.spi.reactors.ExamReactorStrategy;
-import org.ops4j.pax.exam.spi.reactors.PerSuite;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -46,7 +40,7 @@ import org.sodeac.eventdispatcher.itest.components.MetricInstances;
 import org.sodeac.eventdispatcher.itest.components.base.BaseTestController;
 import org.sodeac.eventdispatcher.itest.components.metrics.JobDisableMetricTestController1;
 import org.sodeac.eventdispatcher.itest.components.metrics.JobMetricTestController;
-import org.sodeac.eventdispatcher.itest.runner.AbstractTest;
+import org.sodeac.eventdispatcher.itest.runner.AbstractIT;
 import org.sodeac.eventdispatcher.itest.runner.MetricFilterByName;
 
 import com.codahale.metrics.Counter;
@@ -56,11 +50,9 @@ import com.codahale.metrics.MetricRegistry;
 import com.codahale.metrics.Snapshot;
 import com.codahale.metrics.Timer;
 
-@RunWith(PaxExam.class)
-@ExamReactorStrategy(PerSuite.class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 //@Ignore
-public class MetricTest extends AbstractTest
+public class MetricIT extends AbstractIT
 {
     @Inject
     private BundleContext bundleContext;
@@ -73,14 +65,6 @@ public class MetricTest extends AbstractTest
 
     @Inject
     private MetricInstances metricInstances;
-
-    @Override @Inject
-
-    @Configuration
-    public Option[] config()
-    {
-        return super.config();
-    }
 
     @Before
     public void setUp() { }

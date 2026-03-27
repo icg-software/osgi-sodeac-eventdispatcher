@@ -21,13 +21,7 @@ import javax.inject.Inject;
 import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.junit.runners.MethodSorters;
-import org.ops4j.pax.exam.Configuration;
-import org.ops4j.pax.exam.Option;
-import org.ops4j.pax.exam.junit.PaxExam;
-import org.ops4j.pax.exam.spi.reactors.ExamReactorStrategy;
-import org.ops4j.pax.exam.spi.reactors.PerSuite;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -37,14 +31,12 @@ import org.sodeac.eventdispatcher.api.IEventDispatcher;
 import org.sodeac.eventdispatcher.api.IQueue;
 import org.sodeac.eventdispatcher.api.IQueuedEvent;
 import org.sodeac.eventdispatcher.itest.components.configurable.ConfigurableQueueController;
-import org.sodeac.eventdispatcher.itest.runner.AbstractTest;
+import org.sodeac.eventdispatcher.itest.runner.AbstractIT;
 import org.sodeac.multichainlist.Snapshot;
 
-@RunWith(PaxExam.class)
-@ExamReactorStrategy(PerSuite.class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 //@Ignore
-public class ConfigurableTest extends AbstractTest
+public class ConfigurableIT extends AbstractIT
 {
     @Inject
     private BundleContext bundleContext;
@@ -54,14 +46,6 @@ public class ConfigurableTest extends AbstractTest
 
     @Inject
     private EventAdmin eventAdmin;
-
-    @Override @Inject
-
-    @Configuration
-    public Option[] config()
-    {
-        return super.config();
-    }
 
     @Before
     public void setUp() { }

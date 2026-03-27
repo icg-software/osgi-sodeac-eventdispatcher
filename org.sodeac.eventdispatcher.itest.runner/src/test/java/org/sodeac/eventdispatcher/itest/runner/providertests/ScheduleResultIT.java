@@ -27,13 +27,7 @@ import javax.inject.Inject;
 import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.junit.runners.MethodSorters;
-import org.ops4j.pax.exam.Configuration;
-import org.ops4j.pax.exam.Option;
-import org.ops4j.pax.exam.junit.PaxExam;
-import org.ops4j.pax.exam.spi.reactors.ExamReactorStrategy;
-import org.ops4j.pax.exam.spi.reactors.PerSuite;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -44,13 +38,11 @@ import org.sodeac.eventdispatcher.api.IQueue;
 import org.sodeac.eventdispatcher.api.IQueueEventResult;
 import org.sodeac.eventdispatcher.itest.components.scheduleresult.ScheduleResultTestController1;
 import org.sodeac.eventdispatcher.itest.components.scheduleresult.ScheduleResultTestController2;
-import org.sodeac.eventdispatcher.itest.runner.AbstractTest;
+import org.sodeac.eventdispatcher.itest.runner.AbstractIT;
 
-@RunWith(PaxExam.class)
-@ExamReactorStrategy(PerSuite.class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 //@Ignore
-public class ScheduleResultTest extends AbstractTest
+public class ScheduleResultIT extends AbstractIT
 {
     @Inject
     private BundleContext bundleContext;
@@ -60,12 +52,6 @@ public class ScheduleResultTest extends AbstractTest
 
     @Inject
     private EventAdmin eventAdmin;
-
-    @Override @Configuration
-    public Option[] config()
-    {
-        return super.config();
-    }
 
     @Before
     public void setUp() { }

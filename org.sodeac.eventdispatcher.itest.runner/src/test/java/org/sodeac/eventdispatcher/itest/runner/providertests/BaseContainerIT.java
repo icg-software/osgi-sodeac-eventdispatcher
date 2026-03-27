@@ -12,6 +12,7 @@ package org.sodeac.eventdispatcher.itest.runner.providertests;
 
 import static org.junit.Assert.*;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,15 +25,11 @@ import javax.inject.Inject;
 import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.junit.runners.MethodSorters;
 import org.ops4j.pax.exam.Configuration;
 import org.ops4j.pax.exam.Option;
 import org.ops4j.pax.exam.cm.ConfigurationAdminOptions;
 import org.ops4j.pax.exam.cm.ConfigurationOption;
-import org.ops4j.pax.exam.junit.PaxExam;
-import org.ops4j.pax.exam.spi.reactors.ExamReactorStrategy;
-import org.ops4j.pax.exam.spi.reactors.PerSuite;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -63,13 +60,11 @@ import org.sodeac.eventdispatcher.itest.components.base.BaseTestTypeMatchingCont
 import org.sodeac.eventdispatcher.itest.components.base.BaseTimeoutAndStop1TestController;
 import org.sodeac.eventdispatcher.itest.components.base.BaseTimeoutAndStop2TestController;
 import org.sodeac.eventdispatcher.itest.components.base.BaseTimeoutTestController;
-import org.sodeac.eventdispatcher.itest.runner.AbstractTest;
+import org.sodeac.eventdispatcher.itest.runner.AbstractIT;
 
-@RunWith(PaxExam.class)
-@ExamReactorStrategy(PerSuite.class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 //@Ignore
-public class BaseContainerTest extends AbstractTest
+public class BaseContainerIT extends AbstractIT
 {
     @Inject
     private BundleContext bundleContext;
@@ -80,10 +75,10 @@ public class BaseContainerTest extends AbstractTest
     @Inject
     private EventAdmin eventAdmin;
 
-    @Override @Configuration
-    public Option[] config()
+    @Configuration
+    public static Option[] config() throws IOException
     {
-        final Option[] optionsSuper = super.config();
+        final Option[] optionsSuper = AbstractIT.config();
         final Option[] options = new Option[optionsSuper.length + 1];
 
         System.arraycopy(optionsSuper, 0, options, 0, optionsSuper.length);
