@@ -20,10 +20,10 @@ import org.sodeac.eventdispatcher.itest.components.TracingObject;
 
 public class BaseRecreateTestJob implements IQueueTask
 {
-    private long sleepValue;
-    private String signal;
+    private final long sleepValue;
+    private final String signal;
 
-    public BaseRecreateTestJob(long sleepValue, String signal)
+    public BaseRecreateTestJob(final long sleepValue, final String signal)
     {
         super();
         this.sleepValue = sleepValue;
@@ -31,14 +31,14 @@ public class BaseRecreateTestJob implements IQueueTask
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
-        ITaskControl taskControl = taskContext.getTaskControl();
-        IPropertyBlock propertyBlock = taskContext.getTaskPropertyBlock();
+        final IQueue queue = taskContext.getQueue();
+        final ITaskControl taskControl = taskContext.getTaskControl();
+        final IPropertyBlock propertyBlock = taskContext.getTaskPropertyBlock();
 
-        TracingObject tracingObject = (TracingObject) propertyBlock.getProperty(TracingObject.class.getName());
-        long timeOutTimeStamp = System.currentTimeMillis() + this.sleepValue;
+        final TracingObject tracingObject = (TracingObject) propertyBlock.getProperty(TracingObject.class.getName());
+        final long timeOutTimeStamp = System.currentTimeMillis() + this.sleepValue;
 
         while (timeOutTimeStamp > System.currentTimeMillis())
         {
@@ -46,19 +46,19 @@ public class BaseRecreateTestJob implements IQueueTask
             {
                 Thread.sleep(1000);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 e.printStackTrace();
             }
 
-            tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_QUEUE_SIGNAL, queue, "" + signal + "_" + taskControl.isInTimeout()));
+            tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_QUEUE_SIGNAL, queue, this.signal + "_" + taskControl.isInTimeout()));
         }
     }
 
     @Override
     public String toString()
     {
-        return super.toString() + "_" + signal;
+        return super.toString() + "_" + this.signal;
     }
 
 }

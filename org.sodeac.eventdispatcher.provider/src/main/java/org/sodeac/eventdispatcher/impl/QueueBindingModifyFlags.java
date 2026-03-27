@@ -21,70 +21,70 @@ public class QueueBindingModifyFlags
 
     public void reset()
     {
-        globalSet = false;
-        globalAdd = false;
-        globalRemove = false;
-        scopeSet = false;
-        scopeAdd = false;
-        scopeRemove = false;
+        this.globalSet = false;
+        this.globalAdd = false;
+        this.globalRemove = false;
+        this.scopeSet = false;
+        this.scopeAdd = false;
+        this.scopeRemove = false;
     }
 
     public boolean isGlobalSet()
     {
-        return globalSet;
+        return this.globalSet;
     }
 
-    public void setGlobalSet(boolean globalSet)
+    public void setGlobalSet(final boolean globalSet)
     {
         this.globalSet = globalSet;
     }
 
     public boolean isGlobalAdd()
     {
-        return globalAdd;
+        return this.globalAdd;
     }
 
-    public void setGlobalAdd(boolean globalAdd)
+    public void setGlobalAdd(final boolean globalAdd)
     {
         this.globalAdd = globalAdd;
     }
 
     public boolean isGlobalRemove()
     {
-        return globalRemove;
+        return this.globalRemove;
     }
 
-    public void setGlobalRemove(boolean globalRemove)
+    public void setGlobalRemove(final boolean globalRemove)
     {
         this.globalRemove = globalRemove;
     }
 
     public boolean isScopeSet()
     {
-        return scopeSet;
+        return this.scopeSet;
     }
 
-    public void setScopeSet(boolean scopeSet)
+    public void setScopeSet(final boolean scopeSet)
     {
         this.scopeSet = scopeSet;
     }
 
     public boolean isScopeAdd()
     {
-        return scopeAdd;
+        return this.scopeAdd;
     }
 
-    public void setScopeAdd(boolean scopeAdd)
+    public void setScopeAdd(final boolean scopeAdd)
     {
         this.scopeAdd = scopeAdd;
     }
 
     public boolean isScopeRemove()
     {
-        return scopeRemove;
+        return this.scopeRemove;
     }
 
-    public void setScopeRemove(boolean scopeRemove)
+    public void setScopeRemove(final boolean scopeRemove)
     {
         this.scopeRemove = scopeRemove;
     }

@@ -24,7 +24,7 @@ public class DirectoryWatcherConfigurationAdapter
 {
     public static final String ADAPTER_CLASS = "org.sodeac.eventdispatcher.common.directorywatcher.DirectoryWatcherConfigurationAdapter";
 
-    public DirectoryWatcherConfigurationAdapter(IQueue watcherServiceControllerQueue)
+    public DirectoryWatcherConfigurationAdapter(final IQueue watcherServiceControllerQueue)
     {
         super();
         this.watcherConfigurationList = new LinkedList<DirectoryWatcherConfigurationAdapter.WatcherConfiguration>();
@@ -36,12 +36,8 @@ public class DirectoryWatcherConfigurationAdapter
     public enum FileType
     {DIRECTORY, FILE, ALL}
 
-    ;
-
     public enum EventType
     {CREATE, DELETE, MODIFY, CREATE_AND_DELETE, CREATE_AND_MODIFY, DELETE_AND_MODIFY, ALL}
-
-    ;
 
     public static final String SIGNAL_NOTIFY_UPDATE = "org.sodeac.eventdispatcher.common.directorywatcher.configuration.update";
 
@@ -50,14 +46,14 @@ public class DirectoryWatcherConfigurationAdapter
     private UUID version = null;
     private IQueue watcherServiceControllerQueue = null;
 
-    public UUID addWatcher(File directory, String fileNameFilter, FileType fileTypeFilter, EventType eventTypeFilter, String eventtopic, boolean enabled, IQueue watchEventNotifyQueue)
+    public UUID addWatcher(final File directory, final String fileNameFilter, final FileType fileTypeFilter, final EventType eventTypeFilter, final String eventtopic, final boolean enabled, final IQueue watchEventNotifyQueue)
     {
-        UUID id = UUID.randomUUID();
+        final UUID id = UUID.randomUUID();
 
-        lock.lock();
+        this.lock.lock();
         try
         {
-            DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration = new DirectoryWatcherConfigurationAdapter.WatcherConfiguration();
+            final DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration = new DirectoryWatcherConfigurationAdapter.WatcherConfiguration();
             watcherConfiguration.id = id;
             watcherConfiguration.directory = directory;
             watcherConfiguration.fileNameFilter = fileNameFilter;
@@ -68,23 +64,23 @@ public class DirectoryWatcherConfigurationAdapter
             watcherConfiguration.watcherServiceControllerQueue = this.watcherServiceControllerQueue;
             watcherConfiguration.watchEventNotifyQueue = watchEventNotifyQueue;
 
-            watcherConfigurationList.add(watcherConfiguration);
+            this.watcherConfigurationList.add(watcherConfiguration);
             this.version = UUID.randomUUID();
             this.notifyUpdate();
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
         return id;
     }
 
-    public void removeWatcher(UUID id)
+    public void removeWatcher(final UUID id)
     {
-        lock.lock();
+        this.lock.lock();
         try
         {
-            for (DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration : this.watcherConfigurationList)
+            for (final DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration : this.watcherConfigurationList)
             {
                 if(watcherConfiguration.id.equals(id))
                 {
@@ -106,19 +102,19 @@ public class DirectoryWatcherConfigurationAdapter
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
     }
 
     protected List<DirectoryWatcherConfigurationAdapter.WatcherConfiguration> getWatcherConfigurationList()
     {
-        lock.lock();
+        this.lock.lock();
         try
         {
-            List<DirectoryWatcherConfigurationAdapter.WatcherConfiguration> copy = new ArrayList<DirectoryWatcherConfigurationAdapter.WatcherConfiguration>();
-            for (DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration : this.watcherConfigurationList)
+            final List<DirectoryWatcherConfigurationAdapter.WatcherConfiguration> copy = new ArrayList<DirectoryWatcherConfigurationAdapter.WatcherConfiguration>();
+            for (final DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration : this.watcherConfigurationList)
             {
-                DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfigurationCopy = new DirectoryWatcherConfigurationAdapter.WatcherConfiguration();
+                final DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfigurationCopy = new DirectoryWatcherConfigurationAdapter.WatcherConfiguration();
                 watcherConfigurationCopy.id = watcherConfiguration.id;
                 watcherConfigurationCopy.directory = watcherConfiguration.directory;
                 watcherConfigurationCopy.fileNameFilter = watcherConfiguration.fileNameFilter;
@@ -135,16 +131,16 @@ public class DirectoryWatcherConfigurationAdapter
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
     }
 
     public void clear()
     {
-        lock.lock();
+        this.lock.lock();
         try
         {
-            for (WatcherConfiguration watcherConfiguration : this.watcherConfigurationList)
+            for (final WatcherConfiguration watcherConfiguration : this.watcherConfigurationList)
             {
                 watcherConfiguration.id = null;
                 watcherConfiguration.directory = null;
@@ -162,7 +158,7 @@ public class DirectoryWatcherConfigurationAdapter
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
     }
 
@@ -177,7 +173,7 @@ public class DirectoryWatcherConfigurationAdapter
         {
             this.watcherServiceControllerQueue.signal(SIGNAL_NOTIFY_UPDATE);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             // TODO: handle exception
             e.printStackTrace();
@@ -193,58 +189,58 @@ public class DirectoryWatcherConfigurationAdapter
         private EventType eventTypeFilter = null;
         private String eventtopic = null;
         private boolean enabled = false;
-        private long version = 1L;
+        private final long version = 1L;
         private IQueue watcherServiceControllerQueue = null;
         private IQueue watchEventNotifyQueue = null;
 
         public UUID getId()
         {
-            return id;
+            return this.id;
         }
 
         public File getDirectory()
         {
-            return directory;
+            return this.directory;
         }
 
         public String getFileNameFilter()
         {
-            return fileNameFilter;
+            return this.fileNameFilter;
         }
 
         public FileType getFileTypeFilter()
         {
-            return fileTypeFilter;
+            return this.fileTypeFilter;
         }
 
         public EventType getEventTypeFilter()
         {
-            return eventTypeFilter;
+            return this.eventTypeFilter;
         }
 
         public String getEventtopic()
         {
-            return eventtopic;
+            return this.eventtopic;
         }
 
         public boolean isEnabled()
         {
-            return enabled;
+            return this.enabled;
         }
 
         public long getVersion()
         {
-            return version;
+            return this.version;
         }
 
         public IQueue getWatcherServiceControllerQueue()
         {
-            return watcherServiceControllerQueue;
+            return this.watcherServiceControllerQueue;
         }
 
         public IQueue getWatchEventNotifyQueue()
         {
-            return watchEventNotifyQueue;
+            return this.watchEventNotifyQueue;
         }
     }
 }

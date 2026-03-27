@@ -22,13 +22,14 @@ import org.sodeac.eventdispatcher.api.IQueueChildScope;
 
 public class QueueSessionScopeImpl extends QueueImpl implements IQueueChildScope
 {
-    private UUID scopeId;
+    private final UUID scopeId;
     private UUID parentScopeId;
     private String scopeName = null;
     private boolean adoptContoller = false;
     private boolean adoptServices = false;
 
-    protected QueueSessionScopeImpl(UUID scopeId, UUID parentScopeId, QueueImpl parent, String scopeName, boolean adoptContoller, boolean adoptServices, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    protected QueueSessionScopeImpl(final UUID scopeId, final UUID parentScopeId, final QueueImpl parent, final String scopeName, final boolean adoptContoller, final boolean adoptServices, final Map<String, Object> configurationProperties,
+            final Map<String, Object> stateProperties)
     {
         super(parent.getId() + "." + scopeId.toString(), (EventDispatcherImpl) parent.getDispatcher(), parent.isMetricsEnabled(), null, null, configurationProperties, stateProperties);
 
@@ -38,19 +39,19 @@ public class QueueSessionScopeImpl extends QueueImpl implements IQueueChildScope
         this.adoptServices = adoptServices;
         this.scopeId = scopeId;
         this.parentScopeId = parentScopeId;
-        super.queueId = parent.getId() + "." + this.scopeId.toString();
+        super.queueId = parent.getId() + "." + this.scopeId;
     }
 
     @Override
     public IQueue getGlobalScope()
     {
-        return parent;
+        return this.parent;
     }
 
     @Override
     public UUID getScopeId()
     {
-        return scopeId;
+        return this.scopeId;
     }
 
     protected UUID getParentScopeId()
@@ -76,7 +77,7 @@ public class QueueSessionScopeImpl extends QueueImpl implements IQueueChildScope
         {
             return Collections.unmodifiableList(new ArrayList<IQueueChildScope>());
         }
-        return parent.getChildSessionScopes(this.parentScopeId);
+        return this.parent.getChildSessionScopes(this.parentScopeId);
     }
 
     @Override
@@ -87,12 +88,12 @@ public class QueueSessionScopeImpl extends QueueImpl implements IQueueChildScope
 
     public boolean isAdoptContoller()
     {
-        return adoptContoller;
+        return this.adoptContoller;
     }
 
     public boolean isAdoptServices()
     {
-        return adoptServices;
+        return this.adoptServices;
     }
 
     @Override
@@ -101,13 +102,13 @@ public class QueueSessionScopeImpl extends QueueImpl implements IQueueChildScope
         super.dispose();
     }
 
-    public IQueueChildScope createScope(String scopeName, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    public IQueueChildScope createScope(final String scopeName, final Map<String, Object> configurationProperties, final Map<String, Object> stateProperties)
     {
         return null; // TODO
     }
 
     @Override
-    public List<IQueueChildScope> getChildScopes(Filter filter)
+    public List<IQueueChildScope> getChildScopes(final Filter filter)
     {
         return null; // TODO
     }

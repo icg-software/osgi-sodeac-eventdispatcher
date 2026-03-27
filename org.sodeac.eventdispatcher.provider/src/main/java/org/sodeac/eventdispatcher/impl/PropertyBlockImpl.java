@@ -35,7 +35,7 @@ import org.sodeac.eventdispatcher.extension.api.IExtensiblePropertyBlock;
 
 public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlock
 {
-    public PropertyBlockImpl(EventDispatcherImpl dispatcher)
+    public PropertyBlockImpl(final EventDispatcherImpl dispatcher)
     {
         super();
 
@@ -59,22 +59,22 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     private Map<String, Object> propertiesCopy;
     private Set<String> keySet;
 
-    private ReentrantReadWriteLock propertiesLock;
-    private ReadLock propertiesReadLock;
-    private WriteLock propertiesWriteLock;
+    private final ReentrantReadWriteLock propertiesLock;
+    private final ReadLock propertiesReadLock;
+    private final WriteLock propertiesWriteLock;
 
     private Map<String, UUID> lockedProperties;
 
-    private EventDispatcherImpl dispatcher;
+    private final EventDispatcherImpl dispatcher;
 
     @Override
-    public Object setProperty(String key, Object value)
+    public Object setProperty(final String key, final Object value)
     {
         Object old = null;
         IPropertyBlockModifyListener.ModifyType modifyType = IPropertyBlockModifyListener.ModifyType.INSERT;
         List<IPropertyBlockModifyListener> listenerList = null;
 
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if((this.lockedProperties != null) && (this.lockedProperties.get(key) != null))
@@ -101,33 +101,33 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
 
         if((listenerList != null) && (!listenerList.isEmpty()))
         {
             try
             {
-                for (IPropertyBlockModifyListener listener : listenerList)
+                for (final IPropertyBlockModifyListener listener : listenerList)
                 {
                     try
                     {
                         listener.onModify(modifyType, key, old, value);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        if(dispatcher != null)
+                        if(this.dispatcher != null)
                         {
-                            dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (update/insert)", e);
+                            this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (update/insert)", e);
                         }
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
-                if(dispatcher != null)
+                if(this.dispatcher != null)
                 {
-                    dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (update/insert)", e);
+                    this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (update/insert)", e);
                 }
             }
         }
@@ -135,7 +135,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     }
 
     @Override
-    public Map<String, Object> setPropertyEntrySet(Set<Entry<String, Object>> propertyEntrySet, boolean ignoreIfEquals)
+    public Map<String, Object> setPropertyEntrySet(final Set<Entry<String, Object>> propertyEntrySet, final boolean ignoreIfEquals)
     {
         if(propertyEntrySet == null)
         {
@@ -151,12 +151,12 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         List<PropertyBlockModifyItem> modifyList = null;
         List<IPropertyBlockModifyListener> listenerList = null;
 
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if(this.lockedProperties != null)
             {
-                for (Entry<String, Object> entry : propertyEntrySet)
+                for (final Entry<String, Object> entry : propertyEntrySet)
                 {
                     if(this.lockedProperties.get(entry.getKey()) != null)
                     {
@@ -176,7 +176,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             Object newValue;
             boolean update;
 
-            for (Entry<String, Object> propertyEntry : propertyEntrySet)
+            for (final Entry<String, Object> propertyEntry : propertyEntrySet)
             {
                 if(this.properties.containsKey(propertyEntry.getKey()))
                 {
@@ -234,7 +234,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
 
         if(modifyList == null)
@@ -246,26 +246,26 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         {
             try
             {
-                for (IPropertyBlockModifyListener listener : listenerList)
+                for (final IPropertyBlockModifyListener listener : listenerList)
                 {
                     try
                     {
                         listener.onModifySet(modifyList);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        if(dispatcher != null)
+                        if(this.dispatcher != null)
                         {
-                            dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (update/insert set)", e);
+                            this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (update/insert set)", e);
                         }
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
-                if(dispatcher != null)
+                if(this.dispatcher != null)
                 {
-                    dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (update/insert set)", e);
+                    this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (update/insert set)", e);
                 }
             }
         }
@@ -274,7 +274,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     }
 
     @Override
-    public Object getProperty(String key)
+    public Object getProperty(final String key)
     {
         if(this.properties == null)
         {
@@ -283,17 +283,17 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         try
         {
-            propertiesReadLock.lock();
+            this.propertiesReadLock.lock();
             return this.properties.get(key);
         }
         finally
         {
-            propertiesReadLock.unlock();
+            this.propertiesReadLock.unlock();
         }
     }
 
     @Override
-    public Object removeProperty(String key)
+    public Object removeProperty(final String key)
     {
         if(this.properties == null)
         {
@@ -302,15 +302,15 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         try
         {
-            propertiesReadLock.lock();
-            if(!properties.containsKey(key))
+            this.propertiesReadLock.lock();
+            if(!this.properties.containsKey(key))
             {
                 return null;
             }
         }
         finally
         {
-            propertiesReadLock.unlock();
+            this.propertiesReadLock.unlock();
         }
 
         Object oldPropertyValue = null;
@@ -318,14 +318,14 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         try
         {
-            propertiesWriteLock.lock();
+            this.propertiesWriteLock.lock();
 
             if((this.lockedProperties != null) && (this.lockedProperties.get(key) != null))
             {
                 throw new PropertyIsLockedException("writable access to \"" + key + "\" denied by lock");
             }
 
-            if(!properties.containsKey(key))
+            if(!this.properties.containsKey(key))
             {
                 return null;
             }
@@ -340,33 +340,33 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
 
         if((listenerList != null) && (!listenerList.isEmpty()))
         {
             try
             {
-                for (IPropertyBlockModifyListener listener : listenerList)
+                for (final IPropertyBlockModifyListener listener : listenerList)
                 {
                     try
                     {
                         listener.onModify(IPropertyBlockModifyListener.ModifyType.REMOVE, key, oldPropertyValue, null);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        if(dispatcher != null)
+                        if(this.dispatcher != null)
                         {
-                            dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (remove)", e);
+                            this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (remove)", e);
                         }
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
-                if(dispatcher != null)
+                if(this.dispatcher != null)
                 {
-                    dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (remove)", e);
+                    this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (remove)", e);
                 }
             }
         }
@@ -384,7 +384,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         try
         {
-            propertiesReadLock.lock();
+            this.propertiesReadLock.lock();
             if(this.keySet == null)
             {
                 this.keySet = Collections.unmodifiableSet(this.properties.keySet());
@@ -393,7 +393,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesReadLock.unlock();
+            this.propertiesReadLock.unlock();
         }
     }
 
@@ -408,7 +408,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         Map<String, Object> props = this.propertiesCopy;
         if(props == null)
         {
-            propertiesWriteLock.lock();
+            this.propertiesWriteLock.lock();
             try
             {
                 if(this.properties == null)
@@ -420,7 +420,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             }
             finally
             {
-                propertiesWriteLock.unlock();
+                this.propertiesWriteLock.unlock();
             }
         }
         return props;
@@ -439,7 +439,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         List<IPropertyBlockModifyListener> listenerList = null;
         List<PropertyBlockModifyItem> modifyList = null;
 
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if((this.lockedProperties != null) && (!this.lockedProperties.isEmpty()))
@@ -463,7 +463,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
             listenerList = getModifyListenerList();
 
-            for (Entry<String, Object> oldEntry : oldValues.entrySet())
+            for (final Entry<String, Object> oldEntry : oldValues.entrySet())
             {
                 modifyList.add(new PropertyBlockModifyItem(IPropertyBlockModifyListener.ModifyType.REMOVE, oldEntry.getKey(), oldEntry.getValue(), null));
             }
@@ -474,33 +474,33 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
 
         if((listenerList != null) && (!listenerList.isEmpty()))
         {
             try
             {
-                for (IPropertyBlockModifyListener listener : listenerList)
+                for (final IPropertyBlockModifyListener listener : listenerList)
                 {
                     try
                     {
                         listener.onModifySet(modifyList);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        if(dispatcher != null)
+                        if(this.dispatcher != null)
                         {
-                            dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (clear)", e);
+                            this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener (clear)", e);
                         }
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
-                if(dispatcher != null)
+                if(this.dispatcher != null)
                 {
-                    dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (clear)", e);
+                    this.dispatcher.log(LogService.LOG_ERROR, "execute property modify listener list (clear)", e);
                 }
             }
         }
@@ -508,16 +508,16 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     }
 
     @Override
-    public void addModifyListener(IPropertyBlockModifyListener listener)
+    public void addModifyListener(final IPropertyBlockModifyListener listener)
     {
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if(this.modifyListenerList == null)
             {
                 this.modifyListenerList = new ArrayList<>();
             }
-            for (IPropertyBlockModifyListener listenerExists : this.modifyListenerList)
+            for (final IPropertyBlockModifyListener listenerExists : this.modifyListenerList)
             {
                 if(listenerExists == listener)
                 {
@@ -527,27 +527,27 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             this.modifyListenerList.add(listener);
             this.modifyListenerList = new ArrayList<IPropertyBlockModifyListener>(this.modifyListenerList);
 
-            List<IPropertyBlockModifyListener> modifyListenerListCopy = this.modifyListenerListCopy;
+            final List<IPropertyBlockModifyListener> modifyListenerListCopy = this.modifyListenerListCopy;
             if((modifyListenerListCopy != null) && (!modifyListenerListCopy.isEmpty()))
             {
                 try
                 {
                     // TODO doit in future -- this.modifyListenerListCopy.clear();
                 }
-                catch (Exception e) { }
+                catch (final Exception e) { }
             }
             this.modifyListenerListCopy = null;
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
     }
 
     @Override
-    public void removeModifyListener(IPropertyBlockModifyListener listener)
+    public void removeModifyListener(final IPropertyBlockModifyListener listener)
     {
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if(this.modifyListenerList == null)
@@ -559,27 +559,27 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
             this.modifyListenerList = new ArrayList<IPropertyBlockModifyListener>(this.modifyListenerList);
 
-            List<IPropertyBlockModifyListener> modifyListenerListCopy = this.modifyListenerListCopy;
+            final List<IPropertyBlockModifyListener> modifyListenerListCopy = this.modifyListenerListCopy;
             if((modifyListenerListCopy != null) && (!modifyListenerListCopy.isEmpty()))
             {
                 try
                 {
                     // TODO doit in future -- this.modifyListenerListCopy.clear();
                 }
-                catch (Exception e) { }
+                catch (final Exception e) { }
             }
             this.modifyListenerListCopy = null;
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
     }
 
     @Override
     public void dispose()
     {
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if(this.modifyListenerList != null)
@@ -591,7 +591,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                         this.modifyListenerList.clear();
                     }
                 }
-                catch (Exception e) { }
+                catch (final Exception e) { }
                 this.modifyListenerList = null;
             }
             this.modifyListenerListCopy = null;
@@ -602,14 +602,14 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                 {
                     this.properties.clear();
                 }
-                catch (Exception e) { }
+                catch (final Exception e) { }
                 this.properties = null;
             }
             this.propertiesCopy = null;
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
     }
 
@@ -623,7 +623,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         try
         {
-            propertiesReadLock.lock();
+            this.propertiesReadLock.lock();
             if(this.properties == null)
             {
                 return false;
@@ -632,12 +632,12 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesReadLock.unlock();
+            this.propertiesReadLock.unlock();
         }
     }
 
     @Override
-    public boolean containsKey(Object key)
+    public boolean containsKey(final Object key)
     {
         if(this.properties == null)
         {
@@ -646,7 +646,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         try
         {
-            propertiesReadLock.lock();
+            this.propertiesReadLock.lock();
             if(this.properties == null)
             {
                 return false;
@@ -655,23 +655,23 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesReadLock.unlock();
+            this.propertiesReadLock.unlock();
         }
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> T getProperty(String key, Class<T> resultClass)
+    public <T> T getProperty(final String key, final Class<T> resultClass)
     {
         return (T) getProperty(key);
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> T getPropertyOrDefault(String key, Class<T> resultClass, T defaultValue)
+    public <T> T getPropertyOrDefault(final String key, final Class<T> resultClass, final T defaultValue)
     {
         T typedValue = defaultValue;
-        Object current = getProperty(key);
+        final Object current = getProperty(key);
         if(current != null)
         {
             typedValue = (T) current;
@@ -684,7 +684,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     }
 
     @Override
-    public String getPropertyOrDefaultAsString(String key, String defaultValue)
+    public String getPropertyOrDefaultAsString(final String key, final String defaultValue)
     {
         String stringValue = defaultValue;
         Object current = getProperty(key);
@@ -707,7 +707,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     }
 
     @Override
-    public IPropertyLock lockProperty(String key)
+    public IPropertyLock lockProperty(final String key)
     {
         if(key == null)
         {
@@ -719,7 +719,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             return null;
         }
 
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if(this.lockedProperties == null)
@@ -731,30 +731,30 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                 return null;
             }
 
-            UUID pin = UUID.randomUUID();
+            final UUID pin = UUID.randomUUID();
             this.lockedProperties.put(key, pin);
             return new PropertyLockImpl(this, key, pin);
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
     }
 
     protected void unlockAllProperties()
     {
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             this.lockedProperties = null;
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
     }
 
-    protected boolean unlockProperty(PropertyLockImpl lock)
+    protected boolean unlockProperty(final PropertyLockImpl lock)
     {
         if(lock == null)
         {
@@ -772,14 +772,14 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         {
             return false;
         }
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             if(this.lockedProperties == null)
             {
                 return true;
             }
-            UUID currentPin = this.lockedProperties.get(lock.getKey());
+            final UUID currentPin = this.lockedProperties.get(lock.getKey());
             if((currentPin == null) || currentPin.equals(lock.getPin()))
             {
                 this.lockedProperties.remove(lock.getKey());
@@ -788,18 +788,18 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
         return false;
     }
 
     @Override
-    public Supplier<List<PropertyBlockModifyItem>> computeProcedure(IPropertyBlockAtomicProcedure operationHandler)
+    public Supplier<List<PropertyBlockModifyItem>> computeProcedure(final IPropertyBlockAtomicProcedure operationHandler)
     {
-        UnlockedWrapper wrapper = new UnlockedWrapper();
+        final UnlockedWrapper wrapper = new UnlockedWrapper();
         List<IPropertyBlockModifyListener> listenerList = null;
 
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             operationHandler.accept(wrapper);
@@ -816,12 +816,12 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         finally
         {
             wrapper.valid.set(false);
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
 
         if((listenerList != null) && (!listenerList.isEmpty()))
         {
-            for (IPropertyBlockModifyListener listener : listenerList)
+            for (final IPropertyBlockModifyListener listener : listenerList)
             {
                 listener.onModifySet(wrapper.modifyList);
             }
@@ -834,7 +834,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
     {
         private List<PropertyBlockModifyItem> modifyList = null;
 
-        public PropertyBlockProcedureModifyAuditTrail(List<PropertyBlockModifyItem> modifyList)
+        public PropertyBlockProcedureModifyAuditTrail(final List<PropertyBlockModifyItem> modifyList)
         {
             super();
             this.modifyList = modifyList;
@@ -856,11 +856,11 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         public UnlockedWrapper()
         {
             super();
-            valid = new AtomicBoolean(true);
+            this.valid = new AtomicBoolean(true);
         }
 
         @Override
-        public Object setProperty(String key, Object value) throws PropertyIsLockedException
+        public Object setProperty(final String key, final Object value) throws PropertyIsLockedException
         {
             checkValid();
 
@@ -896,7 +896,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
 
         @Override
-        public Map<String, Object> setPropertyEntrySet(Set<Entry<String, Object>> propertyEntrySet, boolean ignoreIfEquals) throws PropertyIsLockedException
+        public Map<String, Object> setPropertyEntrySet(final Set<Entry<String, Object>> propertyEntrySet, final boolean ignoreIfEquals) throws PropertyIsLockedException
         {
             checkValid();
 
@@ -909,8 +909,8 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             {
                 return EMPTY_PROPERTIES;
             }
-            Map<String, Object> oldValue = new HashMap<String, Object>();
-            for (Entry<String, Object> entry : propertyEntrySet)
+            final Map<String, Object> oldValue = new HashMap<String, Object>();
+            for (final Entry<String, Object> entry : propertyEntrySet)
             {
                 oldValue.put(entry.getKey(), this.setProperty(entry.getKey(), entry.getValue()));
             }
@@ -918,7 +918,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
 
         @Override
-        public Object getProperty(String key)
+        public Object getProperty(final String key)
         {
             checkValid();
 
@@ -931,7 +931,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         @SuppressWarnings("unchecked")
         @Override
-        public <T> T getProperty(String key, Class<T> resultClass)
+        public <T> T getProperty(final String key, final Class<T> resultClass)
         {
             checkValid();
 
@@ -944,12 +944,12 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
 
         @SuppressWarnings("unchecked")
         @Override
-        public <T> T getPropertyOrDefault(String key, Class<T> resultClass, T defaultValue)
+        public <T> T getPropertyOrDefault(final String key, final Class<T> resultClass, final T defaultValue)
         {
             checkValid();
 
             T typedValue = defaultValue;
-            Object current = getProperty(key);
+            final Object current = getProperty(key);
             if(current != null)
             {
                 typedValue = (T) current;
@@ -962,7 +962,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
 
         @Override
-        public String getPropertyOrDefaultAsString(String key, String defaultValue)
+        public String getPropertyOrDefaultAsString(final String key, final String defaultValue)
         {
             checkValid();
 
@@ -987,7 +987,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
 
         @Override
-        public Object removeProperty(String key) throws PropertyIsLockedException
+        public Object removeProperty(final String key) throws PropertyIsLockedException
         {
             checkValid();
 
@@ -996,7 +996,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                 return null;
             }
 
-            if(!properties.containsKey(key))
+            if(!PropertyBlockImpl.this.properties.containsKey(key))
             {
                 return null;
             }
@@ -1077,7 +1077,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
 
         @Override
-        public boolean containsKey(Object key)
+        public boolean containsKey(final Object key)
         {
             checkValid();
 
@@ -1111,7 +1111,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             }
 
             oldValues = new HashMap<>(PropertyBlockImpl.this.properties);
-            for (Entry<String, Object> oldEntry : oldValues.entrySet())
+            for (final Entry<String, Object> oldEntry : oldValues.entrySet())
             {
                 if(this.modifyList == null)
                 {
@@ -1129,7 +1129,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
 
         @Override
-        public IPropertyLock lockProperty(String key)
+        public IPropertyLock lockProperty(final String key)
         {
             checkValid();
 
@@ -1152,14 +1152,14 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                 return null;
             }
 
-            UUID pin = UUID.randomUUID();
+            final UUID pin = UUID.randomUUID();
             PropertyBlockImpl.this.lockedProperties.put(key, pin);
             return new PropertyLockImpl(PropertyBlockImpl.this, key, pin);
 
         }
 
         @Override
-        public Supplier<List<PropertyBlockModifyItem>> computeProcedure(IPropertyBlockAtomicProcedure operationHandler)
+        public Supplier<List<PropertyBlockModifyItem>> computeProcedure(final IPropertyBlockAtomicProcedure operationHandler)
         {
             checkValid();
 
@@ -1190,7 +1190,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             return list;
         }
 
-        propertiesWriteLock.lock();
+        this.propertiesWriteLock.lock();
         try
         {
             list = this.modifyListenerListCopy;
@@ -1203,7 +1203,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
         }
         finally
         {
-            propertiesWriteLock.unlock();
+            this.propertiesWriteLock.unlock();
         }
         this.modifyListenerListCopy = list;
         return list;

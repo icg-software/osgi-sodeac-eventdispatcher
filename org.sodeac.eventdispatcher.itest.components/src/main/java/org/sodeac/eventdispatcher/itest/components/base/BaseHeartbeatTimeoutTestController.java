@@ -57,16 +57,16 @@ public class BaseHeartbeatTimeoutTestController extends AbstractBaseTestControll
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BaseHeartbeatTimeoutTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BaseHeartbeatTimeoutTestController.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-        IQueueTask job = new BaseHeartBeatTimeOutJob();
+        final IQueueTask job = new BaseHeartBeatTimeOutJob();
         super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));
         event.getQueue().scheduleTask(null, job, null, -1, -1, HEARTBEAT_TIMEOUT);
     }

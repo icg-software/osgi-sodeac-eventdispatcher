@@ -34,14 +34,14 @@ public class TimeOutService implements IQueueService
     public static final String SERVICE_ID = "org.sodeac.eventdispatcher.common.queueservice.timeout";
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
-        ITaskControl taskControl = taskContext.getTaskControl();
-        IPropertyBlock propertyBlock = taskContext.getTaskPropertyBlock();
+        final IQueue queue = taskContext.getQueue();
+        final ITaskControl taskControl = taskContext.getTaskControl();
+        final IPropertyBlock propertyBlock = taskContext.getTaskPropertyBlock();
 
-        TimeOutServiceAdapter adapter = queue.getConfigurationPropertyBlock().getAdapter(TimeOutServiceAdapter.class);
-        long nextTimeOut = adapter.calculateNextTimeOutTimestamp();
+        final TimeOutServiceAdapter adapter = queue.getConfigurationPropertyBlock().getAdapter(TimeOutServiceAdapter.class);
+        final long nextTimeOut = adapter.calculateNextTimeOutTimestamp();
 
         if(nextTimeOut <= System.currentTimeMillis())
         {

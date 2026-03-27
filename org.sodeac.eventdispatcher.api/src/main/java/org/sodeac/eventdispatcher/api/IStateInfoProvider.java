@@ -19,5 +19,5 @@ package org.sodeac.eventdispatcher.api;
  */
 public interface IStateInfoProvider
 {
-    public String getStateInfo();
+    String getStateInfo();
 }

@@ -33,7 +33,7 @@ public class Consumer implements EventHandler
     private TracingObject tracingObject = null;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         if(event.getTopic().equals(CompressorStatics.TOPIC_PUBLISH_TRACING_OBJECT))
         {

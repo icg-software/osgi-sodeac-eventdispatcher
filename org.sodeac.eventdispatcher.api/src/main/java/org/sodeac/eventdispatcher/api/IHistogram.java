@@ -24,26 +24,26 @@ public interface IHistogram
      *
      * @param value the length of the value
      */
-    public void update(int value);
+    void update(int value);
 
     /**
      * Adds a recorded value.
      *
      * @param value the length of the value
      */
-    public void update(long value);
+    void update(long value);
 
     /**
      * Returns the number of values recorded.
      *
      * @return the number of values recorded
      */
-    public long getCount();
+    long getCount();
 
     /**
      * Returns a snapshot of values.
      *
      * @return a snapshot of values
      */
-    public IMetricSnapshot getSnapshot();
+    IMetricSnapshot getSnapshot();
 }

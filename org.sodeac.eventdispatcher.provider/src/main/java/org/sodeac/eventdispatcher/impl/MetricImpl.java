@@ -35,12 +35,12 @@ import com.codahale.metrics.MetricRegistry;
 
 public class MetricImpl implements IMetrics, IExtensibleMetrics
 {
-    public MetricImpl(QueueImpl queue, IPropertyBlock qualityValues, String taskId, boolean enabled)
+    public MetricImpl(final QueueImpl queue, final IPropertyBlock qualityValues, final String taskId, final boolean enabled)
     {
         super();
         this.queue = queue;
         this.enabled = enabled;
-        this.dispatcher = (EventDispatcherImpl) queue.getEventDispatcher();
+        this.dispatcher = queue.getEventDispatcher();
         this.gaugeIndex = new HashMap<String, IGauge<?>>();
         this.meterIndex = new HashMap<String, IMeter>();
         this.timerIndex = new HashMap<String, ITimer>();
@@ -54,7 +54,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
         this.metricsWriteLock = this.metricsLock.writeLock();
     }
 
-    public MetricImpl(EventDispatcherImpl dispatcher, IPropertyBlock qualityValues, boolean enabled)
+    public MetricImpl(final EventDispatcherImpl dispatcher, final IPropertyBlock qualityValues, final boolean enabled)
     {
         super();
         this.queue = null;
@@ -83,45 +83,45 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     private Map<String, ITimer> timerIndex = null;
     private Map<String, ICounter> counterIndex = null;
     private Map<String, IHistogram> histogramIndex = null;
-    private ReentrantReadWriteLock metricsLock;
-    private ReadLock metricsReadLock;
-    private WriteLock metricsWriteLock;
+    private final ReentrantReadWriteLock metricsLock;
+    private final ReadLock metricsReadLock;
+    private final WriteLock metricsWriteLock;
 
     private volatile MeterImpl disabledMeter = null;
     private volatile TimerImpl disabledTimer = null;
     private volatile CounterImpl disabledCounter = null;
     private volatile HistogramImpl disabledHistogram = null;
 
-    public boolean isEnabled()
+    @Override public boolean isEnabled()
     {
-        return enabled;
+        return this.enabled;
     }
 
-    public String getTaskId()
+    @Override public String getTaskId()
     {
-        return taskId;
+        return this.taskId;
     }
 
-    public QueueImpl getQueue()
+    @Override public QueueImpl getQueue()
     {
-        return queue;
+        return this.queue;
     }
 
     public EventDispatcherImpl getDispatcher()
     {
-        return dispatcher;
+        return this.dispatcher;
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Override
-    public <T> IGauge<T> getGauge(Class<T> type, String... names)
+    public <T> IGauge<T> getGauge(final Class<T> type, final String... names)
     {
-        String key = IMetrics.metricName(dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_GAUGE, names);
+        final String key = IMetrics.metricName(this.dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_GAUGE, names);
 
         try
         {
             this.metricsReadLock.lock();
-            IGauge gauge = this.gaugeIndex.get(key);
+            final IGauge gauge = this.gaugeIndex.get(key);
             if(gauge != null)
             {
                 return gauge;
@@ -137,13 +137,13 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             return null;
         }
 
-        SortedMap<String, Gauge> matches = this.dispatcher.getMetricRegistry().getGauges(new MetricFilterByName(key));
+        final SortedMap<String, Gauge> matches = this.dispatcher.getMetricRegistry().getGauges(new MetricFilterByName(key));
 
         if(matches.isEmpty())
         {
             return null;
         }
-        Gauge chgauge = matches.get(key);
+        final Gauge chgauge = matches.get(key);
         if(chgauge == null)
         {
             return null;
@@ -190,9 +190,9 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     }
 
     @Override
-    public IGauge<?> registerGauge(IGauge<?> gauge, String... names)
+    public IGauge<?> registerGauge(IGauge<?> gauge, final String... names)
     {
-        String key = IMetrics.metricName(dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_GAUGE, names);
+        final String key = IMetrics.metricName(this.dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_GAUGE, names);
         try
         {
             this.metricsWriteLock.lock();
@@ -213,19 +213,19 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
                 {
                     this.dispatcher.getMetricRegistry().register(key, (Gauge<?>) gauge);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.getMetricRegistry().remove(key);
                     this.dispatcher.getMetricRegistry().register(key, (Gauge<?>) gauge);
                 }
 
-                for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                 {
                     try
                     {
-                        extension.registerGauge(dispatcher, (IExtensibleGauge<?>) gauge);
+                        extension.registerGauge(this.dispatcher, (IExtensibleGauge<?>) gauge);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         this.dispatcher.log(LogService.LOG_ERROR, "Exception while register gauge", e);
                     }
@@ -244,19 +244,19 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     }
 
     @Override
-    public Object getQualityValue(String key)
+    public Object getQualityValue(final String key)
     {
         return this.qualityValues.getProperty(key);
     }
 
     @Override
-    public Object setQualityValue(String key, Object value)
+    public Object setQualityValue(final String key, final Object value)
     {
         return this.qualityValues.setProperty(key, value);
     }
 
     @Override
-    public Object removeQualityValue(String key)
+    public Object removeQualityValue(final String key)
     {
         return this.qualityValues.removeProperty(key);
     }
@@ -273,13 +273,13 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
 
             this.enabled = true;
 
-            for (Entry<String, IGauge<?>> entry : this.gaugeIndex.entrySet())
+            for (final Entry<String, IGauge<?>> entry : this.gaugeIndex.entrySet())
             {
                 try
                 {
                     this.dispatcher.getMetricRegistry().register(entry.getKey(), (Gauge<?>) entry.getValue());
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.getMetricRegistry().remove(entry.getKey());
                     this.dispatcher.getMetricRegistry().register(entry.getKey(), (Gauge<?>) entry.getValue());
@@ -291,13 +291,13 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             this.metricsWriteLock.unlock();
         }
 
-        for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+        for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
         {
             try
             {
                 registerOnExtension(extension);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.dispatcher.log(LogService.LOG_ERROR, "Exception while register metrics", e);
             }
@@ -317,87 +317,87 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
 
             this.enabled = false;
 
-            MetricRegistry metricRegistry = dispatcher.getMetricRegistry();
+            final MetricRegistry metricRegistry = this.dispatcher.getMetricRegistry();
 
-            for (Entry<String, IMeter> entry : meterIndex.entrySet())
+            for (final Entry<String, IMeter> entry : this.meterIndex.entrySet())
             {
-                for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                 {
                     try
                     {
-                        extension.unregisterMeter(dispatcher, (MeterImpl) entry.getValue());
+                        extension.unregisterMeter(this.dispatcher, (MeterImpl) entry.getValue());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister meter", e);
                     }
                 }
                 metricRegistry.remove(entry.getKey());
             }
-            meterIndex.clear();
+            this.meterIndex.clear();
 
-            for (Entry<String, ITimer> entry : timerIndex.entrySet())
+            for (final Entry<String, ITimer> entry : this.timerIndex.entrySet())
             {
-                for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                 {
                     try
                     {
-                        extension.unregisterTimer(dispatcher, (TimerImpl) entry.getValue());
+                        extension.unregisterTimer(this.dispatcher, (TimerImpl) entry.getValue());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister timer", e);
                     }
                 }
                 metricRegistry.remove(entry.getKey());
             }
-            timerIndex.clear();
+            this.timerIndex.clear();
 
-            for (Entry<String, ICounter> entry : counterIndex.entrySet())
+            for (final Entry<String, ICounter> entry : this.counterIndex.entrySet())
             {
-                for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                 {
                     try
                     {
-                        extension.unregisterCounter(dispatcher, (CounterImpl) entry.getValue());
+                        extension.unregisterCounter(this.dispatcher, (CounterImpl) entry.getValue());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister counter", e);
                     }
                 }
                 metricRegistry.remove(entry.getKey());
             }
-            counterIndex.clear();
+            this.counterIndex.clear();
 
-            for (Entry<String, IHistogram> entry : histogramIndex.entrySet())
+            for (final Entry<String, IHistogram> entry : this.histogramIndex.entrySet())
             {
-                for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                 {
                     try
                     {
-                        extension.unregisterHistogram(dispatcher, (HistogramImpl) entry.getValue());
+                        extension.unregisterHistogram(this.dispatcher, (HistogramImpl) entry.getValue());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister histogram", e);
                     }
                 }
                 metricRegistry.remove(entry.getKey());
             }
-            histogramIndex.clear();
+            this.histogramIndex.clear();
 
-            for (Entry<String, IGauge<?>> entry : gaugeIndex.entrySet())
+            for (final Entry<String, IGauge<?>> entry : this.gaugeIndex.entrySet())
             {
                 if(entry.getValue() instanceof IExtensibleGauge<?>)
                 {
-                    for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                    for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                     {
                         try
                         {
-                            extension.unregisterGauge(dispatcher, (IExtensibleGauge<?>) entry.getValue());
+                            extension.unregisterGauge(this.dispatcher, (IExtensibleGauge<?>) entry.getValue());
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister gauge", e);
                         }
@@ -420,101 +420,101 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
         {
             this.metricsWriteLock.lock();
 
-            MetricRegistry metricRegistry = dispatcher.getMetricRegistry();
+            final MetricRegistry metricRegistry = this.dispatcher.getMetricRegistry();
 
-            if(meterIndex != null)
+            if(this.meterIndex != null)
             {
-                for (Entry<String, IMeter> entry : meterIndex.entrySet())
+                for (final Entry<String, IMeter> entry : this.meterIndex.entrySet())
                 {
-                    for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                    for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                     {
                         try
                         {
-                            extension.unregisterMeter(dispatcher, (MeterImpl) entry.getValue());
+                            extension.unregisterMeter(this.dispatcher, (MeterImpl) entry.getValue());
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister meter", e);
                         }
                     }
                     metricRegistry.remove(entry.getKey());
                 }
-                meterIndex.clear();
+                this.meterIndex.clear();
             }
 
-            if(timerIndex != null)
+            if(this.timerIndex != null)
             {
-                for (Entry<String, ITimer> entry : timerIndex.entrySet())
+                for (final Entry<String, ITimer> entry : this.timerIndex.entrySet())
                 {
-                    for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                    for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                     {
                         try
                         {
-                            extension.unregisterTimer(dispatcher, (TimerImpl) entry.getValue());
+                            extension.unregisterTimer(this.dispatcher, (TimerImpl) entry.getValue());
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister timer", e);
                         }
                     }
                     metricRegistry.remove(entry.getKey());
                 }
-                timerIndex.clear();
+                this.timerIndex.clear();
             }
 
-            if(counterIndex != null)
+            if(this.counterIndex != null)
             {
-                for (Entry<String, ICounter> entry : counterIndex.entrySet())
+                for (final Entry<String, ICounter> entry : this.counterIndex.entrySet())
                 {
-                    for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                    for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                     {
                         try
                         {
-                            extension.unregisterCounter(dispatcher, (CounterImpl) entry.getValue());
+                            extension.unregisterCounter(this.dispatcher, (CounterImpl) entry.getValue());
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister counter", e);
                         }
                     }
                     metricRegistry.remove(entry.getKey());
                 }
-                counterIndex.clear();
+                this.counterIndex.clear();
             }
 
-            if(histogramIndex != null)
+            if(this.histogramIndex != null)
             {
-                for (Entry<String, IHistogram> entry : histogramIndex.entrySet())
+                for (final Entry<String, IHistogram> entry : this.histogramIndex.entrySet())
                 {
-                    for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                    for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                     {
                         try
                         {
-                            extension.unregisterHistogram(dispatcher, (HistogramImpl) entry.getValue());
+                            extension.unregisterHistogram(this.dispatcher, (HistogramImpl) entry.getValue());
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister histogram", e);
                         }
                     }
                     metricRegistry.remove(entry.getKey());
                 }
-                histogramIndex.clear();
+                this.histogramIndex.clear();
             }
 
-            if(gaugeIndex != null)
+            if(this.gaugeIndex != null)
             {
-                for (Entry<String, IGauge<?>> entry : gaugeIndex.entrySet())
+                for (final Entry<String, IGauge<?>> entry : this.gaugeIndex.entrySet())
                 {
                     if(entry.getValue() instanceof IExtensibleGauge<?>)
                     {
-                        for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+                        for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
                         {
                             try
                             {
-                                extension.unregisterGauge(dispatcher, (IExtensibleGauge<?>) entry.getValue());
+                                extension.unregisterGauge(this.dispatcher, (IExtensibleGauge<?>) entry.getValue());
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
                                 this.dispatcher.log(LogService.LOG_ERROR, "Exception while unregister gauge", e);
                             }
@@ -522,7 +522,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
                     }
                     metricRegistry.remove(entry.getKey());
                 }
-                gaugeIndex.clear();
+                this.gaugeIndex.clear();
             }
 
             this.meterIndex = null;
@@ -536,69 +536,69 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
         }
     }
 
-    public void registerOnExtension(IEventDispatcherExtension extension)
+    public void registerOnExtension(final IEventDispatcherExtension extension)
     {
         try
         {
             this.metricsReadLock.lock();
 
-            for (Entry<String, IMeter> entry : meterIndex.entrySet())
+            for (final Entry<String, IMeter> entry : this.meterIndex.entrySet())
             {
                 try
                 {
-                    extension.registerMeter(dispatcher, (MeterImpl) entry.getValue());
+                    extension.registerMeter(this.dispatcher, (MeterImpl) entry.getValue());
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register meter", e);
                 }
             }
 
-            for (Entry<String, ITimer> entry : timerIndex.entrySet())
+            for (final Entry<String, ITimer> entry : this.timerIndex.entrySet())
             {
                 try
                 {
-                    extension.registerTimer(dispatcher, (TimerImpl) entry.getValue());
+                    extension.registerTimer(this.dispatcher, (TimerImpl) entry.getValue());
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register timer", e);
                 }
             }
 
-            for (Entry<String, ICounter> entry : counterIndex.entrySet())
+            for (final Entry<String, ICounter> entry : this.counterIndex.entrySet())
             {
                 try
                 {
-                    extension.registerCounter(dispatcher, (CounterImpl) entry.getValue());
+                    extension.registerCounter(this.dispatcher, (CounterImpl) entry.getValue());
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register counter", e);
                 }
             }
 
-            for (Entry<String, IHistogram> entry : histogramIndex.entrySet())
+            for (final Entry<String, IHistogram> entry : this.histogramIndex.entrySet())
             {
                 try
                 {
-                    extension.registerHistogram(dispatcher, (HistogramImpl) entry.getValue());
+                    extension.registerHistogram(this.dispatcher, (HistogramImpl) entry.getValue());
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register histogram", e);
                 }
             }
 
-            for (Entry<String, IGauge<?>> entry : gaugeIndex.entrySet())
+            for (final Entry<String, IGauge<?>> entry : this.gaugeIndex.entrySet())
             {
                 if(entry.getValue() instanceof IExtensibleGauge<?>)
                 {
                     try
                     {
-                        extension.registerGauge(dispatcher, (IExtensibleGauge<?>) entry.getValue());
+                        extension.registerGauge(this.dispatcher, (IExtensibleGauge<?>) entry.getValue());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         this.dispatcher.log(LogService.LOG_ERROR, "Exception while register gauge", e);
                     }
@@ -612,7 +612,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     }
 
     @Override
-    public IMeter meter(String... names)
+    public IMeter meter(final String... names)
     {
         if(!this.enabled)
         {
@@ -622,7 +622,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             }
         }
 
-        String key = IMetrics.metricName(dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_METER, names);
+        final String key = IMetrics.metricName(this.dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_METER, names);
 
         try
         {
@@ -637,7 +637,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
                 return this.disabledMeter;
             }
 
-            IMeter meter = this.meterIndex.get(key);
+            final IMeter meter = this.meterIndex.get(key);
             if(meter != null)
             {
                 return meter;
@@ -666,25 +666,25 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             {
                 return meter;
             }
-            MetricRegistry registry = this.dispatcher.getMetricRegistry();
+            final MetricRegistry registry = this.dispatcher.getMetricRegistry();
             try
             {
                 meter = new MeterImpl(registry.meter(key), key, names2name(names), this);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 registry.remove(key);
                 meter = new MeterImpl(registry.meter(key), key, names2name(names), this);
             }
             this.meterIndex.put(key, meter);
 
-            for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+            for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
             {
                 try
                 {
-                    extension.registerMeter(dispatcher, (MeterImpl) meter);
+                    extension.registerMeter(this.dispatcher, (MeterImpl) meter);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register meter", e);
                 }
@@ -699,7 +699,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     }
 
     @Override
-    public ITimer timer(String... names)
+    public ITimer timer(final String... names)
     {
         if(!this.enabled)
         {
@@ -709,7 +709,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             }
         }
 
-        String key = IMetrics.metricName(dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_TIMER, names);
+        final String key = IMetrics.metricName(this.dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_TIMER, names);
 
         try
         {
@@ -724,7 +724,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
                 return this.disabledTimer;
             }
 
-            ITimer timer = this.timerIndex.get(key);
+            final ITimer timer = this.timerIndex.get(key);
             if(timer != null)
             {
                 return timer;
@@ -753,25 +753,25 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             {
                 return timer;
             }
-            MetricRegistry registry = this.dispatcher.getMetricRegistry();
+            final MetricRegistry registry = this.dispatcher.getMetricRegistry();
             try
             {
                 timer = new TimerImpl(registry.timer(key), key, names2name(names), this);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 registry.remove(key);
                 timer = new TimerImpl(registry.timer(key), key, names2name(names), this);
             }
             this.timerIndex.put(key, timer);
 
-            for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+            for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
             {
                 try
                 {
-                    extension.registerTimer(dispatcher, (TimerImpl) timer);
+                    extension.registerTimer(this.dispatcher, (TimerImpl) timer);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register timer", e);
                 }
@@ -786,7 +786,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     }
 
     @Override
-    public ICounter counter(String... names)
+    public ICounter counter(final String... names)
     {
         if(!this.enabled)
         {
@@ -796,7 +796,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             }
         }
 
-        String key = IMetrics.metricName(dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_COUNTER, names);
+        final String key = IMetrics.metricName(this.dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_COUNTER, names);
         try
         {
             this.metricsReadLock.lock();
@@ -810,7 +810,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
                 return this.disabledCounter;
             }
 
-            ICounter counter = this.counterIndex.get(key);
+            final ICounter counter = this.counterIndex.get(key);
             if(counter != null)
             {
                 return counter;
@@ -839,25 +839,25 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             {
                 return counter;
             }
-            MetricRegistry registry = this.dispatcher.getMetricRegistry();
+            final MetricRegistry registry = this.dispatcher.getMetricRegistry();
             try
             {
                 counter = new CounterImpl(registry.counter(key), key, names2name(names), this);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 registry.remove(key);
                 counter = new CounterImpl(registry.counter(key), key, names2name(names), this);
             }
             this.counterIndex.put(key, counter);
 
-            for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+            for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
             {
                 try
                 {
-                    extension.registerCounter(dispatcher, (CounterImpl) counter);
+                    extension.registerCounter(this.dispatcher, (CounterImpl) counter);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register counter", e);
                 }
@@ -872,7 +872,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
     }
 
     @Override
-    public IHistogram histogram(String... names)
+    public IHistogram histogram(final String... names)
     {
         if(!this.enabled)
         {
@@ -882,7 +882,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             }
         }
 
-        String key = IMetrics.metricName(dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_HISTORGRAM, names);
+        final String key = IMetrics.metricName(this.dispatcher.getId(), this.queue == null ? null : this.queue.getId(), this.taskId, POSTFIX_HISTORGRAM, names);
         try
         {
             this.metricsReadLock.lock();
@@ -896,7 +896,7 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
                 return this.disabledHistogram;
             }
 
-            IHistogram histogram = this.histogramIndex.get(key);
+            final IHistogram histogram = this.histogramIndex.get(key);
             if(histogram != null)
             {
                 return histogram;
@@ -925,25 +925,25 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
             {
                 return histogram;
             }
-            MetricRegistry registry = this.dispatcher.getMetricRegistry();
+            final MetricRegistry registry = this.dispatcher.getMetricRegistry();
             try
             {
                 histogram = new HistogramImpl(registry.histogram(key), key, names2name(names), this);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 registry.remove(key);
                 histogram = new HistogramImpl(registry.histogram(key), key, names2name(names), this);
             }
             this.histogramIndex.put(key, histogram);
 
-            for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+            for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
             {
                 try
                 {
-                    extension.registerHistogram(dispatcher, (HistogramImpl) histogram);
+                    extension.registerHistogram(this.dispatcher, (HistogramImpl) histogram);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.dispatcher.log(LogService.LOG_ERROR, "Exception while register histogram", e);
                 }
@@ -957,72 +957,72 @@ public class MetricImpl implements IMetrics, IExtensibleMetrics
         }
     }
 
-    public void updateCounter(CounterImpl counter)
+    public void updateCounter(final CounterImpl counter)
     {
-        for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+        for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
         {
             try
             {
-                extension.updateCounter(dispatcher, counter);
+                extension.updateCounter(this.dispatcher, counter);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.dispatcher.log(LogService.LOG_ERROR, "Exception while update counter", e);
             }
         }
     }
 
-    public void updateMeter(MeterImpl meter)
+    public void updateMeter(final MeterImpl meter)
     {
-        for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+        for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
         {
             try
             {
-                extension.updateMeter(dispatcher, meter);
+                extension.updateMeter(this.dispatcher, meter);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.dispatcher.log(LogService.LOG_ERROR, "Exception while update meter", e);
             }
         }
     }
 
-    public void updateHistogram(HistogramImpl histogram)
+    public void updateHistogram(final HistogramImpl histogram)
     {
-        for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+        for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
         {
             try
             {
-                extension.updateHistogram(dispatcher, histogram);
+                extension.updateHistogram(this.dispatcher, histogram);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.dispatcher.log(LogService.LOG_ERROR, "Exception while update histogram", e);
             }
         }
     }
 
-    public void updateTimer(TimerImpl timer)
+    public void updateTimer(final TimerImpl timer)
     {
-        for (IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
+        for (final IEventDispatcherExtension extension : this.dispatcher.getEventDispatcherExtensionList())
         {
             try
             {
-                extension.updateTimer(dispatcher, timer);
+                extension.updateTimer(this.dispatcher, timer);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.dispatcher.log(LogService.LOG_ERROR, "Exception while update timer", e);
             }
         }
     }
 
-    private String names2name(String... names)
+    private String names2name(final String... names)
     {
-        StringBuilder builder = new StringBuilder();
+        final StringBuilder builder = new StringBuilder();
         boolean first = true;
 
-        for (String name : names)
+        for (final String name : names)
         {
             if(!first)
             {

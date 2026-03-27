@@ -14,9 +14,9 @@ import org.sodeac.eventdispatcher.api.ITimer;
 
 public interface IExtensibleTimer extends ITimer
 {
-    public String getKey();
+    String getKey();
 
-    public String getName();
+    String getName();
 
-    public IExtensibleMetrics getMetrics();
+    IExtensibleMetrics getMetrics();
 }

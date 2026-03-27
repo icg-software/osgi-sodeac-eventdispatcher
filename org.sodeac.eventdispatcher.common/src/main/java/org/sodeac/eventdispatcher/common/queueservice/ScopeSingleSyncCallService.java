@@ -32,12 +32,12 @@ public class ScopeSingleSyncCallService implements IQueueService
     public static final String SERVICE_ID = "org.sodeac.eventdispatcher.common.queueservice.scopesinglecall";
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
+        final IQueue queue = taskContext.getQueue();
 
         @SuppressWarnings("unchecked")
-        ScopeSingleSyncCallServiceAdapter<Object> adapter = queue.getConfigurationPropertyBlock().getAdapter(ScopeSingleSyncCallServiceAdapter.class);
+        final ScopeSingleSyncCallServiceAdapter<Object> adapter = queue.getConfigurationPropertyBlock().getAdapter(ScopeSingleSyncCallServiceAdapter.class);
         if(adapter.getQueue() == null)
         {
             adapter.setQueue(queue);
@@ -46,7 +46,7 @@ public class ScopeSingleSyncCallService implements IQueueService
         {
             return;
         }
-        Object value = adapter.getValue();
+        final Object value = adapter.getValue();
         if(value != null)
         {
             try
@@ -54,7 +54,7 @@ public class ScopeSingleSyncCallService implements IQueueService
                 adapter.getExchanger().exchange(value);
                 ((IQueueChildScope) queue).dispose();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
             }
         }

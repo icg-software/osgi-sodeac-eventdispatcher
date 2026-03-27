@@ -53,28 +53,28 @@ public class ScheduleResultTestController1 implements EventHandler, IQueueContro
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         try
         {
-            Map<String, Object> bridge = (Map<String, Object>) event.getProperty(PROPERTY_BRIDGE);
-            Future<IQueueEventResult> resultFuture = dispatcher.getQueue(QUEUE_ID).queueEventWithResult(event);
+            final Map<String, Object> bridge = (Map<String, Object>) event.getProperty(PROPERTY_BRIDGE);
+            final Future<IQueueEventResult> resultFuture = this.dispatcher.getQueue(QUEUE_ID).queueEventWithResult(event);
             bridge.put(PROPERTY_FUTURE, resultFuture);
 
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
-        Long scheduleTime = (Long) event.getNativeEventProperties().get(PROPERTY_SCHEDULE_TIME);
-        Boolean scheduleDone = (Boolean) event.getNativeEventProperties().get(PROPERTY_SCHEDULE_DONE);
-        Exception manualAddException = (Exception) event.getNativeEventProperties().get(PROPERTY_MANUAL_ADD_EXCEPTION);
-        Exception throwsException = (Exception) event.getNativeEventProperties().get(PROPERTY_THROWS_EXCEPTION);
+        final Long scheduleTime = (Long) event.getNativeEventProperties().get(PROPERTY_SCHEDULE_TIME);
+        final Boolean scheduleDone = (Boolean) event.getNativeEventProperties().get(PROPERTY_SCHEDULE_DONE);
+        final Exception manualAddException = (Exception) event.getNativeEventProperties().get(PROPERTY_MANUAL_ADD_EXCEPTION);
+        final Exception throwsException = (Exception) event.getNativeEventProperties().get(PROPERTY_THROWS_EXCEPTION);
         try
         {
             Thread.sleep(scheduleTime);
@@ -88,7 +88,7 @@ public class ScheduleResultTestController1 implements EventHandler, IQueueContro
             }
 
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }

@@ -19,5 +19,5 @@ package org.sodeac.eventdispatcher.api;
  */
 public interface IDescriptionProvider
 {
-    public String getDescription();
+    String getDescription();
 }

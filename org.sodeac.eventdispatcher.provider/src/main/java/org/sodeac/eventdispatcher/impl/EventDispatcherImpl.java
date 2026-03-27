@@ -82,19 +82,19 @@ import com.codahale.metrics.MetricRegistry;
         )
 public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDispatcher
 {
-    private Map<String, QueueImpl> queueIndex;
-    private ReentrantReadWriteLock queueIndexLock;
-    private ReadLock queueIndexReadLock;
-    private WriteLock queueIndexWriteLock;
+    private final Map<String, QueueImpl> queueIndex;
+    private final ReentrantReadWriteLock queueIndexLock;
+    private final ReadLock queueIndexReadLock;
+    private final WriteLock queueIndexWriteLock;
 
-    private ReentrantReadWriteLock osgiLifecycleLock;
-    private ReadLock osgiLifecycleReadLock;
-    private WriteLock osgiLifecycleWriteLock;
+    private final ReentrantReadWriteLock osgiLifecycleLock;
+    private final ReadLock osgiLifecycleReadLock;
+    private final WriteLock osgiLifecycleWriteLock;
 
     private LinkedList<QueueWorker> workerPool;
-    private ReentrantReadWriteLock workerPoolLock;
-    private ReadLock workerPoolReadLock;
-    private WriteLock workerPoolWriteLock;
+    private final ReentrantReadWriteLock workerPoolLock;
+    private final ReadLock workerPoolReadLock;
+    private final WriteLock workerPoolWriteLock;
 
     private DispatcherGuardian dispatcherGuardian;
     private SpooledQueueWorkerScheduler spooledQueueWorkerScheduler;
@@ -102,18 +102,18 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     private List<ControllerContainer> controllerList = null;
     private Map<IQueueController, ControllerContainer> controllerDetachIndex = null;
     private List<ScheduledController> controllerListScheduled = null;
-    private ReentrantReadWriteLock controllerListLock;
-    private ReadLock controllerListReadLock;
-    private WriteLock controllerListWriteLock;
+    private final ReentrantReadWriteLock controllerListLock;
+    private final ReadLock controllerListReadLock;
+    private final WriteLock controllerListWriteLock;
 
     private List<ServiceContainer> serviceList = null;
     private Map<IQueueService, ServiceContainer> serviceDetachIndex = null;
     private List<ScheduledService> serviceListScheduled = null;
-    private ReentrantReadWriteLock serviceListLock;
-    private ReadLock serviceListReadLock;
-    private WriteLock serviceListWriteLock;
+    private final ReentrantReadWriteLock serviceListLock;
+    private final ReadLock serviceListReadLock;
+    private final WriteLock serviceListWriteLock;
 
-    private PropertyBlockImpl propertyBlock;
+    private final PropertyBlockImpl propertyBlock;
 
     private String id = null;
 
@@ -127,7 +127,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     protected volatile EventAdmin eventAdmin;
 
     protected volatile MetricRegistry metricRegistry = new MetricRegistry();
-    private List<ServiceRegistration<?>> registrationList = new ArrayList<ServiceRegistration<?>>();
+    private final List<ServiceRegistration<?>> registrationList = new ArrayList<ServiceRegistration<?>>();
 
     private volatile MetricImpl metrics = null;
 
@@ -156,7 +156,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     {
         if(this.context == null)
         {
-            return new String();
+            return "";
         }
         return this.context.getBundleContext().getBundle().getSymbolicName();
     }
@@ -166,7 +166,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     {
         if(this.context == null)
         {
-            return new String();
+            return "";
         }
         return this.context.getBundleContext().getBundle().getVersion().toString();
     }
@@ -194,8 +194,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         this.extensionListCopy = Collections.unmodifiableList(new ArrayList<IEventDispatcherExtension>());
         this.extensionListScheduled = new ArrayList<IEventDispatcherExtension>();
         this.extensionListLock = new ReentrantReadWriteLock(true);
-        this.extensionListReadLock = extensionListLock.readLock();
-        this.extensionListWriteLock = extensionListLock.writeLock();
+        this.extensionListReadLock = this.extensionListLock.readLock();
+        this.extensionListWriteLock = this.extensionListLock.writeLock();
 
         this.workerPool = new LinkedList<QueueWorker>();
         this.workerPoolLock = new ReentrantReadWriteLock(true);
@@ -219,9 +219,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     }
 
     @Override
-    public void queueEvent(String queueId, Event event)
+    public void queueEvent(final String queueId, final Event event)
     {
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             if(this.context == null)
@@ -229,7 +229,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 return;
             }
 
-            if(!activated)
+            if(!this.activated)
             {
                 return;
             }
@@ -272,14 +272,14 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
     }
 
     @Override
-    public void queueEventList(String queueId, List<Event> eventList)
+    public void queueEventList(final String queueId, final List<Event> eventList)
     {
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             if(this.context == null)
@@ -287,7 +287,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 return;
             }
 
-            if(!activated)
+            if(!this.activated)
             {
                 return;
             }
@@ -329,18 +329,18 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
     }
 
     @Override
     public List<String> getQueueIdList()
     {
-        List<String> queueIdList = new ArrayList<>();
+        final List<String> queueIdList = new ArrayList<>();
         this.queueIndexReadLock.lock();
         try
         {
-            for (String id : this.queueIndex.keySet())
+            for (final String id : this.queueIndex.keySet())
             {
                 queueIdList.add(id);
             }
@@ -353,7 +353,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     }
 
     @Override
-    public IQueue getQueue(String queueId)
+    public IQueue getQueue(final String queueId)
     {
         this.queueIndexReadLock.lock();
         try
@@ -366,12 +366,12 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
     }
 
-    public void registerTimeOut(QueueImpl queue, TaskContainer taskContainer)
+    public void registerTimeOut(final QueueImpl queue, final TaskContainer taskContainer)
     {
         this.dispatcherGuardian.registerTimeOut(queue, taskContainer);
     }
 
-    public void unregisterTimeOut(QueueImpl queue, TaskContainer taskContainer)
+    public void unregisterTimeOut(final QueueImpl queue, final TaskContainer taskContainer)
     {
         this.dispatcherGuardian.unregisterTimeOut(queue, taskContainer);
     }
@@ -380,7 +380,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     private ICounter counterConfigurationSize;
 
     @Activate
-    private void activate(ComponentContext context, Map<String, ?> properties) throws InvalidSyntaxException
+    private void activate(final ComponentContext context, final Map<String, ?> properties) throws InvalidSyntaxException
     {
         if((properties.get(EventDispatcherConstants.PROPERTY_ID) != null) && (!properties.get(EventDispatcherConstants.PROPERTY_ID).toString().isEmpty()))
         {
@@ -388,13 +388,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         else
         {
-            this.id = "anonym-" + UUID.randomUUID().toString();
+            this.id = "anonym-" + UUID.randomUUID();
         }
 
-        Collection<ServiceReference<IEventDispatcher>> dispatcherServiceRefences = context.getBundleContext().getServiceReferences(IEventDispatcher.class, "(" + EventDispatcherConstants.PROPERTY_ID + "=" + this.id + ")");
+        final Collection<ServiceReference<IEventDispatcher>> dispatcherServiceRefences = context.getBundleContext().getServiceReferences(IEventDispatcher.class, "(" + EventDispatcherConstants.PROPERTY_ID + "=" + this.id + ")");
         if(!dispatcherServiceRefences.isEmpty())
         {
-            for (ServiceReference<IEventDispatcher> serviceReference : dispatcherServiceRefences)
+            for (final ServiceReference<IEventDispatcher> serviceReference : dispatcherServiceRefences)
             {
                 if(context.getServiceReference() != serviceReference)
                 {
@@ -403,7 +403,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             }
         }
 
-        osgiLifecycleWriteLock.lock();
+        this.osgiLifecycleWriteLock.lock();
         try
         {
             this.context = context;
@@ -411,10 +411,10 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             this.queueIndexReadLock.lock();
             try
             {
-                counterQueueSize = metrics.counter(IMetrics.METRICS_QUEUE);
+                this.counterQueueSize = this.metrics.counter(IMetrics.METRICS_QUEUE);
                 if(!this.queueIndex.isEmpty())
                 {
-                    counterQueueSize.inc(this.queueIndex.size());
+                    this.counterQueueSize.inc(this.queueIndex.size());
                 }
             }
             finally
@@ -422,7 +422,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 this.queueIndexReadLock.unlock();
             }
 
-            counterConfigurationSize = metrics.counter(IMetrics.METRICS_EVENT_CONTROLLER);
+            this.counterConfigurationSize = this.metrics.counter(IMetrics.METRICS_EVENT_CONTROLLER);
 
             this.executorService = Executors.newCachedThreadPool();
 
@@ -432,24 +432,24 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             this.spooledQueueWorkerScheduler = new SpooledQueueWorkerScheduler(this);
             this.spooledQueueWorkerScheduler.start();
 
-            Dictionary<String, Object> metricRegistryProperties = new Hashtable<>();
+            final Dictionary<String, Object> metricRegistryProperties = new Hashtable<>();
             metricRegistryProperties.put(Constants.SERVICE_DESCRIPTION, "Sodeac Metrics Registry for EventDispatcher");
             metricRegistryProperties.put(Constants.SERVICE_VENDOR, "Sodeac Framework");
             metricRegistryProperties.put("name", "sodeac-eventdispatcher-" + this.id);
-            registrationList.add(context.getBundleContext().registerService(MetricRegistry.class.getName(), metricRegistry, metricRegistryProperties));
+            this.registrationList.add(context.getBundleContext().registerService(MetricRegistry.class.getName(), this.metricRegistry, metricRegistryProperties));
         }
         finally
         {
-            osgiLifecycleWriteLock.unlock();
+            this.osgiLifecycleWriteLock.unlock();
         }
 
-        for (IEventDispatcherExtension eventDispatcherExtension : this.extensionListScheduled)
+        for (final IEventDispatcherExtension eventDispatcherExtension : this.extensionListScheduled)
         {
             try
             {
                 this.bindEventDispatcherExtension(eventDispatcherExtension);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception bind scheduled extension", e);
             }
@@ -458,13 +458,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         this.extensionListScheduled.clear();
         this.extensionListScheduled = null;
 
-        for (ScheduledService schedulesService : this.serviceListScheduled)
+        for (final ScheduledService schedulesService : this.serviceListScheduled)
         {
             try
             {
                 this.bindQueueService(schedulesService.queueService, schedulesService.serviceReference, schedulesService.properties);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception bind scheduled queue service", e);
             }
@@ -472,13 +472,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         this.serviceListScheduled.clear();
         this.serviceListScheduled = null;
 
-        for (ScheduledController container : this.controllerListScheduled)
+        for (final ScheduledController container : this.controllerListScheduled)
         {
             try
             {
                 this.bindQueueController(container.queueController, container.serviceReference, container.properties);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception bind scheduled queue controller", e);
             }
@@ -492,30 +492,30 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     }
 
     @Deactivate
-    private void deactivate(ComponentContext context)
+    private void deactivate(final ComponentContext context)
     {
-        osgiLifecycleWriteLock.lock();
+        this.osgiLifecycleWriteLock.lock();
 
         try
         {
-            for (ServiceRegistration<?> reg : registrationList)
+            for (final ServiceRegistration<?> reg : this.registrationList)
             {
                 reg.unregister();
             }
-            controllerListReadLock.lock();
+            this.controllerListReadLock.lock();
             try
             {
-                for (ControllerContainer controllerContainer : controllerList)
+                for (final ControllerContainer controllerContainer : this.controllerList)
                 {
                     try
                     {
                         this.unregisterEventController(controllerContainer);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "Exception on unregister event controller", e);
                     }
-                    catch (Error e)
+                    catch (final Error e)
                     {
                         log(LogService.LOG_ERROR, "Exception on unregister event controller", e);
                     }
@@ -523,19 +523,19 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             }
             finally
             {
-                controllerListReadLock.unlock();
+                this.controllerListReadLock.unlock();
             }
 
             this.queueIndexReadLock.lock();
             try
             {
-                for (Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
+                for (final Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
                 {
                     try
                     {
                         entry.getValue().dispose();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "dispose queue on dispatcher shutdown", e);
                     }
@@ -551,7 +551,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 if(this.counterQueueSize != null)
                 {
-                    counterQueueSize.dec(this.queueIndex.size());
+                    this.counterQueueSize.dec(this.queueIndex.size());
                     this.counterQueueSize = null;
                 }
                 this.queueIndex.clear();
@@ -565,24 +565,24 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 this.dispatcherGuardian.stopGuardian();
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
 
             try
             {
                 this.spooledQueueWorkerScheduler.stopScheduler();
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
 
-            counterQueueSize = null;
-            counterConfigurationSize = null;
+            this.counterQueueSize = null;
+            this.counterConfigurationSize = null;
 
-            for (IEventDispatcherExtension eventDispatcherExtension : this.extensionListCopy)
+            for (final IEventDispatcherExtension eventDispatcherExtension : this.extensionListCopy)
             {
                 try
                 {
                     eventDispatcherExtension.unregisterEventDispatcher(this);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "Exception on unregister dispatcher to extension", e);
                 }
@@ -591,13 +591,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             this.workerPoolWriteLock.lock();
             try
             {
-                for (QueueWorker worker : this.workerPool)
+                for (final QueueWorker worker : this.workerPool)
                 {
                     try
                     {
                         worker.stopWorker();
                     }
-                    catch (Exception e) { }
+                    catch (final Exception e) { }
                 }
                 this.workerPool.clear();
                 this.workerPool = null;
@@ -612,31 +612,31 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 this.metrics.dispose();
             }
-            catch (Exception e) { e.printStackTrace(); }
+            catch (final Exception e) { e.printStackTrace(); }
         }
         finally
         {
-            osgiLifecycleWriteLock.unlock();
+            this.osgiLifecycleWriteLock.unlock();
         }
 
         try
         {
             this.configurationPropertyBindingRegistry.clear();
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
     }
 
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
-    public void bindEventDispatcherExtension(IEventDispatcherExtension eventDispatcherExtension)
+    public void bindEventDispatcherExtension(final IEventDispatcherExtension eventDispatcherExtension)
     {
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             if(this.context == null)
             {
                 // wait for activate, before than collect in controllerListScheduled
 
-                extensionListWriteLock.lock();
+                this.extensionListWriteLock.lock();
                 try
                 {
                     if(this.extensionListScheduled == null)
@@ -648,7 +648,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 }
                 finally
                 {
-                    extensionListWriteLock.unlock();
+                    this.extensionListWriteLock.unlock();
                 }
                 return;
             }
@@ -657,7 +657,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             try
             {
                 boolean alreadyConnected = false;
-                for (IEventDispatcherExtension extension : this.extensionList)
+                for (final IEventDispatcherExtension extension : this.extensionList)
                 {
                     if(extension == eventDispatcherExtension)
                     {
@@ -682,13 +682,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
 
         this.registerDispatcherExtension(eventDispatcherExtension);
     }
 
-    private void registerDispatcherExtension(IEventDispatcherExtension eventDispatcherExtension)
+    private void registerDispatcherExtension(final IEventDispatcherExtension eventDispatcherExtension)
     {
         try
         {
@@ -696,28 +696,28 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             this.metrics.registerOnExtension(eventDispatcherExtension);
 
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "Exception on register dispatcher to extension", e);
         }
 
-        controllerListReadLock.lock();
+        this.controllerListReadLock.lock();
         try
         {
-            for (ControllerContainer controllerContainer : controllerList)
+            for (final ControllerContainer controllerContainer : this.controllerList)
             {
                 eventDispatcherExtension.registerEventController(this, controllerContainer.getQueueController(), controllerContainer.getProperties());
             }
         }
         finally
         {
-            controllerListReadLock.unlock();
+            this.controllerListReadLock.unlock();
         }
 
         this.queueIndexReadLock.lock();
         try
         {
-            for (Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
+            for (final Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
             {
                 eventDispatcherExtension.registerEventQueue(this, entry.getValue());
                 entry.getValue().registerOnExtension(eventDispatcherExtension);
@@ -729,9 +729,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
     }
 
-    public void unbindEventDispatcherExtension(IEventDispatcherExtension eventDispatcherExtension)
+    public void unbindEventDispatcherExtension(final IEventDispatcherExtension eventDispatcherExtension)
     {
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             this.extensionListWriteLock.lock();
@@ -747,31 +747,31 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
 
         try
         {
             eventDispatcherExtension.unregisterEventDispatcher(this);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "Exception on unregister dispatcher to extension", e);
         }
     }
 
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
-    public void bindQueueController(IQueueController queueController, ServiceReference<IQueueController> serviceReference, Map<String, ?> properties)
+    public void bindQueueController(final IQueueController queueController, final ServiceReference<IQueueController> serviceReference, final Map<String, ?> properties)
     {
         List<QueueComponentConfiguration> controllerConfigurationList = queueController.configureQueueController();
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             if(this.context == null)
             {
                 // wait for activate, before than collect in controllerListScheduled
 
-                controllerListWriteLock.lock();
+                this.controllerListWriteLock.lock();
                 try
                 {
                     if(this.controllerListScheduled == null)
@@ -779,7 +779,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         return;
                     }
 
-                    ScheduledController controllerContainer = new ScheduledController();
+                    final ScheduledController controllerContainer = new ScheduledController();
                     controllerContainer.queueController = queueController;
                     controllerContainer.serviceReference = serviceReference;
                     controllerContainer.properties = properties;
@@ -788,7 +788,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 }
                 finally
                 {
-                    controllerListWriteLock.unlock();
+                    this.controllerListWriteLock.unlock();
                 }
                 return;
             }
@@ -813,20 +813,20 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     return;
                 }
 
-                List<String> queueIdList = getQueueIdsFromServiceProperties(properties);
-                List<String> queueConfigurationFilterList = getQueueConfigurationFilterListFromServiceProperties(properties);
-                Boolean dispableMetrics = getDisableMetricsFromServiceProperties(properties);
-                String name = properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) : null;
-                String category = properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) : null;
+                final List<String> queueIdList = getQueueIdsFromServiceProperties(properties);
+                final List<String> queueConfigurationFilterList = getQueueConfigurationFilterListFromServiceProperties(properties);
+                final Boolean dispableMetrics = getDisableMetricsFromServiceProperties(properties);
+                final String name = properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) : null;
+                final String category = properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) : null;
                 if(queueIdList != null)
                 {
-                    for (String queueId : queueIdList)
+                    for (final String queueId : queueIdList)
                     {
                         if((queueId == null) || (queueId.isEmpty()))
                         {
                             continue;
                         }
-                        QueueComponentConfiguration.BoundedByQueueId boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueId(queueId)
+                        final QueueComponentConfiguration.BoundedByQueueId boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueId(queueId)
                                 .setDispatcherId(eventDispatcherId)
                                 .setName(name)
                                 .setCategory(category)
@@ -842,13 +842,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 }
                 if(queueConfigurationFilterList != null)
                 {
-                    for (String queueConfigurationFilter : queueConfigurationFilterList)
+                    for (final String queueConfigurationFilter : queueConfigurationFilterList)
                     {
                         if((queueConfigurationFilter == null) || (queueConfigurationFilter.isEmpty()))
                         {
                             continue;
                         }
-                        QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueConfiguration(queueConfigurationFilter)
+                        final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueConfiguration(queueConfigurationFilter)
                                 .setDispatcherId(eventDispatcherId)
                                 .setName(name)
                                 .setCategory(category);
@@ -866,7 +866,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 {
                     if(properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC) instanceof String)
                     {
-                        String topic = (String) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC);
+                        final String topic = (String) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC);
                         if(!topic.isEmpty())
                         {
                             controllerConfigurationList.add(new QueueComponentConfiguration.SubscribeEvent(topic, null, EventType.PublishedByEventAdmin));
@@ -874,10 +874,10 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     }
                     else
                     {
-                        List<String> topicList = new ArrayList<String>();
+                        final List<String> topicList = new ArrayList<String>();
                         if(properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC) instanceof List)
                         {
-                            for (Object item : (List<?>) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC))
+                            for (final Object item : (List<?>) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC))
                             {
                                 if(item == null)
                                 {
@@ -887,7 +887,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                 {
                                     continue;
                                 }
-                                String topic = (String) item;
+                                final String topic = (String) item;
                                 if(topic.isEmpty())
                                 {
                                     continue;
@@ -898,7 +898,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
                         if(properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC) instanceof String[])
                         {
-                            for (Object item : (String[]) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC))
+                            for (final Object item : (String[]) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC))
                             {
                                 if(item == null)
                                 {
@@ -908,7 +908,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                 {
                                     continue;
                                 }
-                                String topic = (String) item;
+                                final String topic = (String) item;
                                 if(topic.isEmpty())
                                 {
                                     continue;
@@ -917,7 +917,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                             }
                         }
 
-                        for (String topic : topicList)
+                        for (final String topic : topicList)
                         {
                             if(!topic.isEmpty())
                             {
@@ -931,12 +931,12 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
     }
 
     @Override
-    public void registerQueueController(IQueueController queueController, Collection<QueueComponentConfiguration> controllerConfigurationList, Bundle bundle, Map<String, ?> properties)
+    public void registerQueueController(final IQueueController queueController, final Collection<QueueComponentConfiguration> controllerConfigurationList, final Bundle bundle, final Map<String, ?> properties)
     {
         if(controllerConfigurationList == null)
         {
@@ -948,19 +948,19 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             return;
         }
 
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             registerQueueControllerLifecycled(queueController, controllerConfigurationList, bundle, properties);
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
 
     }
 
-    private void registerQueueControllerLifecycled(IQueueController queueController, Collection<QueueComponentConfiguration> controllerConfigurationList, Bundle bundle, Map<String, ?> properties)
+    private void registerQueueControllerLifecycled(final IQueueController queueController, final Collection<QueueComponentConfiguration> controllerConfigurationList, final Bundle bundle, final Map<String, ?> properties)
     {
         if(controllerConfigurationList == null)
         {
@@ -986,7 +986,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         QueueComponentConfiguration.BoundedByQueueId boundedById;
         QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration;
         QueueComponentConfiguration.SubscribeEvent subscribeEvent;
-        for (QueueComponentConfiguration config : controllerConfigurationList)
+        for (final QueueComponentConfiguration config : controllerConfigurationList)
         {
             if(config instanceof QueueComponentConfiguration.BoundedByQueueId)
             {
@@ -1053,7 +1053,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
         ControllerContainer controllerContainer = null;
 
-        controllerListWriteLock.lock();
+        this.controllerListWriteLock.lock();
         try
         {
             controllerContainer = this.controllerDetachIndex.get(queueController);
@@ -1084,11 +1084,11 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            controllerListWriteLock.unlock();
+            this.controllerListWriteLock.unlock();
         }
     }
 
-    private boolean registerQueueController(ControllerContainer controllerContainer)
+    private boolean registerQueueController(final ControllerContainer controllerContainer)
     {
         if(this.context == null)
         {
@@ -1130,7 +1130,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 getMetrics().meter(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_CREATE).mark();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "mark metric register controller", e);
             }
@@ -1140,7 +1140,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 timerContext = getMetrics().timer(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_CREATE).time();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "metric timer register controller", e);
             }
@@ -1148,11 +1148,11 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             QueueImpl queue = null;
 
             boolean controllerInUse = false;
-            QueueBindingModifyFlags modifyFlags = new QueueBindingModifyFlags();
+            final QueueBindingModifyFlags modifyFlags = new QueueBindingModifyFlags();
 
             if(controllerContainer.getBoundByIdList() != null)
             {
-                for (BoundedByQueueId boundedQueueId : controllerContainer.getBoundByIdList())
+                for (final BoundedByQueueId boundedQueueId : controllerContainer.getBoundByIdList())
                 {
                     if(boundedQueueId.getQueueId() == null)
                     {
@@ -1193,7 +1193,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                 {
                                     getMetrics().meter(IMetrics.METRICS_QUEUE, IMetrics.METRICS_CREATE).mark();
                                 }
-                                catch (Exception e)
+                                catch (final Exception e)
                                 {
                                     log(LogService.LOG_ERROR, "mark metric queue create", e);
                                 }
@@ -1203,15 +1203,15 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                 {
                                     createQueueTimerContext = getMetrics().timer(IMetrics.METRICS_QUEUE, IMetrics.METRICS_CREATE).time();
                                 }
-                                catch (Exception e)
+                                catch (final Exception e)
                                 {
                                     log(LogService.LOG_ERROR, "metric timer queue create", e);
                                 }
 
-                                String name = (boundedQueueId.getName() == null || boundedQueueId.getName().isEmpty()) ?
+                                final String name = (boundedQueueId.getName() == null || boundedQueueId.getName().isEmpty()) ?
                                         controllerContainer.getQueueController().getClass().getSimpleName() :
                                         boundedQueueId.getName();
-                                String category = (boundedQueueId.getCategory() == null || boundedQueueId.getCategory().isEmpty()) ?
+                                final String category = (boundedQueueId.getCategory() == null || boundedQueueId.getCategory().isEmpty()) ?
                                         null :
                                         boundedQueueId.getCategory();
 
@@ -1223,23 +1223,23 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                     this.counterQueueSize.inc();
                                 }
 
-                                for (IEventDispatcherExtension extension : this.extensionListCopy)
+                                for (final IEventDispatcherExtension extension : this.extensionListCopy)
                                 {
                                     try
                                     {
                                         extension.registerEventQueue(this, queue);
                                         queue.registerOnExtension(extension);
                                     }
-                                    catch (Exception e)
+                                    catch (final Exception e)
                                     {
                                         log(LogService.LOG_ERROR, "register new queue to extension", e);
                                     }
                                 }
 
-                                serviceListReadLock.lock();
+                                this.serviceListReadLock.lock();
                                 try
                                 {
-                                    for (ServiceContainer serviceContainer : this.serviceList)
+                                    for (final ServiceContainer serviceContainer : this.serviceList)
                                     {
                                         modifyFlags.reset();
 
@@ -1248,21 +1248,21 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
                                     try
                                     {
-                                        getMetrics().histogram(IMetrics.METRICS_QUEUE, IMetrics.METRICS_CREATE, IMetrics.METRICS_SERVICE, IMetrics.METRICS_MATCH_CHECK).update(serviceList.size());
+                                        getMetrics().histogram(IMetrics.METRICS_QUEUE, IMetrics.METRICS_CREATE, IMetrics.METRICS_SERVICE, IMetrics.METRICS_MATCH_CHECK).update(this.serviceList.size());
                                     }
-                                    catch (Exception e)
+                                    catch (final Exception e)
                                     {
                                         log(LogService.LOG_ERROR, "metric histogram queue create", e);
                                     }
                                 }
                                 finally
                                 {
-                                    serviceListReadLock.unlock();
+                                    this.serviceListReadLock.unlock();
                                 }
 
                                 if(createQueueTimerContext != null)
                                 {
-                                    try { createQueueTimerContext.stop(); }catch (Exception e) { }
+                                    try { createQueueTimerContext.stop(); }catch (final Exception e) { }
                                 }
                             }
                         }
@@ -1279,7 +1279,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
             if(controllerContainer.getBoundedByQueueConfigurationList() != null)
             {
-                for (BoundedByQueueConfiguration boundedByQueueConfiguration : controllerContainer.getBoundedByQueueConfigurationList())
+                for (final BoundedByQueueConfiguration boundedByQueueConfiguration : controllerContainer.getBoundedByQueueConfigurationList())
                 {
                     if(boundedByQueueConfiguration.getLdapFilter() == null)
                     {
@@ -1295,7 +1295,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         this.queueIndexReadLock.lock();
                         try
                         {
-                            for (Entry<String, QueueImpl> entry : queueIndex.entrySet())
+                            for (final Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
                             {
                                 modifyFlags.reset();
                                 entry.getValue().checkForController(controllerContainer, modifyFlags);
@@ -1307,9 +1307,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
                             try
                             {
-                                getMetrics().histogram(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_CREATE, IMetrics.METRICS_QUEUE, IMetrics.METRICS_MATCH_CHECK).update(queueIndex.size());
+                                getMetrics().histogram(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_CREATE, IMetrics.METRICS_QUEUE, IMetrics.METRICS_MATCH_CHECK).update(this.queueIndex.size());
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
                                 log(LogService.LOG_ERROR, "metric histogram register controller", e);
                             }
@@ -1319,7 +1319,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                             this.queueIndexReadLock.unlock();
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "check queue binding for controller by configuration filter", e);
                     }
@@ -1328,27 +1328,27 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
             if(timerContext != null)
             {
-                try { timerContext.stop(); }catch (Exception e) { }
+                try { timerContext.stop(); }catch (final Exception e) { }
             }
 
             return controllerInUse;
         }
         finally
         {
-            extensionListReadLock.unlock();
+            this.extensionListReadLock.unlock();
         }
     }
 
     @Override
-    public void unregisterQueueController(IQueueController queueController)
+    public void unregisterQueueController(final IQueueController queueController)
     {
         this.unbindQueueController(queueController);
     }
 
-    public void unbindQueueController(IQueueController queueController)
+    public void unbindQueueController(final IQueueController queueController)
     {
         ControllerContainer controllerContainer = null;
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
 
@@ -1374,30 +1374,30 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             }
             finally
             {
-                controllerListWriteLock.unlock();
+                this.controllerListWriteLock.unlock();
             }
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
 
         this.unregisterEventController(controllerContainer);
 
-        for (IEventDispatcherExtension extension : this.extensionListCopy)
+        for (final IEventDispatcherExtension extension : this.extensionListCopy)
         {
             try
             {
                 extension.unregisterEventController(this, queueController);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "unregister eventcontroller from extension", e);
             }
         }
     }
 
-    private boolean unregisterEventController(ControllerContainer controllerContainer)
+    private boolean unregisterEventController(final ControllerContainer controllerContainer)
     {
         boolean registered = false;
         List<QueueImpl> registeredOnQueueList = null;
@@ -1407,7 +1407,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         {
             getMetrics().meter(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_DISPOSE).mark();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric register controller", e);
         }
@@ -1417,7 +1417,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         {
             timerContext = getMetrics().timer(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_DISPOSE).time();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "metric timer register controller", e);
         }
@@ -1425,7 +1425,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         this.queueIndexReadLock.lock();
         try
         {
-            for (Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
+            for (final Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
             {
                 if(entry.getValue().unsetController(controllerContainer, true))
                 {
@@ -1450,7 +1450,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 getMetrics().histogram(IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_DISPOSE, IMetrics.METRICS_QUEUE, IMetrics.METRICS_MATCH_CHECK).update(this.queueIndex.size());
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "metric histogram unregister controller", e);
             }
@@ -1465,14 +1465,14 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             this.queueIndexWriteLock.lock();
             try
             {
-                for (QueueImpl queue : queueRemoveList)
+                for (final QueueImpl queue : queueRemoveList)
                 {
 
                     try
                     {
                         getMetrics().meter(IMetrics.METRICS_QUEUE, IMetrics.METRICS_DISPOSE).mark();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "mark metric queue disponse", e);
                     }
@@ -1482,7 +1482,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     {
                         removeQueueTimerContext = getMetrics().timer(IMetrics.METRICS_QUEUE, IMetrics.METRICS_DISPOSE).time();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "metric timer queue dispose", e);
                     }
@@ -1491,17 +1491,17 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     {
                         queue.dispose();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "dispose queue after remove all controller", e);
                     }
 
                     this.queueIndex.remove(queue.getId());
-                    counterQueueSize.dec();
+                    this.counterQueueSize.dec();
 
                     if(removeQueueTimerContext != null)
                     {
-                        try { removeQueueTimerContext.stop(); }catch (Exception e) { }
+                        try { removeQueueTimerContext.stop(); }catch (final Exception e) { }
                     }
 
                 }
@@ -1514,13 +1514,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
         if(timerContext != null)
         {
-            try { timerContext.stop(); }catch (Exception e) { }
+            try { timerContext.stop(); }catch (final Exception e) { }
         }
 
         return registered;
     }
 
-    private void checkControllerForQueue(QueueImpl queue)
+    private void checkControllerForQueue(final QueueImpl queue)
     {
         if(queue.getControllerSize() > 0)
         {
@@ -1539,7 +1539,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 getMetrics().meter(IMetrics.METRICS_QUEUE, IMetrics.METRICS_DISPOSE).mark();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "mark metric queue disponse", e);
             }
@@ -1549,7 +1549,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 removeQueueTimerContext = getMetrics().timer(IMetrics.METRICS_QUEUE, IMetrics.METRICS_DISPOSE).time();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "metric timer queue dispose", e);
             }
@@ -1558,17 +1558,17 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 queue.dispose();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "dispose queue after removed all controller", e);
             }
 
             this.queueIndex.remove(queue.getId());
-            counterQueueSize.dec();
+            this.counterQueueSize.dec();
 
             if(removeQueueTimerContext != null)
             {
-                try { removeQueueTimerContext.stop(); }catch (Exception e) { }
+                try { removeQueueTimerContext.stop(); }catch (final Exception e) { }
             }
         }
         finally
@@ -1578,17 +1578,17 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     }
 
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
-    public void bindQueueService(IQueueService queueService, ServiceReference<IQueueController> serviceReference, Map<String, ?> properties)
+    public void bindQueueService(final IQueueService queueService, final ServiceReference<IQueueController> serviceReference, final Map<String, ?> properties)
     {
         List<QueueComponentConfiguration> serviceConfigurationList = queueService.configureQueueService();
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             if(this.context == null)
             {
                 // wait for activate, => collect in serviceListScheduled
 
-                serviceListWriteLock.lock();
+                this.serviceListWriteLock.lock();
                 try
                 {
                     if(this.serviceListScheduled == null)
@@ -1596,7 +1596,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         return;
                     }
 
-                    ScheduledService scheduledService = new ScheduledService();
+                    final ScheduledService scheduledService = new ScheduledService();
                     scheduledService.queueService = queueService;
                     scheduledService.properties = properties;
                     scheduledService.serviceReference = serviceReference;
@@ -1605,7 +1605,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 }
                 finally
                 {
-                    serviceListWriteLock.unlock();
+                    this.serviceListWriteLock.unlock();
                 }
                 return;
             }
@@ -1630,20 +1630,20 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     return;
                 }
 
-                List<String> queueIdList = getQueueIdsFromServiceProperties(properties);
-                List<String> queueConfigurationFilterList = getQueueConfigurationFilterListFromServiceProperties(properties);
-                Boolean dispableMetrics = getDisableMetricsFromServiceProperties(properties);
-                String name = properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) : null;
-                String category = properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) : null;
+                final List<String> queueIdList = getQueueIdsFromServiceProperties(properties);
+                final List<String> queueConfigurationFilterList = getQueueConfigurationFilterListFromServiceProperties(properties);
+                final Boolean dispableMetrics = getDisableMetricsFromServiceProperties(properties);
+                final String name = properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) : null;
+                final String category = properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) instanceof String ? (String) properties.get(EventDispatcherConstants.PROPERTY_JMX_CATEGORY) : null;
                 if(queueIdList != null)
                 {
-                    for (String queueId : queueIdList)
+                    for (final String queueId : queueIdList)
                     {
                         if((queueId == null) || (queueId.isEmpty()))
                         {
                             continue;
                         }
-                        QueueComponentConfiguration.BoundedByQueueId boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueId(queueId)
+                        final QueueComponentConfiguration.BoundedByQueueId boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueId(queueId)
                                 .setDispatcherId(eventDispatcherId)
                                 .setName(name)
                                 .setCategory(category)
@@ -1659,13 +1659,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 }
                 if(queueConfigurationFilterList != null)
                 {
-                    for (String queueConfigurationFilter : queueConfigurationFilterList)
+                    for (final String queueConfigurationFilter : queueConfigurationFilterList)
                     {
                         if((queueConfigurationFilter == null) || (queueConfigurationFilter.isEmpty()))
                         {
                             continue;
                         }
-                        QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueConfiguration(queueConfigurationFilter)
+                        final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueId = new QueueComponentConfiguration.BoundedByQueueConfiguration(queueConfigurationFilter)
                                 .setDispatcherId(eventDispatcherId)
                                 .setName(name)
                                 .setCategory(category);
@@ -1689,7 +1689,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 {
                     serviceId = (String) properties.get(EventDispatcherConstants.PROPERTY_SERVICE_ID);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "problems with serviceid", e);
                 }
@@ -1698,7 +1698,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 {
                     startDelayMS = getMillis(properties.get(EventDispatcherConstants.PROPERTY_START_DELAY_MS), startDelayMS);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "problems with startdelayvalue", e);
                 }
@@ -1707,7 +1707,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 {
                     timeOutMS = getMillis(properties.get(EventDispatcherConstants.PROPERTY_TIMEOUT_MS), timeOutMS);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "problems with timeoutvalue", e);
                 }
@@ -1716,7 +1716,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 {
                     hbTimeOutMS = getMillis(properties.get(EventDispatcherConstants.PROPERTY_HB_TIMEOUT_MS), hbTimeOutMS);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "problems with heartbeattimeoutvalue", e);
                 }
@@ -1725,14 +1725,14 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 {
                     periodicRepetitionInterval = getMillis(properties.get(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL), periodicRepetitionInterval);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "problems with periodic repetition interval", e);
                 }
 
                 if((serviceId == null) || serviceId.isEmpty())
                 {
-                    serviceId = "SERVICE_" + UUID.randomUUID().toString();
+                    serviceId = "SERVICE_" + UUID.randomUUID();
                 }
 
                 serviceConfigurationList.add
@@ -1750,12 +1750,12 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
     }
 
     @Override
-    public void registerQueueService(IQueueService queueService, Collection<QueueComponentConfiguration> serviceConfigurationList, Bundle bundle, Map<String, ?> properties)
+    public void registerQueueService(final IQueueService queueService, final Collection<QueueComponentConfiguration> serviceConfigurationList, final Bundle bundle, final Map<String, ?> properties)
     {
         if(serviceConfigurationList == null)
         {
@@ -1767,18 +1767,18 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             return;
         }
 
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             registerQueueServiceLifecycled(queueService, serviceConfigurationList, bundle, properties);
         }
         finally
         {
-            extensionListReadLock.unlock();
+            this.extensionListReadLock.unlock();
         }
     }
 
-    public void registerQueueServiceLifecycled(IQueueService queueService, Collection<QueueComponentConfiguration> serviceConfigurationList, Bundle bundle, Map<String, ?> properties)
+    public void registerQueueServiceLifecycled(final IQueueService queueService, final Collection<QueueComponentConfiguration> serviceConfigurationList, final Bundle bundle, final Map<String, ?> properties)
     {
         if(serviceConfigurationList == null)
         {
@@ -1802,7 +1802,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         QueueComponentConfiguration.BoundedByQueueId boundedById;
         QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration;
         QueueComponentConfiguration.QueueServiceConfiguration serviceConfiguration;
-        for (QueueComponentConfiguration config : serviceConfigurationList)
+        for (final QueueComponentConfiguration config : serviceConfigurationList)
         {
             if(config instanceof QueueComponentConfiguration.BoundedByQueueId)
             {
@@ -1868,10 +1868,10 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
 
         ServiceContainer serviceContainer = null;
-        serviceListWriteLock.lock();
+        this.serviceListWriteLock.lock();
         try
         {
-            serviceContainer = serviceDetachIndex.get(queueService);
+            serviceContainer = this.serviceDetachIndex.get(queueService);
 
             if(serviceContainer == null)
             {
@@ -1895,11 +1895,11 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            serviceListWriteLock.unlock();
+            this.serviceListWriteLock.unlock();
         }
     }
 
-    private boolean registerQueueService(ServiceContainer serviceContainer)
+    private boolean registerQueueService(final ServiceContainer serviceContainer)
     {
         this.extensionListReadLock.lock();
         try
@@ -1927,11 +1927,11 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 return false;
             }
 
-            QueueBindingModifyFlags modifyFlags = new QueueBindingModifyFlags();
+            final QueueBindingModifyFlags modifyFlags = new QueueBindingModifyFlags();
 
             if(serviceContainer.getBoundByIdList() != null)
             {
-                for (QueueComponentConfiguration.BoundedByQueueId boundedByQueueId : serviceContainer.getBoundByIdList())
+                for (final QueueComponentConfiguration.BoundedByQueueId boundedByQueueId : serviceContainer.getBoundByIdList())
                 {
                     if(boundedByQueueId.getQueueId() == null)
                     {
@@ -1965,7 +1965,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 this.queueIndexReadLock.lock();
                 try
                 {
-                    for (Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
+                    for (final Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
                     {
                         modifyFlags.reset();
                         entry.getValue().checkForService(serviceContainer, modifyFlags);
@@ -1981,20 +1981,20 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            extensionListReadLock.unlock();
+            this.extensionListReadLock.unlock();
         }
     }
 
     @Override
-    public void unregisterQueueService(IQueueService queueService)
+    public void unregisterQueueService(final IQueueService queueService)
     {
         this.unbindQueueService(queueService);
     }
 
-    public void unbindQueueService(IQueueService queueService)
+    public void unbindQueueService(final IQueueService queueService)
     {
         ServiceContainer serviceContainer = null;
-        osgiLifecycleReadLock.lock();
+        this.osgiLifecycleReadLock.lock();
         try
         {
             this.serviceListWriteLock.lock();
@@ -2018,19 +2018,19 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
         finally
         {
-            osgiLifecycleReadLock.unlock();
+            this.osgiLifecycleReadLock.unlock();
         }
         this.unregisterQueueService(serviceContainer);
 
     }
 
-    private boolean unregisterQueueService(ServiceContainer serviceContainer)
+    private boolean unregisterQueueService(final ServiceContainer serviceContainer)
     {
-        boolean registered = false;
+        final boolean registered = false;
         this.queueIndexReadLock.lock();
         try
         {
-            for (Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
+            for (final Entry<String, QueueImpl> entry : this.queueIndex.entrySet())
             {
                 entry.getValue().unsetService(serviceContainer, true);
             }
@@ -2043,13 +2043,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         return registered;
     }
 
-    protected void log(int logServiceLevel, String logMessage, Throwable e)
+    protected void log(final int logServiceLevel, final String logMessage, final Throwable e)
     {
 
         try
         {
-            LogService logService = this.logService;
-            ComponentContext context = this.context;
+            final LogService logService = this.logService;
+            final ComponentContext context = this.context;
 
             if(logService != null)
             {
@@ -2067,7 +2067,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 }
             }
         }
-        catch (Exception ie)
+        catch (final Exception ie)
         {
             ie.printStackTrace();
         }
@@ -2075,12 +2075,12 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
     public ComponentContext getContext()
     {
-        return context;
+        return this.context;
     }
 
     public LogService getLogService()
     {
-        return logService;
+        return this.logService;
     }
 
     public MetricRegistry getMetricRegistry()
@@ -2090,7 +2090,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
     public IMetrics getMetrics()
     {
-        return metrics;
+        return this.metrics;
     }
 
     @Override
@@ -2101,10 +2101,10 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
     public List<IEventDispatcherExtension> getEventDispatcherExtensionList()
     {
-        return extensionListCopy;
+        return this.extensionListCopy;
     }
 
-    protected boolean addToWorkerPool(QueueWorker worker)
+    protected boolean addToWorkerPool(final QueueWorker worker)
     {
         if(!worker.isGo())
         {
@@ -2164,9 +2164,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         this.workerPoolWriteLock.lock();
         try
         {
-            long shutdownTimeStamp = System.currentTimeMillis() - QueueWorker.DEFAULT_SHUTDOWN_TIME;
-            LinkedList<QueueWorker> removeList = new LinkedList<QueueWorker>();
-            for (QueueWorker worker : this.workerPool)
+            final long shutdownTimeStamp = System.currentTimeMillis() - QueueWorker.DEFAULT_SHUTDOWN_TIME;
+            final LinkedList<QueueWorker> removeList = new LinkedList<QueueWorker>();
+            for (final QueueWorker worker : this.workerPool)
             {
                 try
                 {
@@ -2186,18 +2186,18 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         continue;
                     }
                 }
-                catch (Exception e) { }
-                catch (Error e) { }
+                catch (final Exception e) { }
+                catch (final Error e) { }
             }
-            for (QueueWorker remove : removeList)
+            for (final QueueWorker remove : removeList)
             {
                 try
                 {
                     this.workerPool.remove(remove);
                     remove.stopWorker();
                 }
-                catch (Exception e) { this.log(LogService.LOG_ERROR, "remove spooled worker", e); }
-                catch (Error e) { this.log(LogService.LOG_ERROR, "remove spooled worker", e); }
+                catch (final Exception e) { this.log(LogService.LOG_ERROR, "remove spooled worker", e); }
+                catch (final Error e) { this.log(LogService.LOG_ERROR, "remove spooled worker", e); }
             }
             removeList.clear();
         }
@@ -2207,12 +2207,12 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         }
     }
 
-    protected SpooledQueueWorker scheduleQueueWorker(QueueImpl queue, long wakeUpTime)
+    protected SpooledQueueWorker scheduleQueueWorker(final QueueImpl queue, final long wakeUpTime)
     {
         return this.spooledQueueWorkerScheduler.scheduleQueueWorker(queue, wakeUpTime);
     }
 
-    public void executeOnTaskTimeOut(IOnTaskTimeout controller, IQueue queue, IQueueTask task)
+    public void executeOnTaskTimeOut(final IOnTaskTimeout controller, final IQueue queue, final IQueueTask task)
     {
         try
         {
@@ -2225,15 +2225,15 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     {
                         controller.onTaskTimeout(queue, task);
                     }
-                    catch (Exception e) { }
+                    catch (final Exception e) { }
                     return task;
                 }
             }).get(7, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
     }
 
-    public void executeOnTaskStopExecuter(QueueWorker worker, IQueueTask task)
+    public void executeOnTaskStopExecuter(final QueueWorker worker, final IQueueTask task)
     {
         this.executorService.execute(new Runnable()
         {
@@ -2255,8 +2255,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                             {
                                 Thread.sleep(moreTime);
                             }
-                            catch (Exception e) { }
-                            catch (Error e) { }
+                            catch (final Exception e) { }
+                            catch (final Error e) { }
                             number++;
                             moreTimeUntilNow += moreTime;
                         }
@@ -2270,15 +2270,15 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     {
                         worker.interrupt();
                     }
-                    catch (Exception e) { }
-                    catch (Error e) { }
+                    catch (final Exception e) { }
+                    catch (final Error e) { }
 
                     try
                     {
                         Thread.sleep(13);
                     }
-                    catch (Exception e) { }
-                    catch (Error e) { }
+                    catch (final Exception e) { }
+                    catch (final Error e) { }
 
                     if(worker.isAlive())
                     {
@@ -2288,15 +2288,15 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                             log(LogService.LOG_WARNING, "stop worker " + worker.getName(), null);
                             worker.stop();
                         }
-                        catch (Exception e) { log(LogService.LOG_WARNING, "stop worker " + worker.getName(), e); }
-                        catch (Error e) { log(LogService.LOG_WARNING, "stop worker " + worker.getName(), e); }
+                        catch (final Exception e) { log(LogService.LOG_WARNING, "stop worker " + worker.getName(), e); }
+                        catch (final Error e) { log(LogService.LOG_WARNING, "stop worker " + worker.getName(), e); }
                     }
                 }
             }
         });
     }
 
-    public void executeOnQueueDetach(IOnQueueDetach onQueueDetach, IQueue queue)
+    public void executeOnQueueDetach(final IOnQueueDetach onQueueDetach, final IQueue queue)
     {
         try
         {
@@ -2309,17 +2309,17 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     {
                         onQueueDetach.onQueueDetach(queue);
                     }
-                    catch (Exception e) { }
+                    catch (final Exception e) { }
                     return queue;
                 }
             }).get(3, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
     }
 
-    public Future<IQueueEventResult> createFutureOfScheduleResult(QueueEventResultImpl scheduleResult)
+    public Future<IQueueEventResult> createFutureOfScheduleResult(final QueueEventResultImpl scheduleResult)
     {
-        Callable<IQueueEventResult> call = new Callable<IQueueEventResult>()
+        final Callable<IQueueEventResult> call = new Callable<IQueueEventResult>()
         {
             @Override
             public IQueueEventResult call() throws Exception
@@ -2332,13 +2332,13 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         return this.executorService.submit(call);
     }
 
-    public void onConfigurationModify(QueueImpl queue, String... attributes)
+    public void onConfigurationModify(final QueueImpl queue, final String... attributes)
     {
         try
         {
             getMetrics().meter(IMetrics.METRICS_ON_CONFIGURATION_MODIFY).mark();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric on-configuration-modify", e);
         }
@@ -2348,23 +2348,23 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         {
             timerContext = getMetrics().timer(IMetrics.METRICS_ON_CONFIGURATION_MODIFY).time();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "metric timer on-configuration-modify", e);
         }
 
-        QueueBindingModifyFlags modifyFlags = new QueueBindingModifyFlags();
+        final QueueBindingModifyFlags modifyFlags = new QueueBindingModifyFlags();
 
         try
         {
-            Set<ControllerContainer> matchedControllerContainer = configurationPropertyBindingRegistry.getControllerContainer(attributes);
+            final Set<ControllerContainer> matchedControllerContainer = this.configurationPropertyBindingRegistry.getControllerContainer(attributes);
             if(matchedControllerContainer != null)
             {
-                controllerListReadLock.lock(); // TODO required ?
+                this.controllerListReadLock.lock(); // TODO required ?
                 try
                 {
 
-                    for (ControllerContainer controllerContainer : matchedControllerContainer)
+                    for (final ControllerContainer controllerContainer : matchedControllerContainer)
                     {
                         modifyFlags.reset();
 
@@ -2372,7 +2372,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         {
                             queue.checkForController(controllerContainer, modifyFlags);
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             log(LogService.LOG_ERROR, "check queue binding for controller by configuration filter on queue configuration modify", e);
                         }
@@ -2380,40 +2380,40 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
                     try
                     {
-                        getMetrics().histogram(IMetrics.METRICS_ON_CONFIGURATION_MODIFY, IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_MATCH_CHECK).update(controllerList.size());
+                        getMetrics().histogram(IMetrics.METRICS_ON_CONFIGURATION_MODIFY, IMetrics.METRICS_EVENT_CONTROLLER, IMetrics.METRICS_MATCH_CHECK).update(this.controllerList.size());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "metric histogram on-configuration-modify", e);
                     }
                 }
                 finally
                 {
-                    controllerListReadLock.unlock();
+                    this.controllerListReadLock.unlock();
                 }
             }
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "check queue binding for controller by configuration filter on queue configuration modify", e);
         }
 
         try
         {
-            Set<ServiceContainer> matchedServiceContainer = configurationPropertyBindingRegistry.getServiceContainer(attributes);
+            final Set<ServiceContainer> matchedServiceContainer = this.configurationPropertyBindingRegistry.getServiceContainer(attributes);
             if(matchedServiceContainer != null)
             {
-                serviceListReadLock.lock(); // TODO required?
+                this.serviceListReadLock.lock(); // TODO required?
                 try
                 {
-                    for (ServiceContainer serviceContainer : matchedServiceContainer)
+                    for (final ServiceContainer serviceContainer : matchedServiceContainer)
                     {
                         modifyFlags.reset();
                         try
                         {
                             queue.checkForService(serviceContainer, modifyFlags);
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             log(LogService.LOG_ERROR, "check queue binding for services by configuration filter on queue configuration modify", e);
                         }
@@ -2421,27 +2421,27 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
                     try
                     {
-                        getMetrics().histogram(IMetrics.METRICS_ON_CONFIGURATION_MODIFY, IMetrics.METRICS_SERVICE, IMetrics.METRICS_MATCH_CHECK).update(serviceList.size());
+                        getMetrics().histogram(IMetrics.METRICS_ON_CONFIGURATION_MODIFY, IMetrics.METRICS_SERVICE, IMetrics.METRICS_MATCH_CHECK).update(this.serviceList.size());
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "metric histogram on-configuration-modify", e);
                     }
                 }
                 finally
                 {
-                    serviceListReadLock.unlock();
+                    this.serviceListReadLock.unlock();
                 }
             }
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "check queue binding for services by configuration filter on queue configuration modify", e);
         }
 
         if(timerContext != null)
         {
-            try { timerContext.stop(); }catch (Exception e) { }
+            try { timerContext.stop(); }catch (final Exception e) { }
         }
 
         if(queue.getControllerSize() < 1)
@@ -2457,7 +2457,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     }
 
     @SuppressWarnings("unchecked")
-    private List<String> getQueueIdsFromServiceProperties(Map<String, ?> properties)
+    private List<String> getQueueIdsFromServiceProperties(final Map<String, ?> properties)
     {
         List<String> queueIdList = null;
         if(properties.get(EventDispatcherConstants.PROPERTY_QUEUE_ID) instanceof String)
@@ -2478,7 +2478,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
     }
 
     @SuppressWarnings("unchecked")
-    private List<String> getQueueConfigurationFilterListFromServiceProperties(Map<String, ?> properties)
+    private List<String> getQueueConfigurationFilterListFromServiceProperties(final Map<String, ?> properties)
     {
         List<String> queueConfigurationFilterList = null;
         if(properties.get(EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER) instanceof String)
@@ -2497,9 +2497,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         return queueConfigurationFilterList;
     }
 
-    private Boolean getDisableMetricsFromServiceProperties(Map<String, ?> properties)
+    private Boolean getDisableMetricsFromServiceProperties(final Map<String, ?> properties)
     {
-        Object disableMetricsProperty = properties.get(EventDispatcherConstants.PROPERTY_DISABLE_METRICS);
+        final Object disableMetricsProperty = properties.get(EventDispatcherConstants.PROPERTY_DISABLE_METRICS);
         if(disableMetricsProperty != null)
         {
             if(disableMetricsProperty instanceof Boolean)
@@ -2518,7 +2518,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         return null;
     }
 
-    private long getMillis(Object property, long defaultValue)
+    private long getMillis(final Object property, final long defaultValue)
     {
         if(property == null)
         {

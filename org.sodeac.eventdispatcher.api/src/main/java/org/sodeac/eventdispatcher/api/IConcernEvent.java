@@ -25,5 +25,5 @@ public interface IConcernEvent
      *
      * @return true if object concern {@code event}, otherwise false
      */
-    public boolean concernEvent(IQueuedEvent event);
+    boolean concernEvent(IQueuedEvent event);
 }

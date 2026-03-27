@@ -18,12 +18,12 @@ import com.codahale.metrics.Counter;
 
 public class CounterImpl implements ICounter, IExtensibleCounter
 {
-    private Counter counter;
-    private String key;
-    private String name;
-    private MetricImpl metrics;
+    private final Counter counter;
+    private final String key;
+    private final String name;
+    private final MetricImpl metrics;
 
-    public CounterImpl(Counter counter, String key, String name, MetricImpl metric)
+    public CounterImpl(final Counter counter, final String key, final String name, final MetricImpl metric)
     {
         super();
         this.counter = counter;
@@ -38,17 +38,17 @@ public class CounterImpl implements ICounter, IExtensibleCounter
         if(this.counter != null)
         {
             this.counter.inc();
-            metrics.updateCounter(this);
+            this.metrics.updateCounter(this);
         }
     }
 
     @Override
-    public void inc(long n)
+    public void inc(final long n)
     {
         if(this.counter != null)
         {
             this.counter.inc(n);
-            metrics.updateCounter(this);
+            this.metrics.updateCounter(this);
         }
     }
 
@@ -58,17 +58,17 @@ public class CounterImpl implements ICounter, IExtensibleCounter
         if(this.counter != null)
         {
             this.counter.dec();
-            metrics.updateCounter(this);
+            this.metrics.updateCounter(this);
         }
     }
 
     @Override
-    public void dec(long n)
+    public void dec(final long n)
     {
         if(this.counter != null)
         {
             this.counter.dec(n);
-            metrics.updateCounter(this);
+            this.metrics.updateCounter(this);
         }
     }
 

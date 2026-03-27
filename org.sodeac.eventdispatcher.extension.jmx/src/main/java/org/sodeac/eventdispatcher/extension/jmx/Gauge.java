@@ -19,7 +19,7 @@ public class Gauge implements GaugeMBean
     protected ObjectName gaugeObjectName = null;
     private IExtensibleGauge<?> gauge = null;
 
-    public Gauge(ObjectName gaugeObjectName, IExtensibleGauge<?> gauge)
+    public Gauge(final ObjectName gaugeObjectName, final IExtensibleGauge<?> gauge)
     {
         super();
         this.gaugeObjectName = gaugeObjectName;
@@ -41,7 +41,7 @@ public class Gauge implements GaugeMBean
     @Override
     public String getValue()
     {
-        Object val = this.gauge.getValue();
+        final Object val = this.gauge.getValue();
         if(val == null)
         {
             return "NULL";
@@ -52,7 +52,7 @@ public class Gauge implements GaugeMBean
     @Override
     public String getType()
     {
-        Object val = this.gauge.getValue();
+        final Object val = this.gauge.getValue();
         if(val == null)
         {
             return "";

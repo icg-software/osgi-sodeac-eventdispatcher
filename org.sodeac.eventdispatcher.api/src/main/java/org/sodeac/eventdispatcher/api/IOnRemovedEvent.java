@@ -26,5 +26,5 @@ public interface IOnRemovedEvent extends IQueueController
      *
      * @param event removed event
      */
-    public void onRemovedEvent(IQueuedEvent event);
+    void onRemovedEvent(IQueuedEvent event);
 }

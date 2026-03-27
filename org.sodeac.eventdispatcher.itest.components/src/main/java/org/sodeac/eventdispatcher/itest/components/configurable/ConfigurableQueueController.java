@@ -16,11 +16,8 @@ public class ConfigurableQueueController implements IQueueController
     @Override
     public List<QueueComponentConfiguration> configureQueueController()
     {
-        return Arrays.asList(new QueueComponentConfiguration[]
-                {
-                        new QueueComponentConfiguration.BoundedByQueueId(QUEUE_ID),
-                        new QueueComponentConfiguration.ChainDispatcherRuleConfiguration("chain1rule", (event) -> true).setLinksToAdd(LinkerBuilder.newBuilder().linkIntoChain("chain1"))
-                });
+        return Arrays.asList(new QueueComponentConfiguration.BoundedByQueueId(QUEUE_ID),
+                new QueueComponentConfiguration.ChainDispatcherRuleConfiguration("chain1rule", (event) -> true).setLinksToAdd(LinkerBuilder.newBuilder().linkIntoChain("chain1")));
     }
 
 }

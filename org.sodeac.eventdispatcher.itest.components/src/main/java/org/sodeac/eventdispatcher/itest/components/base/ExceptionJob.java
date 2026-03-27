@@ -22,7 +22,7 @@ public class ExceptionJob implements IQueueTask
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
         throw new RuntimeException("JobException");
     }

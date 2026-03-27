@@ -54,26 +54,26 @@ public class DirectoryWatcherManagementController implements IQueueController, I
     private volatile LogService logService = null;
 
     @Activate
-    public void activate(ComponentContext context, Map<String, ?> properties)
+    public void activate(final ComponentContext context, final Map<String, ?> properties)
     {
         this.context = context;
     }
 
     @Deactivate
-    public void deactivate(ComponentContext context)
+    public void deactivate(final ComponentContext context)
     {
         this.context = null;
     }
 
     @Override
-    public void onQueueDetach(IQueue queue)
+    public void onQueueDetach(final IQueue queue)
     {
         queue.getStatePropertyBlock().getAdapter(ConfigurationManagementAdapter.class).close();
 
     }
 
     @Override
-    public void onQueueAttach(IQueue queue)
+    public void onQueueAttach(final IQueue queue)
     {
         // TODO. if queue instanceof Scope
         this.update(queue);
@@ -81,7 +81,7 @@ public class DirectoryWatcherManagementController implements IQueueController, I
     }
 
     @Override
-    public void onQueueSignal(IQueue queue, String signal)
+    public void onQueueSignal(final IQueue queue, final String signal)
     {
         if(signal.equals(DirectoryWatcherConfigurationAdapter.SIGNAL_NOTIFY_UPDATE))
         {
@@ -89,16 +89,16 @@ public class DirectoryWatcherManagementController implements IQueueController, I
         }
     }
 
-    public void update(IQueue queue)
+    public void update(final IQueue queue)
     {
         try
         {
-            DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = queue.getConfigurationPropertyBlock().getAdapter(DirectoryWatcherConfigurationAdapter.class);
+            final DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = queue.getConfigurationPropertyBlock().getAdapter(DirectoryWatcherConfigurationAdapter.class);
             queue.getStatePropertyBlock().getAdapter(ConfigurationManagementAdapter.class, () -> new ConfigurationManagementAdapter(queue, directoryWatcherConfigurationAdapter)).update();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
         }
     }
 
@@ -116,7 +116,7 @@ public class DirectoryWatcherManagementController implements IQueueController, I
 
     private class ConfigurationManagementAdapter
     {
-        public ConfigurationManagementAdapter(IQueue queue, DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter)
+        public ConfigurationManagementAdapter(final IQueue queue, final DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter)
         {
             super();
             this.queue = queue;
@@ -128,42 +128,42 @@ public class DirectoryWatcherManagementController implements IQueueController, I
         private IQueue queue = null;
         private DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = null;
 
-        private void remove(UUID id)
+        private void remove(final UUID id)
         {
-            registeredServiceController.remove(id);
-            IQueueChildScope scope = queue.getChildScope(id);
+            this.registeredServiceController.remove(id);
+            final IQueueChildScope scope = this.queue.getChildScope(id);
             if(scope != null)
             {
                 try
                 {
                     scope.dispose();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     e.printStackTrace();
                 }
             }
-            registeredServiceController.remove(id);
+            this.registeredServiceController.remove(id);
         }
 
         public void update()
         {
-            List<DirectoryWatcherConfigurationAdapter.WatcherConfiguration> watcherConfigurationList = directoryWatcherConfigurationAdapter.getWatcherConfigurationList();
-            Set<UUID> validConfigurationSet = new HashSet<UUID>();
-            for (DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration : watcherConfigurationList)
+            final List<DirectoryWatcherConfigurationAdapter.WatcherConfiguration> watcherConfigurationList = this.directoryWatcherConfigurationAdapter.getWatcherConfigurationList();
+            final Set<UUID> validConfigurationSet = new HashSet<UUID>();
+            for (final DirectoryWatcherConfigurationAdapter.WatcherConfiguration watcherConfiguration : watcherConfigurationList)
             {
                 validConfigurationSet.add(watcherConfiguration.getId());
 
-                if(registeredServiceController.get(watcherConfiguration.getId()) != null)
+                if(this.registeredServiceController.get(watcherConfiguration.getId()) != null)
                 {
-                    if(registeredServiceController.get(watcherConfiguration.getId()) == watcherConfiguration.getVersion())
+                    if(this.registeredServiceController.get(watcherConfiguration.getId()) == watcherConfiguration.getVersion())
                     {
                         continue;
                     }
                     remove(watcherConfiguration.getId());
                 }
 
-                Map<String, Object> configurationProperties = new HashMap<String, Object>();
+                final Map<String, Object> configurationProperties = new HashMap<String, Object>();
 
                 configurationProperties.put("directory", watcherConfiguration.getDirectory());
                 configurationProperties.put("filefilter", watcherConfiguration.getFileNameFilter());
@@ -190,28 +190,28 @@ public class DirectoryWatcherManagementController implements IQueueController, I
                 configurationProperties.put("notifyqueue", watcherConfiguration.getWatchEventNotifyQueue());
                 configurationProperties.put(EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER, DirectoryWatcherServiceController.SERVICE_ID);
 
-                queue.createChildScope
-                             (
-                                     watcherConfiguration.getId(),
-                                     "DirectoryWatcher " + watcherConfiguration.getId().toString(),
-                                     null,
-                                     configurationProperties,
-                                     null,
-                                     false, false
-                             );
+                this.queue.createChildScope
+                                  (
+                                          watcherConfiguration.getId(),
+                                          "DirectoryWatcher " + watcherConfiguration.getId().toString(),
+                                          null,
+                                          configurationProperties,
+                                          null,
+                                          false, false
+                                  );
 
-                registeredServiceController.put(watcherConfiguration.getId(), watcherConfiguration.getVersion());
+                this.registeredServiceController.put(watcherConfiguration.getId(), watcherConfiguration.getVersion());
             }
 
-            List<UUID> removeList = new ArrayList<UUID>();
-            for (UUID id : registeredServiceController.keySet())
+            final List<UUID> removeList = new ArrayList<UUID>();
+            for (final UUID id : this.registeredServiceController.keySet())
             {
                 if(!validConfigurationSet.contains(id))
                 {
                     removeList.add(id);
                 }
             }
-            for (UUID id : removeList)
+            for (final UUID id : removeList)
             {
                 remove(id);
             }
@@ -219,12 +219,12 @@ public class DirectoryWatcherManagementController implements IQueueController, I
 
         public void close()
         {
-            List<UUID> removeList = new ArrayList<UUID>();
-            for (UUID id : registeredServiceController.keySet())
+            final List<UUID> removeList = new ArrayList<UUID>();
+            for (final UUID id : this.registeredServiceController.keySet())
             {
                 removeList.add(id);
             }
-            for (UUID id : removeList)
+            for (final UUID id : removeList)
             {
                 remove(id);
             }

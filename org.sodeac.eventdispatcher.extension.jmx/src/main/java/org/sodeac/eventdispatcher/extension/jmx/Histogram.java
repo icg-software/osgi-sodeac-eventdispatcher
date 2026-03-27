@@ -19,7 +19,7 @@ public class Histogram implements HistogramMBean
     protected ObjectName histogramObjectName = null;
     private IExtensibleHistogram histogram = null;
 
-    public Histogram(ObjectName histogramObjectName, IExtensibleHistogram histogram)
+    public Histogram(final ObjectName histogramObjectName, final IExtensibleHistogram histogram)
     {
         super();
         this.histogramObjectName = histogramObjectName;
@@ -45,7 +45,7 @@ public class Histogram implements HistogramMBean
     }
 
     @Override
-    public double getValue(double quantile)
+    public double getValue(final double quantile)
     {
         return this.histogram.getSnapshot().getValue(quantile);
     }

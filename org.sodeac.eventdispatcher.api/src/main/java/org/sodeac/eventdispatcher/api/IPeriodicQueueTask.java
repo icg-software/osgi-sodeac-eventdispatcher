@@ -23,5 +23,5 @@ public interface IPeriodicQueueTask extends IQueueTask
      *
      * @return
      */
-    public long getPeriodicRepetitionInterval();
+    long getPeriodicRepetitionInterval();
 }

@@ -26,7 +26,7 @@ public interface IQueueController extends IQueueComponent
      *
      * @return list of configuration to configure queue controller
      */
-    public default List<QueueComponentConfiguration> configureQueueController()
+    default List<QueueComponentConfiguration> configureQueueController()
     {
         return null;
     }

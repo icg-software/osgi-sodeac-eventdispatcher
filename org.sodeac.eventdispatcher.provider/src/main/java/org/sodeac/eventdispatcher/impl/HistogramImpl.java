@@ -19,12 +19,12 @@ import com.codahale.metrics.Histogram;
 
 public class HistogramImpl implements IHistogram, IExtensibleHistogram
 {
-    private Histogram histogram;
-    private String key;
-    private String name;
-    private MetricImpl metrics;
+    private final Histogram histogram;
+    private final String key;
+    private final String name;
+    private final MetricImpl metrics;
 
-    public HistogramImpl(Histogram histogram, String key, String name, MetricImpl metric)
+    public HistogramImpl(final Histogram histogram, final String key, final String name, final MetricImpl metric)
     {
         super();
         this.histogram = histogram;
@@ -35,7 +35,7 @@ public class HistogramImpl implements IHistogram, IExtensibleHistogram
     }
 
     @Override
-    public void update(int value)
+    public void update(final int value)
     {
         if(this.histogram != null)
         {
@@ -45,7 +45,7 @@ public class HistogramImpl implements IHistogram, IExtensibleHistogram
     }
 
     @Override
-    public void update(long value)
+    public void update(final long value)
     {
         if(this.histogram != null)
         {

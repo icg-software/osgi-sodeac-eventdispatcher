@@ -27,6 +27,6 @@ public class TracingObject
 
     public List<TracingEvent> getTracingEventList()
     {
-        return tracingEventList;
+        return this.tracingEventList;
     }
 }

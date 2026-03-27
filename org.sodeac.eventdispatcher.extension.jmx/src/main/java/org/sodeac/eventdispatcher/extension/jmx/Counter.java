@@ -19,7 +19,7 @@ public class Counter implements CounterMBean
     protected ObjectName counterObjectName = null;
     private IExtensibleCounter counter = null;
 
-    public Counter(ObjectName counterObjectName, IExtensibleCounter counter)
+    public Counter(final ObjectName counterObjectName, final IExtensibleCounter counter)
     {
         super();
         this.counterObjectName = counterObjectName;

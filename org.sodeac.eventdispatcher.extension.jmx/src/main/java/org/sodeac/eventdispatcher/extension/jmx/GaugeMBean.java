@@ -12,11 +12,11 @@ package org.sodeac.eventdispatcher.extension.jmx;
 
 public interface GaugeMBean
 {
-    public String getName();
+    String getName();
 
-    public String getKey();
+    String getKey();
 
-    public String getValue();
+    String getValue();
 
-    public String getType();
+    String getType();
 }

@@ -93,14 +93,14 @@ public enum PrivateQueueWorkerRequirement
      */
     RequirePrivateQueueWorker(4);
 
-    private PrivateQueueWorkerRequirement(int intValue)
+    PrivateQueueWorkerRequirement(final int intValue)
     {
         this.intValue = intValue;
     }
 
     private static volatile Set<PrivateQueueWorkerRequirement> ALL = null;
 
-    private int intValue;
+    private final int intValue;
 
     /**
      * getter for all privateQueueWorker
@@ -111,7 +111,7 @@ public enum PrivateQueueWorkerRequirement
     {
         if(PrivateQueueWorkerRequirement.ALL == null)
         {
-            EnumSet<PrivateQueueWorkerRequirement> all = EnumSet.allOf(PrivateQueueWorkerRequirement.class);
+            final EnumSet<PrivateQueueWorkerRequirement> all = EnumSet.allOf(PrivateQueueWorkerRequirement.class);
             PrivateQueueWorkerRequirement.ALL = Collections.unmodifiableSet(all);
         }
         return PrivateQueueWorkerRequirement.ALL;
@@ -124,9 +124,9 @@ public enum PrivateQueueWorkerRequirement
      *
      * @return privateQueueWorker enum represents by {@code value}
      */
-    public static PrivateQueueWorkerRequirement findByInteger(int value)
+    public static PrivateQueueWorkerRequirement findByInteger(final int value)
     {
-        for (PrivateQueueWorkerRequirement privateQueueWorker : getAll())
+        for (final PrivateQueueWorkerRequirement privateQueueWorker : getAll())
         {
             if(privateQueueWorker.intValue == value)
             {
@@ -143,9 +143,9 @@ public enum PrivateQueueWorkerRequirement
      *
      * @return enum represents by {@code name}
      */
-    public static PrivateQueueWorkerRequirement findByName(String name)
+    public static PrivateQueueWorkerRequirement findByName(final String name)
     {
-        for (PrivateQueueWorkerRequirement privateQueueWorker : getAll())
+        for (final PrivateQueueWorkerRequirement privateQueueWorker : getAll())
         {
             if(privateQueueWorker.name().equalsIgnoreCase(name))
             {

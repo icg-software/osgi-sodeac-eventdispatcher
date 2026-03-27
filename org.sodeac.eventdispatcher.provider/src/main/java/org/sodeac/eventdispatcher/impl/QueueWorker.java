@@ -53,7 +53,7 @@ public class QueueWorker extends Thread
     private volatile boolean go = true;
     protected volatile boolean isUpdateNotified = false;
     protected volatile boolean isSoftUpdated = false;
-    private volatile Object waitMonitor = new Object();
+    private final Object waitMonitor = new Object();
 
     private List<TaskContainer> dueTaskList = null;
 
@@ -64,7 +64,7 @@ public class QueueWorker extends Thread
 
     private QueueTaskContextImpl context = null;
 
-    public QueueWorker(QueueImpl impl)
+    public QueueWorker(final QueueImpl impl)
     {
         super();
         this.eventQueue = impl;
@@ -80,7 +80,7 @@ public class QueueWorker extends Thread
     {
         try
         {
-            Snapshot<IOnQueueAttach> onQueueAttachSnapshot = eventQueue.getOnQueueAttachList();
+            final Snapshot<IOnQueueAttach> onQueueAttachSnapshot = this.eventQueue.getOnQueueAttachList();
             if(onQueueAttachSnapshot == null)
             {
                 return;
@@ -88,17 +88,17 @@ public class QueueWorker extends Thread
             try
             {
 
-                for (IOnQueueAttach onQueueAttach : onQueueAttachSnapshot)
+                for (final IOnQueueAttach onQueueAttach : onQueueAttachSnapshot)
                 {
                     try
                     {
                         onQueueAttach.onQueueAttach(this.eventQueue);
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "Exception on on-create() event controller", e);
                     }
-                    catch (Error e)
+                    catch (final Error e)
                     {
                         log(LogService.LOG_ERROR, "Exception on on-create() event controller", e);
                     }
@@ -109,11 +109,11 @@ public class QueueWorker extends Thread
                 onQueueAttachSnapshot.close();
             }
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "Exception while check queueAttach", e);
         }
-        catch (Error e)
+        catch (final Error e)
         {
             log(LogService.LOG_ERROR, "Exception while check queueAttach", e);
         }
@@ -123,19 +123,19 @@ public class QueueWorker extends Thread
     @Override
     public void run()
     {
-        Set<IQueueEventResult> scheduledResultSet = new HashSet<IQueueEventResult>();
+        final Set<IQueueEventResult> scheduledResultSet = new HashSet<IQueueEventResult>();
         org.sodeac.multichainlist.Snapshot<? extends IQueuedEvent> newEventsSnapshot;
         org.sodeac.multichainlist.Snapshot<? extends IQueuedEvent> removedEventsSnapshot;
         org.sodeac.multichainlist.Snapshot<Event> firedEventsSnapshot;
-        while (go)
+        while (this.go)
         {
 
             try
             {
                 checkQueueAttach();
             }
-            catch (Exception ex) { }
-            catch (Error ex) { }
+            catch (final Exception ex) { }
+            catch (final Error ex) { }
 
             try
             {
@@ -145,8 +145,8 @@ public class QueueWorker extends Thread
                     this.isSoftUpdated = false;
                 }
 
-                eventQueue.closeWorkerSnapshots();
-                newEventsSnapshot = eventQueue.getNewScheduledEventsSnaphot();
+                this.eventQueue.closeWorkerSnapshots();
+                newEventsSnapshot = this.eventQueue.getNewScheduledEventsSnaphot();
                 try
                 {
                     if((newEventsSnapshot != null) && (!newEventsSnapshot.isEmpty()))
@@ -155,23 +155,23 @@ public class QueueWorker extends Thread
                         {
                             checkQueueAttach();
                         }
-                        catch (Exception ex) { }
-                        catch (Error ex) { }
+                        catch (final Exception ex) { }
+                        catch (final Error ex) { }
 
                         boolean singleProcess = false;
                         boolean listProcess = false;
 
                         scheduledResultSet.clear();
-                        for (IQueuedEvent event : newEventsSnapshot)
+                        for (final IQueuedEvent event : newEventsSnapshot)
                         {
                             try
                             {
                                 scheduledResultSet.add(event.getScheduleResultObject());
                             }
-                            catch (Exception ie) { }
+                            catch (final Exception ie) { }
                         }
 
-                        for (ControllerContainer conf : eventQueue.getConfigurationList())
+                        for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                         {
                             if(conf.isImplementingIOnScheduleEvent())
                             {
@@ -185,12 +185,12 @@ public class QueueWorker extends Thread
                         if(listProcess)
                         {
 
-                            eventQueue.touchLastWorkerAction();
-                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                            this.eventQueue.touchLastWorkerAction();
+                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                             {
                                 try
                                 {
-                                    if(go)
+                                    if(this.go)
                                     {
                                         if(conf.isImplementingIOnScheduleEventList())
                                         {
@@ -198,15 +198,15 @@ public class QueueWorker extends Thread
                                         }
                                     }
                                 }
-                                catch (Exception e)
+                                catch (final Exception e)
                                 {
-                                    for (IQueueEventResult scheduleResult : scheduledResultSet)
+                                    for (final IQueueEventResult scheduleResult : scheduledResultSet)
                                     {
                                         try
                                         {
                                             scheduleResult.addError(e);
                                         }
-                                        catch (Exception ie) { }
+                                        catch (final Exception ie) { }
                                     }
                                 }
                             }
@@ -214,14 +214,14 @@ public class QueueWorker extends Thread
                         }
                         if(singleProcess)
                         {
-                            for (QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) newEventsSnapshot)
+                            for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) newEventsSnapshot)
                             {
-                                eventQueue.touchLastWorkerAction();
-                                for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                this.eventQueue.touchLastWorkerAction();
+                                for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                 {
                                     try
                                     {
-                                        if(go)
+                                        if(this.go)
                                         {
                                             if(conf.isImplementingIOnScheduleEvent())
                                             {
@@ -229,32 +229,32 @@ public class QueueWorker extends Thread
                                             }
                                         }
                                     }
-                                    catch (Exception e)
+                                    catch (final Exception e)
                                     {
                                         try
                                         {
                                             event.getScheduleResultObject().addError(e);
                                         }
-                                        catch (Exception ie) { }
+                                        catch (final Exception ie) { }
                                     }
                                 }
                             }
                         }
-                        for (IQueueEventResult scheduleResult : scheduledResultSet)
+                        for (final IQueueEventResult scheduleResult : scheduledResultSet)
                         {
                             try
                             {
                                 ((QueueEventResultImpl) scheduleResult).processPhaseIsFinished();
                             }
-                            catch (Exception ie) { }
+                            catch (final Exception ie) { }
                         }
-                        for (QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) newEventsSnapshot)
+                        for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) newEventsSnapshot)
                         {
                             try
                             {
                                 event.setScheduleResultObject(null);
                             }
-                            catch (Exception e) { }
+                            catch (final Exception e) { }
                         }
                     }
                 }
@@ -274,18 +274,18 @@ public class QueueWorker extends Thread
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while process newScheduledList", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process newScheduledList", e);
             }
 
             try
             {
-                firedEventsSnapshot = eventQueue.getFiredEventsSnapshot();
+                firedEventsSnapshot = this.eventQueue.getFiredEventsSnapshot();
                 try
                 {
                     if((firedEventsSnapshot != null) && (!firedEventsSnapshot.isEmpty()))
@@ -295,17 +295,17 @@ public class QueueWorker extends Thread
                         {
                             checkQueueAttach();
                         }
-                        catch (Exception ex) { }
-                        catch (Error ex) { }
+                        catch (final Exception ex) { }
+                        catch (final Error ex) { }
 
-                        for (Event event : firedEventsSnapshot)
+                        for (final Event event : firedEventsSnapshot)
                         {
-                            eventQueue.touchLastWorkerAction();
-                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                            this.eventQueue.touchLastWorkerAction();
+                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                             {
                                 try
                                 {
-                                    if(go)
+                                    if(this.go)
                                     {
                                         if(conf.isImplementingIOnFireEvent())
                                         {
@@ -313,7 +313,7 @@ public class QueueWorker extends Thread
                                         }
                                     }
                                 }
-                                catch (Exception e) { }
+                                catch (final Exception e) { }
                             }
                         }
                     }
@@ -333,18 +333,18 @@ public class QueueWorker extends Thread
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while process firedEventList", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process firedEventList", e);
             }
 
             try
             {
-                removedEventsSnapshot = eventQueue.getRemovedEventsSnapshot();
+                removedEventsSnapshot = this.eventQueue.getRemovedEventsSnapshot();
                 try
                 {
                     if((removedEventsSnapshot != null) && (!removedEventsSnapshot.isEmpty()))
@@ -354,17 +354,17 @@ public class QueueWorker extends Thread
                         {
                             checkQueueAttach();
                         }
-                        catch (Exception ex) { }
-                        catch (Error ex) { }
+                        catch (final Exception ex) { }
+                        catch (final Error ex) { }
 
-                        for (QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) removedEventsSnapshot)
+                        for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) removedEventsSnapshot)
                         {
-                            eventQueue.touchLastWorkerAction();
-                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                            this.eventQueue.touchLastWorkerAction();
+                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                             {
                                 try
                                 {
-                                    if(go)
+                                    if(this.go)
                                     {
                                         if(conf.isImplementingIOnRemoveEvent())
                                         {
@@ -372,7 +372,7 @@ public class QueueWorker extends Thread
                                         }
                                     }
                                 }
-                                catch (Exception e) { }
+                                catch (final Exception e) { }
                             }
                         }
                     }
@@ -392,18 +392,18 @@ public class QueueWorker extends Thread
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while process removedEventList", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process removedEventList", e);
             }
 
             try
             {
-                Snapshot<String> signalSnapshot = eventQueue.getSignalsSnapshot();
+                final Snapshot<String> signalSnapshot = this.eventQueue.getSignalsSnapshot();
                 try
                 {
                     if((signalSnapshot != null) && (!signalSnapshot.isEmpty()))
@@ -413,29 +413,29 @@ public class QueueWorker extends Thread
                         {
                             checkQueueAttach();
                         }
-                        catch (Exception ex) { }
-                        catch (Error ex) { }
+                        catch (final Exception ex) { }
+                        catch (final Error ex) { }
 
-                        for (String signal : signalSnapshot)
+                        for (final String signal : signalSnapshot)
                         {
-                            eventQueue.touchLastWorkerAction();
-                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                            this.eventQueue.touchLastWorkerAction();
+                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                             {
                                 try
                                 {
-                                    if(go)
+                                    if(this.go)
                                     {
                                         if(conf.isImplementingIOnQueueSignal())
                                         {
-                                            ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(eventQueue, signal);
+                                            ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(this.eventQueue, signal);
                                         }
                                     }
                                 }
-                                catch (Exception e)
+                                catch (final Exception e)
                                 {
                                     log(LogService.LOG_ERROR, "Exception while process signal", e);
                                 }
-                                catch (Error e)
+                                catch (final Error e)
                                 {
                                     log(LogService.LOG_ERROR, "Error while process signal", e);
                                 }
@@ -451,35 +451,35 @@ public class QueueWorker extends Thread
                         {
                             signalSnapshot.close();
                         }
-                        catch (Exception e) { }
+                        catch (final Exception e) { }
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while process signalList", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process signalList", e);
             }
 
             this.dueTaskList.clear();
-            eventQueue.getDueTasks(this.dueTaskList);
+            this.eventQueue.getDueTasks(this.dueTaskList);
 
-            if(!dueTaskList.isEmpty())
+            if(!this.dueTaskList.isEmpty())
             {
 
                 try
                 {
                     checkQueueAttach();
                 }
-                catch (Exception ex) { }
-                catch (Error ex) { }
+                catch (final Exception ex) { }
+                catch (final Error ex) { }
 
-                eventQueue.touchLastWorkerAction();
+                this.eventQueue.touchLastWorkerAction();
                 boolean taskTimeOut = false;
-                for (TaskContainer dueTask : this.dueTaskList)
+                for (final TaskContainer dueTask : this.dueTaskList)
                 {
                     try
                     {
@@ -487,7 +487,7 @@ public class QueueWorker extends Thread
                         {
                             continue;
                         }
-                        if(go)
+                        if(this.go)
                         {
                             this.context.resetCurrentProcessedTaskList();
 
@@ -530,7 +530,7 @@ public class QueueWorker extends Thread
                                     {
                                         if(dueTask.getPropertyBlock().getProperty(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL) != null)
                                         {
-                                            Object pri = dueTask.getPropertyBlock().getProperty(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL);
+                                            final Object pri = dueTask.getPropertyBlock().getProperty(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL);
                                             if(pri instanceof String)
                                             {
                                                 periodicRepetitionInterval = Long.parseLong(((String) pri).trim());
@@ -545,7 +545,7 @@ public class QueueWorker extends Thread
                                             }
                                         }
                                     }
-                                    catch (Exception e) { }
+                                    catch (final Exception e) { }
 
                                     if(periodicRepetitionInterval < 1)
                                     {
@@ -571,7 +571,7 @@ public class QueueWorker extends Thread
                                     timerContextTask = dueTask.getMetrics().timer(IMetrics.METRICS_RUN_TASK).time();
                                 }
 
-                                timerContextQueue = eventQueue.getMetrics().timer(IMetrics.METRICS_RUN_TASK).time();
+                                timerContextQueue = this.eventQueue.getMetrics().timer(IMetrics.METRICS_RUN_TASK).time();
 
                                 this.context.setDueTask(dueTask);
                                 dueTask.getTask().run(this.context);
@@ -595,20 +595,20 @@ public class QueueWorker extends Thread
                                     {
                                         this.eventQueue.getEventDispatcher().unregisterTimeOut(this.eventQueue, dueTask);
                                     }
-                                    catch (Exception e)
+                                    catch (final Exception e)
                                     {
                                         this.log(LogService.LOG_ERROR, "eventQueue.getEventDispatcher().unregisterTimeOut(this.eventQueue,dueTask)", e);
                                     }
                                 }
-                                if(!go)
+                                if(!this.go)
                                 {
-                                    eventQueue.closeWorkerSnapshots();
+                                    this.eventQueue.closeWorkerSnapshots();
                                     return;
                                 }
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
-                                TaskContainer runningTask = this.currentRunningTask;
+                                final TaskContainer runningTask = this.currentRunningTask;
                                 this.currentTimeOutTimeStamp = null;
                                 this.currentRunningTask = null;
 
@@ -620,7 +620,7 @@ public class QueueWorker extends Thread
                                     {
                                         timerContextTask.stop();
                                     }
-                                    catch (Exception e2) { }
+                                    catch (final Exception e2) { }
                                 }
                                 if(timerContextQueue != null)
                                 {
@@ -628,7 +628,7 @@ public class QueueWorker extends Thread
                                     {
                                         timerContextQueue.stop();
                                     }
-                                    catch (Exception e2) { }
+                                    catch (final Exception e2) { }
                                 }
 
                                 try
@@ -637,9 +637,9 @@ public class QueueWorker extends Thread
                                     {
                                         dueTask.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
                                     }
-                                    eventQueue.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
+                                    this.eventQueue.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
                                 }
-                                catch (Exception e2) { }
+                                catch (final Exception e2) { }
 
                                 dueTask.getTaskControl().postRun();
                                 if(taskTimeOut)
@@ -652,7 +652,7 @@ public class QueueWorker extends Thread
                                     dueTask.getTaskControl().setDone();
                                 }
 
-                                if(!go)
+                                if(!this.go)
                                 {
                                     this.eventQueue.closeWorkerSnapshots();
                                     return;
@@ -660,7 +660,7 @@ public class QueueWorker extends Thread
 
                                 try
                                 {
-                                    for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                    for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                     {
                                         if(conf.isImplementingIOnTaskError())
                                         {
@@ -668,26 +668,26 @@ public class QueueWorker extends Thread
                                             {
                                                 ((IOnTaskError) conf.getQueueController()).onTaskError(this.eventQueue, dueTask.getTask(), e);
                                             }
-                                            catch (Exception ie)
+                                            catch (final Exception ie)
                                             {
                                                 log(LogService.LOG_ERROR, "Error while process onTaskError " + dueTask, ie);
                                             }
                                         }
                                     }
                                 }
-                                catch (Exception ie)
+                                catch (final Exception ie)
                                 {
                                     log(LogService.LOG_ERROR, "Error while process onTaskError " + dueTask, ie);
                                 }
 
                             }
-                            catch (Error e)
+                            catch (final Error e)
                             {
-                                TaskContainer runningTask = this.currentRunningTask;
+                                final TaskContainer runningTask = this.currentRunningTask;
                                 this.currentTimeOutTimeStamp = null;
                                 this.currentRunningTask = null;
 
-                                Exception exc = new Exception(e.getMessage(), e);
+                                final Exception exc = new Exception(e.getMessage(), e);
                                 runningTask.getPropertyBlock().setProperty(EventDispatcherConstants.PROPERTY_KEY_THROWED_EXCEPTION, exc);
                                 log(LogService.LOG_ERROR, "Error while process task " + dueTask.getTask(), e);
                                 if(timerContextTask != null)
@@ -696,7 +696,7 @@ public class QueueWorker extends Thread
                                     {
                                         timerContextTask.stop();
                                     }
-                                    catch (Exception e2) { }
+                                    catch (final Exception e2) { }
                                 }
                                 if(timerContextQueue != null)
                                 {
@@ -704,7 +704,7 @@ public class QueueWorker extends Thread
                                     {
                                         timerContextQueue.stop();
                                     }
-                                    catch (Exception e2) { }
+                                    catch (final Exception e2) { }
                                 }
 
                                 try
@@ -713,9 +713,9 @@ public class QueueWorker extends Thread
                                     {
                                         dueTask.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
                                     }
-                                    eventQueue.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
+                                    this.eventQueue.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
                                 }
-                                catch (Exception e2) { }
+                                catch (final Exception e2) { }
 
                                 dueTask.getTaskControl().postRun();
                                 if(taskTimeOut)
@@ -730,10 +730,10 @@ public class QueueWorker extends Thread
 
                                 if(e instanceof ThreadDeath)
                                 {
-                                    go = false;
+                                    this.go = false;
                                 }
 
-                                if(!go)
+                                if(!this.go)
                                 {
                                     this.eventQueue.closeWorkerSnapshots();
                                     return;
@@ -741,7 +741,7 @@ public class QueueWorker extends Thread
 
                                 try
                                 {
-                                    for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                    for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                     {
                                         if(conf.isImplementingIOnTaskError())
                                         {
@@ -749,14 +749,14 @@ public class QueueWorker extends Thread
                                             {
                                                 ((IOnTaskError) conf.getQueueController()).onTaskError(this.eventQueue, dueTask.getTask(), exc);
                                             }
-                                            catch (Exception ie)
+                                            catch (final Exception ie)
                                             {
                                                 log(LogService.LOG_ERROR, "Error while process onTaskError " + dueTask, ie);
                                             }
                                         }
                                     }
                                 }
-                                catch (Exception ie)
+                                catch (final Exception ie)
                                 {
                                     log(LogService.LOG_ERROR, "Error while process onTaskError " + dueTask, ie);
                                 }
@@ -766,7 +766,7 @@ public class QueueWorker extends Thread
                             this.currentTimeOutTimeStamp = null;
                             this.currentRunningTask = null;
 
-                            if(!go)
+                            if(!this.go)
                             {
                                 this.eventQueue.closeWorkerSnapshots();
                                 return;
@@ -774,7 +774,7 @@ public class QueueWorker extends Thread
 
                             try
                             {
-                                firedEventsSnapshot = eventQueue.getFiredEventsSnapshot();
+                                firedEventsSnapshot = this.eventQueue.getFiredEventsSnapshot();
                                 try
                                 {
                                     if((firedEventsSnapshot != null) && (!firedEventsSnapshot.isEmpty()))
@@ -784,17 +784,17 @@ public class QueueWorker extends Thread
                                         {
                                             checkQueueAttach();
                                         }
-                                        catch (Exception ex) { }
-                                        catch (Error ex) { }
+                                        catch (final Exception ex) { }
+                                        catch (final Error ex) { }
 
-                                        for (Event event : firedEventsSnapshot)
+                                        for (final Event event : firedEventsSnapshot)
                                         {
-                                            eventQueue.touchLastWorkerAction();
-                                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                            this.eventQueue.touchLastWorkerAction();
+                                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                             {
                                                 try
                                                 {
-                                                    if(go)
+                                                    if(this.go)
                                                     {
                                                         if(conf.isImplementingIOnFireEvent())
                                                         {
@@ -802,7 +802,7 @@ public class QueueWorker extends Thread
                                                         }
                                                     }
                                                 }
-                                                catch (Exception e) { }
+                                                catch (final Exception e) { }
                                             }
                                         }
                                     }
@@ -822,18 +822,18 @@ public class QueueWorker extends Thread
                                     }
                                 }
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
                                 log(LogService.LOG_ERROR, "Exception while process firedEventList", e);
                             }
-                            catch (Error e)
+                            catch (final Error e)
                             {
                                 log(LogService.LOG_ERROR, "Error while process firedEventList", e);
                             }
 
                             try
                             {
-                                removedEventsSnapshot = eventQueue.getRemovedEventsSnapshot();
+                                removedEventsSnapshot = this.eventQueue.getRemovedEventsSnapshot();
                                 try
                                 {
                                     if((removedEventsSnapshot != null) && (!removedEventsSnapshot.isEmpty()))
@@ -843,17 +843,17 @@ public class QueueWorker extends Thread
                                         {
                                             checkQueueAttach();
                                         }
-                                        catch (Exception ex) { }
-                                        catch (Error ex) { }
+                                        catch (final Exception ex) { }
+                                        catch (final Error ex) { }
 
-                                        for (QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) removedEventsSnapshot)
+                                        for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) removedEventsSnapshot)
                                         {
-                                            eventQueue.touchLastWorkerAction();
-                                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                            this.eventQueue.touchLastWorkerAction();
+                                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                             {
                                                 try
                                                 {
-                                                    if(go)
+                                                    if(this.go)
                                                     {
                                                         if(conf.isImplementingIOnRemoveEvent())
                                                         {
@@ -861,7 +861,7 @@ public class QueueWorker extends Thread
                                                         }
                                                     }
                                                 }
-                                                catch (Exception e) { }
+                                                catch (final Exception e) { }
                                             }
                                         }
                                     }
@@ -881,18 +881,18 @@ public class QueueWorker extends Thread
                                     }
                                 }
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
                                 log(LogService.LOG_ERROR, "Exception while process removedEventList", e);
                             }
-                            catch (Error e)
+                            catch (final Error e)
                             {
                                 log(LogService.LOG_ERROR, "Error while process removedEventList", e);
                             }
 
                             try
                             {
-                                Snapshot<String> signalSnapshot = eventQueue.getSignalsSnapshot();
+                                final Snapshot<String> signalSnapshot = this.eventQueue.getSignalsSnapshot();
                                 try
                                 {
                                     if((signalSnapshot != null) && (!signalSnapshot.isEmpty()))
@@ -902,29 +902,29 @@ public class QueueWorker extends Thread
                                         {
                                             checkQueueAttach();
                                         }
-                                        catch (Exception ex) { }
-                                        catch (Error ex) { }
+                                        catch (final Exception ex) { }
+                                        catch (final Error ex) { }
 
-                                        for (String signal : signalSnapshot)
+                                        for (final String signal : signalSnapshot)
                                         {
-                                            eventQueue.touchLastWorkerAction();
-                                            for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                            this.eventQueue.touchLastWorkerAction();
+                                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                             {
                                                 try
                                                 {
-                                                    if(go)
+                                                    if(this.go)
                                                     {
                                                         if(conf.isImplementingIOnQueueSignal())
                                                         {
-                                                            ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(eventQueue, signal);
+                                                            ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(this.eventQueue, signal);
                                                         }
                                                     }
                                                 }
-                                                catch (Exception e)
+                                                catch (final Exception e)
                                                 {
                                                     log(LogService.LOG_ERROR, "Exception while process signal", e);
                                                 }
-                                                catch (Error e)
+                                                catch (final Error e)
                                                 {
                                                     log(LogService.LOG_ERROR, "Error while process signal", e);
                                                 }
@@ -940,26 +940,26 @@ public class QueueWorker extends Thread
                                         {
                                             signalSnapshot.close();
                                         }
-                                        catch (Exception e) { }
+                                        catch (final Exception e) { }
                                     }
                                 }
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
                                 log(LogService.LOG_ERROR, "Exception while process signalList", e);
                             }
-                            catch (Error e)
+                            catch (final Error e)
                             {
                                 log(LogService.LOG_ERROR, "Error while process signalList", e);
                             }
 
                             if(dueTask.getTaskControl().isDone())
                             {
-                                for (ControllerContainer conf : eventQueue.getConfigurationList())
+                                for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
                                 {
                                     try
                                     {
-                                        if(go)
+                                        if(this.go)
                                         {
                                             if(conf.isImplementingIOnTaskDone())
                                             {
@@ -967,12 +967,12 @@ public class QueueWorker extends Thread
                                             }
                                         }
                                     }
-                                    catch (Exception e) { }
+                                    catch (final Exception e) { }
                                 }
                             }
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         try
                         {
@@ -981,20 +981,20 @@ public class QueueWorker extends Thread
                                 dueTask.getTaskControl().setDone();
                             }
                         }
-                        catch (Exception ie) { }
+                        catch (final Exception ie) { }
                         log(LogService.LOG_ERROR, "Error while process currentProcessedTaskList", e);
                     }
 
                 }
             }
 
-            eventQueue.cleanDoneTasks();
+            this.eventQueue.cleanDoneTasks();
             this.eventQueue.closeWorkerSnapshots();
 
             try
             {
                 boolean shutdownWorker = false;
-                if(System.currentTimeMillis() > (eventQueue.getLastWorkerAction() + DEFAULT_SHUTDOWN_TIME))
+                if(System.currentTimeMillis() > (this.eventQueue.getLastWorkerAction() + DEFAULT_SHUTDOWN_TIME))
                 {
                     this.inFreeingArea = true;
                     shutdownWorker = this.eventQueue.checkWorkerShutdown(this);
@@ -1013,22 +1013,22 @@ public class QueueWorker extends Thread
                             try
                             {
                                 this.wakeUpTimeStamp = System.currentTimeMillis() + DEFAULT_WAIT_TIME;
-                                waitMonitor.wait(DEFAULT_WAIT_TIME);
+                                this.waitMonitor.wait(DEFAULT_WAIT_TIME);
                                 this.wakeUpTimeStamp = -1;
                             }
-                            catch (Exception e) { }
-                            catch (ThreadDeath e) { this.go = false; }
-                            catch (Error e) { }
+                            catch (final Exception e) { }
+                            catch (final ThreadDeath e) { this.go = false; }
+                            catch (final Error e) { }
                         }
 
                         this.inFreeingArea = false;
 
-                        if(!go)
+                        if(!this.go)
                         {
                             return;
                         }
 
-                        eventQueue.touchLastWorkerAction();
+                        this.eventQueue.touchLastWorkerAction();
 
                         continue;
                     }
@@ -1038,12 +1038,12 @@ public class QueueWorker extends Thread
                 {
                     checkQueueAttach();
                 }
-                catch (Exception ex) { }
-                catch (Error ex) { }
+                catch (final Exception ex) { }
+                catch (final Error ex) { }
 
                 synchronized (this.waitMonitor)
                 {
-                    if(go)
+                    if(this.go)
                     {
                         this.wakeUpTimeStamp = -1;
 
@@ -1056,9 +1056,9 @@ public class QueueWorker extends Thread
                         long nextRunTimeStamp = System.currentTimeMillis() + DEFAULT_WAIT_TIME;
                         try
                         {
-                            nextRunTimeStamp = eventQueue.getNextRun();
+                            nextRunTimeStamp = this.eventQueue.getNextRun();
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             log(LogService.LOG_ERROR, "Error while recalc next runtime again", e);
                         }
@@ -1070,7 +1070,7 @@ public class QueueWorker extends Thread
                         if(waitTime > 0)
                         {
                             boolean freeWorker = false;
-                            if(!isSoftUpdated)
+                            if(!this.isSoftUpdated)
                             {
                                 this.inFreeingArea = true;
                                 if(waitTime >= FREE_TIME)
@@ -1085,12 +1085,12 @@ public class QueueWorker extends Thread
                                     try
                                     {
                                         this.wakeUpTimeStamp = System.currentTimeMillis() + DEFAULT_WAIT_TIME;
-                                        waitMonitor.wait(DEFAULT_WAIT_TIME);
+                                        this.waitMonitor.wait(DEFAULT_WAIT_TIME);
                                         this.wakeUpTimeStamp = -1;
                                     }
-                                    catch (Exception e) { }
-                                    catch (ThreadDeath e) { this.go = false; }
-                                    catch (Error e) { }
+                                    catch (final Exception e) { }
+                                    catch (final ThreadDeath e) { this.go = false; }
+                                    catch (final Error e) { }
                                 }
 
                                 this.inFreeingArea = false;
@@ -1100,7 +1100,7 @@ public class QueueWorker extends Thread
                             {
                                 this.inFreeingArea = false;
                                 this.wakeUpTimeStamp = System.currentTimeMillis() + waitTime;
-                                waitMonitor.wait(waitTime);
+                                this.waitMonitor.wait(waitTime);
                                 this.wakeUpTimeStamp = -1;
                             }
                         }
@@ -1108,25 +1108,25 @@ public class QueueWorker extends Thread
                 }
             }
 
-            catch (InterruptedException e) { }
-            catch (Exception e)
+            catch (final InterruptedException e) { }
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run QueueWorker", e);
             }
-            catch (ThreadDeath e)
+            catch (final ThreadDeath e)
             {
                 this.go = false;
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while run QueueWorker", e);
             }
         }
     }
 
-    public boolean checkTimeOut(AtomicBoolean stop)
+    public boolean checkTimeOut(final AtomicBoolean stop)
     {
-        TaskContainer timeOutTask = this.currentRunningTask;
+        final TaskContainer timeOutTask = this.currentRunningTask;
         if(timeOutTask == null)
         {
             return false;
@@ -1139,7 +1139,7 @@ public class QueueWorker extends Thread
         {
             try
             {
-                long lastHeartBeat = (Long) timeOutTask.getMetrics().getQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT);
+                final long lastHeartBeat = (Long) timeOutTask.getMetrics().getQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT);
                 if(lastHeartBeat > 0)
                 {
                     if((lastHeartBeat + timeOutTask.getTaskControl().getHeartbeatTimeout()) <= System.currentTimeMillis())
@@ -1148,7 +1148,7 @@ public class QueueWorker extends Thread
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Error while check heartbeat timeout", e);
             }
@@ -1158,7 +1158,7 @@ public class QueueWorker extends Thread
         {
             // Task TimeOut
 
-            Long timeOut = this.currentTimeOutTimeStamp;
+            final Long timeOut = this.currentTimeOutTimeStamp;
             if(timeOut == null)
             {
                 return false;
@@ -1195,18 +1195,18 @@ public class QueueWorker extends Thread
                 timeOutTask.getTaskControl().timeout();
             }
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
-        for (ControllerContainer conf : eventQueue.getConfigurationList())
+        for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
         {
             try
             {
                 if(conf.getQueueController() instanceof IOnTaskTimeout)
                 {
-                    ((EventDispatcherImpl) eventQueue.getDispatcher()).executeOnTaskTimeOut((IOnTaskTimeout) conf.getQueueController(), this.eventQueue, timeOutTask.getTask());
+                    ((EventDispatcherImpl) this.eventQueue.getDispatcher()).executeOnTaskTimeOut((IOnTaskTimeout) conf.getQueueController(), this.eventQueue, timeOutTask.getTask());
                 }
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
         }
 
         if(timeOutTask.getTaskControl().getStopOnTimeoutFlag())
@@ -1216,9 +1216,9 @@ public class QueueWorker extends Thread
                 try
                 {
                     stop.set(true);
-                    ((EventDispatcherImpl) eventQueue.getDispatcher()).executeOnTaskStopExecuter(this, timeOutTask.getTask());
+                    ((EventDispatcherImpl) this.eventQueue.getDispatcher()).executeOnTaskStopExecuter(this, timeOutTask.getTask());
                 }
-                catch (Exception e) { }
+                catch (final Exception e) { }
 
             }
             else
@@ -1236,7 +1236,7 @@ public class QueueWorker extends Thread
         this.isSoftUpdated = true;
     }
 
-    public void notifyUpdate(long newRuntimeStamp)
+    public void notifyUpdate(final long newRuntimeStamp)
     {
         try
         {
@@ -1248,17 +1248,17 @@ public class QueueWorker extends Thread
                 {
                     if(newRuntimeStamp <= System.currentTimeMillis())
                     {
-                        waitMonitor.notify();
+                        this.waitMonitor.notify();
                     }
                     else if(this.wakeUpTimeStamp >= newRuntimeStamp)
                     {
-                        waitMonitor.notify();
+                        this.waitMonitor.notify();
                     }
                 }
             }
         }
-        catch (Exception e) { }
-        catch (Error e) { }
+        catch (final Exception e) { }
+        catch (final Error e) { }
     }
 
     public void notifyUpdate()
@@ -1270,11 +1270,11 @@ public class QueueWorker extends Thread
                 this.isUpdateNotified = true;
                 this.isSoftUpdated = false;
 
-                waitMonitor.notify();
+                this.waitMonitor.notify();
             }
         }
-        catch (Exception e) { }
-        catch (Error e) { }
+        catch (final Exception e) { }
+        catch (final Error e) { }
     }
 
     public void softStopWorker()
@@ -1291,11 +1291,11 @@ public class QueueWorker extends Thread
             {
                 this.waitMonitor.notify();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while stop QueueWorker", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while stop QueueWorker", e);
             }
@@ -1304,10 +1304,10 @@ public class QueueWorker extends Thread
 
     public QueueImpl getEventQueue()
     {
-        return eventQueue;
+        return this.eventQueue;
     }
 
-    protected boolean setEventQueue(QueueImpl eventQueue)
+    protected boolean setEventQueue(final QueueImpl eventQueue)
     {
         if(!this.go)
         {
@@ -1319,7 +1319,7 @@ public class QueueWorker extends Thread
             return false;
         }
 
-        if(!inFreeingArea)
+        if(!this.inFreeingArea)
         {
             return false;
         }
@@ -1338,11 +1338,11 @@ public class QueueWorker extends Thread
         return true;
     }
 
-    private void log(int logServiceLevel, String logMessage, Throwable e)
+    private void log(final int logServiceLevel, final String logMessage, final Throwable e)
     {
-        if(eventQueue != null)
+        if(this.eventQueue != null)
         {
-            eventQueue.log(logServiceLevel, logMessage, e);
+            this.eventQueue.log(logServiceLevel, logMessage, e);
         }
         else
         {
@@ -1359,26 +1359,26 @@ public class QueueWorker extends Thread
 
     public TaskContainer getCurrentRunningTask()
     {
-        return currentRunningTask;
+        return this.currentRunningTask;
     }
 
     public boolean isGo()
     {
-        return go;
+        return this.go;
     }
 
     public long getSpoolTimeStamp()
     {
-        return spoolTimeStamp;
+        return this.spoolTimeStamp;
     }
 
-    public void setSpoolTimeStamp(long spoolTimeStamp)
+    public void setSpoolTimeStamp(final long spoolTimeStamp)
     {
         this.spoolTimeStamp = spoolTimeStamp;
     }
 
     public IQueueWorker getWorkerWrapper()
     {
-        return workerWrapper;
+        return this.workerWrapper;
     }
 }

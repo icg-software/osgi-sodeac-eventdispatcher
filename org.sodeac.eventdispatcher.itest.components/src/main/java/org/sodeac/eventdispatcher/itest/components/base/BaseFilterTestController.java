@@ -69,31 +69,31 @@ public class BaseFilterTestController extends AbstractBaseTestController impleme
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BaseFilterTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BaseFilterTestController.QUEUE_ID, event);
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         event.getQueue().getStatePropertyBlock().setProperty(event.getEvent().getTopic(), event);
 
-        Map<String, Object> eProps = (Map<String, Object>) event.getEvent().getProperty(PROPERTY_QE_PROPS);
+        final Map<String, Object> eProps = (Map<String, Object>) event.getEvent().getProperty(PROPERTY_QE_PROPS);
         if(eProps != null)
         {
-            for (Entry<String, Object> eEntry : eProps.entrySet())
+            for (final Entry<String, Object> eEntry : eProps.entrySet())
             {
                 event.setProperty(eEntry.getKey(), eEntry.getValue());
             }
         }
 
-        IPropertyBlock jobProperties = dispatcher.createPropertyBlock();
-        Map<String, Object> jProps = (Map<String, Object>) event.getEvent().getProperty(PROPERTY_JOB_PROPS);
+        final IPropertyBlock jobProperties = this.dispatcher.createPropertyBlock();
+        final Map<String, Object> jProps = (Map<String, Object>) event.getEvent().getProperty(PROPERTY_JOB_PROPS);
         if(jProps != null)
         {
-            for (Entry<String, Object> eEntry : jProps.entrySet())
+            for (final Entry<String, Object> eEntry : jProps.entrySet())
             {
                 jobProperties.setProperty(eEntry.getKey(), eEntry.getValue());
             }
@@ -101,7 +101,7 @@ public class BaseFilterTestController extends AbstractBaseTestController impleme
         jobProperties.setProperty(JOB_PROPERTY_EVENT, event.getEvent());
 
         super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-        IQueueTask job = new BaseTimeOutJob(SLEEP_VALUE);
+        final IQueueTask job = new BaseTimeOutJob(SLEEP_VALUE);
         super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));
         event.getQueue().scheduleTask((String) event.getNativeEventProperties().get(PROPERTY_JOB_ID), job, jobProperties, System.currentTimeMillis() + 2000, -1, -1);
 

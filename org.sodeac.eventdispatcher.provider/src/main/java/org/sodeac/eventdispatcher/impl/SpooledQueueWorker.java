@@ -12,33 +12,33 @@ package org.sodeac.eventdispatcher.impl;
 
 public class SpooledQueueWorker
 {
-    public SpooledQueueWorker(QueueImpl queue, long wakeupTime)
+    public SpooledQueueWorker(final QueueImpl queue, final long wakeupTime)
     {
         super();
         this.queue = queue;
         this.wakeupTime = wakeupTime;
     }
 
-    private QueueImpl queue;
-    private long wakeupTime;
+    private final QueueImpl queue;
+    private final long wakeupTime;
     private volatile boolean valid = true;
 
     public QueueImpl getQueue()
     {
-        return queue;
+        return this.queue;
     }
 
     public long getWakeupTime()
     {
-        return wakeupTime;
+        return this.wakeupTime;
     }
 
     public boolean isValid()
     {
-        return valid;
+        return this.valid;
     }
 
-    public void setValid(boolean valid)
+    public void setValid(final boolean valid)
     {
         this.valid = valid;
     }

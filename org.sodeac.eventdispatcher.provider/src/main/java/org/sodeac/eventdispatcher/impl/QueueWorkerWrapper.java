@@ -17,7 +17,7 @@ public class QueueWorkerWrapper implements IQueueWorker
 {
     private QueueWorker worker = null;
 
-    public QueueWorkerWrapper(QueueWorker worker)
+    public QueueWorkerWrapper(final QueueWorker worker)
     {
         super();
         this.worker = worker;
@@ -26,13 +26,13 @@ public class QueueWorkerWrapper implements IQueueWorker
     @Override
     public void interrupt()
     {
-        worker.interrupt();
+        this.worker.interrupt();
     }
 
     @Override
     public IQueue getQueue()
     {
-        return worker.getEventQueue();
+        return this.worker.getEventQueue();
     }
 
 }

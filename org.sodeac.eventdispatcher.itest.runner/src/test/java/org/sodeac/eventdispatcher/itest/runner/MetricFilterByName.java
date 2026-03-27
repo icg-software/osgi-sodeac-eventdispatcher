@@ -17,14 +17,14 @@ public class MetricFilterByName implements MetricFilter
 {
     private String name = null;
 
-    public MetricFilterByName(String name)
+    public MetricFilterByName(final String name)
     {
         super();
         this.name = name;
     }
 
     @Override
-    public boolean matches(String name, Metric metric)
+    public boolean matches(final String name, final Metric metric)
     {
         if(name == null)
         {

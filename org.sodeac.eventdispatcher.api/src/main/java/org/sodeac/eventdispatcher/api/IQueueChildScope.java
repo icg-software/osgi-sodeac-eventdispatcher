@@ -27,26 +27,26 @@ public interface IQueueChildScope extends IQueue
      *
      * @return scope id
      */
-    public UUID getScopeId();
+    UUID getScopeId();
 
     /**
      * getter for parent scope, if exists. The parent scope is defined by virtual tree structure
      *
      * @return parentScope or null
      */
-    public IQueueChildScope getParentScope();
+    IQueueChildScope getParentScope();
 
     /**
      * getter for scope name
      *
      * @return human readable name of this scope (or null if nut defined)
      */
-    public String getScopeName();
+    String getScopeName();
 
     /**
      * dispose this scope and remove it from global scope
      */
-    public void dispose();
+    void dispose();
 
     /**
      * creates a {@link IQueueChildScope} in global scope ({@link IQueue}) with this scope as parent scope.
@@ -58,7 +58,7 @@ public interface IQueueChildScope extends IQueue
      *
      * @return new scope, or null, if scope already exists
      */
-    public default IQueueChildScope createChildScope(UUID scopeId, String scopeName, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    default IQueueChildScope createChildScope(final UUID scopeId, final String scopeName, final Map<String, Object> configurationProperties, final Map<String, Object> stateProperties)
     {
         return getGlobalScope().createChildScope(scopeId, scopeName, this, configurationProperties, stateProperties, false, false);
     }

@@ -27,5 +27,5 @@ public interface IGauge<T>
      *
      * @return the metric's current value
      */
-    public T getValue();
+    T getValue();
 }

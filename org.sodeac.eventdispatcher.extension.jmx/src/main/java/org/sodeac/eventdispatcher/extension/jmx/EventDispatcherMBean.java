@@ -13,11 +13,11 @@ package org.sodeac.eventdispatcher.extension.jmx;
 public interface EventDispatcherMBean
 {
 
-    public String getId();
+    String getId();
 
-    public String getBundleId();
+    String getBundleId();
 
-    public String getBundleVersion();
+    String getBundleVersion();
 
-    public String printInfo();
+    String printInfo();
 }

@@ -31,7 +31,7 @@ import org.sodeac.eventdispatcher.extension.api.IExtensibleTimer;
 
 public class MetricContainer
 {
-    private String objectNamePrefix;
+    private final String objectNamePrefix;
     private EventDispatcherJavaManagementExtension extension = null;
     private Map<IExtensibleCounter, Counter> counterIndex = null;
     private Map<IExtensibleMeter, Meter> meterIndex = null;
@@ -43,7 +43,7 @@ public class MetricContainer
     private ReadLock readLock = null;
     private WriteLock writeLock = null;
 
-    public MetricContainer(String objectNamePrefix, EventDispatcherJavaManagementExtension extension)
+    public MetricContainer(final String objectNamePrefix, final EventDispatcherJavaManagementExtension extension)
     {
         super();
         this.objectNamePrefix = objectNamePrefix;
@@ -62,101 +62,101 @@ public class MetricContainer
 
     public void dispose()
     {
-        writeLock.lock();
+        this.writeLock.lock();
         try
         {
-            for (Entry<IExtensibleCounter, Counter> entry : this.counterIndex.entrySet())
+            for (final Entry<IExtensibleCounter, Counter> entry : this.counterIndex.entrySet())
             {
                 try
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().counterObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                catch (Exception e)
+                catch (final InstanceNotFoundException e) { }
+                catch (final Exception e)
                 {
-                    extension.log(LogService.LOG_ERROR, "clean counter", e);
+                    this.extension.log(LogService.LOG_ERROR, "clean counter", e);
                 }
             }
             this.counterIndex.clear();
 
-            for (Entry<IExtensibleMeter, Meter> entry : this.meterIndex.entrySet())
+            for (final Entry<IExtensibleMeter, Meter> entry : this.meterIndex.entrySet())
             {
                 try
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().meterObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                catch (Exception e)
+                catch (final InstanceNotFoundException e) { }
+                catch (final Exception e)
                 {
-                    extension.log(LogService.LOG_ERROR, "clean meter", e);
+                    this.extension.log(LogService.LOG_ERROR, "clean meter", e);
                 }
             }
             this.meterIndex.clear();
 
-            for (Entry<IExtensibleHistogram, Histogram> entry : this.histogramIndex.entrySet())
+            for (final Entry<IExtensibleHistogram, Histogram> entry : this.histogramIndex.entrySet())
             {
                 try
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().histogramObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                catch (Exception e)
+                catch (final InstanceNotFoundException e) { }
+                catch (final Exception e)
                 {
-                    extension.log(LogService.LOG_ERROR, "clean histogram", e);
+                    this.extension.log(LogService.LOG_ERROR, "clean histogram", e);
                 }
             }
             this.histogramIndex.clear();
 
-            for (Entry<IExtensibleTimer, Timer> entry : this.timerIndex.entrySet())
+            for (final Entry<IExtensibleTimer, Timer> entry : this.timerIndex.entrySet())
             {
                 try
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().timerObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                catch (Exception e)
+                catch (final InstanceNotFoundException e) { }
+                catch (final Exception e)
                 {
-                    extension.log(LogService.LOG_ERROR, "clean timer", e);
+                    this.extension.log(LogService.LOG_ERROR, "clean timer", e);
                 }
             }
             this.timerIndex.clear();
 
-            for (Entry<IExtensibleGauge<?>, Gauge> entry : this.gaugeIndex.entrySet())
+            for (final Entry<IExtensibleGauge<?>, Gauge> entry : this.gaugeIndex.entrySet())
             {
                 try
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().gaugeObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                catch (Exception e)
+                catch (final InstanceNotFoundException e) { }
+                catch (final Exception e)
                 {
-                    extension.log(LogService.LOG_ERROR, "clean gauge", e);
+                    this.extension.log(LogService.LOG_ERROR, "clean gauge", e);
                 }
             }
             this.gaugeIndex.clear();
         }
         finally
         {
-            writeLock.unlock();
+            this.writeLock.unlock();
         }
     }
 
-    public void registerCounter(IExtensibleCounter counter)
+    public void registerCounter(final IExtensibleCounter counter)
     {
         Counter counterBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             counterBean = this.counterIndex.get(counter);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(counterBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 counterBean = this.counterIndex.get(counter);
@@ -170,53 +170,53 @@ public class MetricContainer
                         this.counterIndex.put(counter, counterBean);
                         ManagementFactory.getPlatformMBeanServer().registerMBean(counterBean, objectName);
                     }
-                    catch (InstanceAlreadyExistsException e)
+                    catch (final InstanceAlreadyExistsException e)
                     {
                         try
                         {
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
-                        catch (Exception ie) { }
+                        catch (final Exception ie) { }
                         try
                         {
                             counterBean = new Counter(objectName, counter);
                             this.counterIndex.put(counter, counterBean);
                             ManagementFactory.getPlatformMBeanServer().registerMBean(counterBean, objectName);
                         }
-                        catch (Exception ie)
+                        catch (final Exception ie)
                         {
-                            extension.log(LogService.LOG_ERROR, "re-register counter", e);
+                            this.extension.log(LogService.LOG_ERROR, "re-register counter", e);
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "register counter", e);
+                        this.extension.log(LogService.LOG_ERROR, "register counter", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void unregisterCounter(IExtensibleCounter counter)
+    public void unregisterCounter(final IExtensibleCounter counter)
     {
         Counter counterBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             counterBean = this.counterIndex.get(counter);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(counterBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 counterBean = this.counterIndex.remove(counter);
@@ -226,36 +226,36 @@ public class MetricContainer
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(counterBean.counterObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "unregister counter", e);
+                        this.extension.log(LogService.LOG_ERROR, "unregister counter", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void registerMeter(IExtensibleMeter meter)
+    public void registerMeter(final IExtensibleMeter meter)
     {
         Meter meterBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             meterBean = this.meterIndex.get(meter);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(meterBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 meterBean = this.meterIndex.get(meter);
@@ -269,53 +269,53 @@ public class MetricContainer
                         this.meterIndex.put(meter, meterBean);
                         ManagementFactory.getPlatformMBeanServer().registerMBean(meterBean, objectName);
                     }
-                    catch (InstanceAlreadyExistsException e)
+                    catch (final InstanceAlreadyExistsException e)
                     {
                         try
                         {
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
-                        catch (Exception ie) { }
+                        catch (final Exception ie) { }
                         try
                         {
                             meterBean = new Meter(objectName, meter);
                             this.meterIndex.put(meter, meterBean);
                             ManagementFactory.getPlatformMBeanServer().registerMBean(meterBean, objectName);
                         }
-                        catch (Exception ie)
+                        catch (final Exception ie)
                         {
-                            extension.log(LogService.LOG_ERROR, "re-register meter", e);
+                            this.extension.log(LogService.LOG_ERROR, "re-register meter", e);
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "register meter", e);
+                        this.extension.log(LogService.LOG_ERROR, "register meter", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void unregisterMeter(IExtensibleMeter meter)
+    public void unregisterMeter(final IExtensibleMeter meter)
     {
         Meter meterBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             meterBean = this.meterIndex.get(meter);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(meterBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 meterBean = this.meterIndex.remove(meter);
@@ -325,36 +325,36 @@ public class MetricContainer
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(meterBean.meterObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "unregister meter", e);
+                        this.extension.log(LogService.LOG_ERROR, "unregister meter", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void registerHistogram(IExtensibleHistogram histogram)
+    public void registerHistogram(final IExtensibleHistogram histogram)
     {
         Histogram histogramBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             histogramBean = this.histogramIndex.get(histogram);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(histogramBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 histogramBean = this.histogramIndex.get(histogram);
@@ -368,53 +368,53 @@ public class MetricContainer
                         this.histogramIndex.put(histogram, histogramBean);
                         ManagementFactory.getPlatformMBeanServer().registerMBean(histogramBean, objectName);
                     }
-                    catch (InstanceAlreadyExistsException e)
+                    catch (final InstanceAlreadyExistsException e)
                     {
                         try
                         {
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
-                        catch (Exception ie) { }
+                        catch (final Exception ie) { }
                         try
                         {
                             histogramBean = new Histogram(objectName, histogram);
                             this.histogramIndex.put(histogram, histogramBean);
                             ManagementFactory.getPlatformMBeanServer().registerMBean(histogramBean, objectName);
                         }
-                        catch (Exception ie)
+                        catch (final Exception ie)
                         {
-                            extension.log(LogService.LOG_ERROR, "re-register histogram", e);
+                            this.extension.log(LogService.LOG_ERROR, "re-register histogram", e);
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "register histogram", e);
+                        this.extension.log(LogService.LOG_ERROR, "register histogram", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void unregisterHistogram(IExtensibleHistogram histogram)
+    public void unregisterHistogram(final IExtensibleHistogram histogram)
     {
         Histogram histogramBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             histogramBean = this.histogramIndex.get(histogram);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(histogramBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 histogramBean = this.histogramIndex.remove(histogram);
@@ -424,36 +424,36 @@ public class MetricContainer
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(histogramBean.histogramObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "unregister histogram", e);
+                        this.extension.log(LogService.LOG_ERROR, "unregister histogram", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void registerTimer(IExtensibleTimer timer)
+    public void registerTimer(final IExtensibleTimer timer)
     {
         Timer timerBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             timerBean = this.timerIndex.get(timer);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(timerBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 timerBean = this.timerIndex.get(timer);
@@ -467,53 +467,53 @@ public class MetricContainer
                         this.timerIndex.put(timer, timerBean);
                         ManagementFactory.getPlatformMBeanServer().registerMBean(timerBean, objectName);
                     }
-                    catch (InstanceAlreadyExistsException e)
+                    catch (final InstanceAlreadyExistsException e)
                     {
                         try
                         {
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
-                        catch (Exception ie) { }
+                        catch (final Exception ie) { }
                         try
                         {
                             timerBean = new Timer(objectName, timer);
                             this.timerIndex.put(timer, timerBean);
                             ManagementFactory.getPlatformMBeanServer().registerMBean(timerBean, objectName);
                         }
-                        catch (Exception ie)
+                        catch (final Exception ie)
                         {
-                            extension.log(LogService.LOG_ERROR, "re-register timer", e);
+                            this.extension.log(LogService.LOG_ERROR, "re-register timer", e);
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "register timer", e);
+                        this.extension.log(LogService.LOG_ERROR, "register timer", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void unregisterTimer(IExtensibleTimer timer)
+    public void unregisterTimer(final IExtensibleTimer timer)
     {
         Timer timerBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             timerBean = this.timerIndex.get(timer);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(timerBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 timerBean = this.timerIndex.remove(timer);
@@ -523,36 +523,36 @@ public class MetricContainer
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(timerBean.timerObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "unregister timer", e);
+                        this.extension.log(LogService.LOG_ERROR, "unregister timer", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void registerGauge(IExtensibleGauge<?> gauge)
+    public void registerGauge(final IExtensibleGauge<?> gauge)
     {
         Gauge gaugeBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             gaugeBean = this.gaugeIndex.get(gauge);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(gaugeBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 gaugeBean = this.gaugeIndex.get(gauge);
@@ -566,53 +566,53 @@ public class MetricContainer
                         this.gaugeIndex.put(gauge, gaugeBean);
                         ManagementFactory.getPlatformMBeanServer().registerMBean(gaugeBean, objectName);
                     }
-                    catch (InstanceAlreadyExistsException e)
+                    catch (final InstanceAlreadyExistsException e)
                     {
                         try
                         {
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
-                        catch (Exception ie) { }
+                        catch (final Exception ie) { }
                         try
                         {
                             gaugeBean = new Gauge(objectName, gauge);
                             this.gaugeIndex.put(gauge, gaugeBean);
                             ManagementFactory.getPlatformMBeanServer().registerMBean(gaugeBean, objectName);
                         }
-                        catch (Exception ie)
+                        catch (final Exception ie)
                         {
-                            extension.log(LogService.LOG_ERROR, "re-register gauge", e);
+                            this.extension.log(LogService.LOG_ERROR, "re-register gauge", e);
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "register gauge", e);
+                        this.extension.log(LogService.LOG_ERROR, "register gauge", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }
 
-    public void unregisterGauge(IExtensibleGauge<?> gauge)
+    public void unregisterGauge(final IExtensibleGauge<?> gauge)
     {
         Gauge gaugeBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
             gaugeBean = this.gaugeIndex.get(gauge);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(gaugeBean == null)
         {
-            writeLock.lock();
+            this.writeLock.lock();
             try
             {
                 gaugeBean = this.gaugeIndex.remove(gauge);
@@ -622,16 +622,16 @@ public class MetricContainer
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(gaugeBean.gaugeObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
-                        extension.log(LogService.LOG_ERROR, "unregister gauge", e);
+                        this.extension.log(LogService.LOG_ERROR, "unregister gauge", e);
                     }
                 }
             }
             finally
             {
-                writeLock.unlock();
+                this.writeLock.unlock();
             }
         }
     }

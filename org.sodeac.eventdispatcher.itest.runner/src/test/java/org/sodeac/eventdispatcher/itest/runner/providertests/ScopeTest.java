@@ -60,7 +60,7 @@ public class ScopeTest extends AbstractTest
     @Inject
     private EventAdmin eventAdmin;
 
-    @Configuration
+    @Override @Configuration
     public Option[] config()
     {
         return super.config();
@@ -72,55 +72,55 @@ public class ScopeTest extends AbstractTest
     @Test
     public void test00ComponentInstance()
     {
-        super.waitQueueIsUp(eventDispatcher, ScopeTestSimpleManagementController.QUEUE_ID, 3000);
-        assertNotNull("bundleContext should not be null", bundleContext);
+        super.waitQueueIsUp(this.eventDispatcher, ScopeTestSimpleManagementController.QUEUE_ID, 3000);
+        assertNotNull("bundleContext should not be null", this.bundleContext);
         System.out.println("\n\n");
-        Bundle[] bundles = bundleContext.getBundles();
-        for (Bundle bundle : bundles)
+        final Bundle[] bundles = this.bundleContext.getBundles();
+        for (final Bundle bundle : bundles)
         {
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
 
-        assertNotNull("EventAdmin should not be null", eventAdmin);
-        assertNotNull("eventDispatcher should not be null", eventDispatcher);
+        assertNotNull("EventAdmin should not be null", this.eventAdmin);
+        assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
 
     @Test(timeout = 12000)
     public void test01SimplestDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(ScopeTestSimpleManagementController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(ScopeTestSimpleManagementController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
         CountDownLatch worklatch = new CountDownLatch(1);
 
-        UUID scopeId = UUID.randomUUID();
+        final UUID scopeId = UUID.randomUUID();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_LATCH, latch);
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_WORKLATCH, worklatch);
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_SCOPEID, scopeId);
         Event event = new Event(ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_CREATE, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             worklatch.await(3, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
-        IQueueChildScope scope = queue.getChildScope(scopeId);
+        final IQueueChildScope scope = queue.getChildScope(scopeId);
         assertNotNull("scope shoult be not null", scope);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         int counter = 0;
         TracingObject tracingObject2 = null;
@@ -131,7 +131,7 @@ public class ScopeTest extends AbstractTest
             {
                 Thread.sleep(200);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertTrue("tracingObject schould created after 3 Seconds ", counter < 15);
             counter++;
         }
@@ -142,44 +142,44 @@ public class ScopeTest extends AbstractTest
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_WORKLATCH, worklatch);
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_SCOPEID, scopeId);
         event = new Event(ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_REQUEST1, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             worklatch.await(3, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         worklatch = new CountDownLatch(1);
         eventProperties = new HashMap<String, Object>();
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_WORKLATCH, worklatch);
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_SCOPEID, scopeId);
         event = new Event(ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_REQUEST2, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             worklatch.await(3, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         worklatch = new CountDownLatch(1);
         eventProperties = new HashMap<String, Object>();
         eventProperties.put(ScopeTestSimpleManagementController.EVENT_PROPERTY_WORKLATCH, worklatch);
         event = new Event(ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_SIZE, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             worklatch.await(3, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // Global: 1. Queue Observe
 

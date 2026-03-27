@@ -61,48 +61,48 @@ public class ReReScheduleJobInWorkTestService2 implements EventHandler, IQueueCo
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
-        ITaskControl taskControl = taskContext.getTaskControl();
+        final IQueue queue = taskContext.getQueue();
+        final ITaskControl taskControl = taskContext.getTaskControl();
 
-        if(dataObject == null)
+        if(this.dataObject == null)
         {
             return;
         }
 
-        if(reReScheduleInWork)
+        if(this.reReScheduleInWork)
         {
             taskControl.setExecutionTimestamp(System.currentTimeMillis(), false);
-            reReScheduleInWork = false;
+            this.reReScheduleInWork = false;
             return;
         }
-        List<IQueuedEvent> eventList = queue.getEventList(null, null, null);
+        final List<IQueuedEvent> eventList = queue.getEventList(null, null, null);
         if(eventList.isEmpty())
         {
             return;
         }
 
-        IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
-        dataObject.set((Long) lastQueuedEvent.getNativeEventProperties().get(PROPERTY_DATA_VALUE));
+        final IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
+        this.dataObject.set((Long) lastQueuedEvent.getNativeEventProperties().get(PROPERTY_DATA_VALUE));
 
-        for (IQueuedEvent evt : eventList)
+        for (final IQueuedEvent evt : eventList)
         {
             queue.removeEvent(evt.getUUID());
         }
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
-        List<IQueuedEvent> eventList = event.getQueue().getEventList(null, null, null);
+        final List<IQueuedEvent> eventList = event.getQueue().getEventList(null, null, null);
         if(eventList.isEmpty())
         {
             return;
         }
 
-        IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
-        for (IQueuedEvent evt : eventList)
+        final IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
+        for (final IQueuedEvent evt : eventList)
         {
             if(lastQueuedEvent != evt)
             {
@@ -114,12 +114,12 @@ public class ReReScheduleJobInWorkTestService2 implements EventHandler, IQueueCo
             return;
         }
 
-        reReScheduleInWork = true;
+        this.reReScheduleInWork = true;
         event.getQueue().rescheduleTask(SERVICE_ID, System.currentTimeMillis(), -1, -1);
     }
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         if(event.getTopic().equals(SHARED_OBJECT_EVENT))
         {
@@ -127,7 +127,7 @@ public class ReReScheduleJobInWorkTestService2 implements EventHandler, IQueueCo
         }
         if(event.getTopic().equals(DATA_VALUE_EVENT))
         {
-            dispatcher.queueEvent(QUEUE_ID, event);
+            this.dispatcher.queueEvent(QUEUE_ID, event);
         }
     }
 

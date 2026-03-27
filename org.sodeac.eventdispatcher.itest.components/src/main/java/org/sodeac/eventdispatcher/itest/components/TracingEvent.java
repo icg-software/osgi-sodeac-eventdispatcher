@@ -30,7 +30,7 @@ public class TracingEvent
 
     public static final int ON_QUEUE_DETACH = 99;
 
-    public TracingEvent(int methode, IQueue queue)
+    public TracingEvent(final int methode, final IQueue queue)
     {
         super();
         this.timestamp = System.currentTimeMillis();
@@ -38,7 +38,7 @@ public class TracingEvent
         this.methode = methode;
     }
 
-    public TracingEvent(int methode, IQueue queue, String signal)
+    public TracingEvent(final int methode, final IQueue queue, final String signal)
     {
         super();
         this.timestamp = System.currentTimeMillis();
@@ -47,7 +47,7 @@ public class TracingEvent
         this.signal = signal;
     }
 
-    public TracingEvent(int methode, IQueue queue, Event event)
+    public TracingEvent(final int methode, final IQueue queue, final Event event)
     {
         super();
         this.timestamp = System.currentTimeMillis();
@@ -56,7 +56,7 @@ public class TracingEvent
         this.rawEvent = event;
     }
 
-    public TracingEvent(int methode, IQueuedEvent event)
+    public TracingEvent(final int methode, final IQueuedEvent event)
     {
         super();
         this.timestamp = System.currentTimeMillis();
@@ -65,7 +65,7 @@ public class TracingEvent
         this.methode = methode;
     }
 
-    public TracingEvent(int methode, IQueueTask job)
+    public TracingEvent(final int methode, final IQueueTask job)
     {
         super();
         this.timestamp = System.currentTimeMillis();
@@ -73,7 +73,7 @@ public class TracingEvent
         this.methode = methode;
     }
 
-    public TracingEvent(int methode, IQueueTask job, Exception exception)
+    public TracingEvent(final int methode, final IQueueTask job, final Exception exception)
     {
         super();
         this.timestamp = System.currentTimeMillis();
@@ -82,8 +82,8 @@ public class TracingEvent
         this.exception = exception;
     }
 
-    private long timestamp;
-    private int methode;
+    private final long timestamp;
+    private final int methode;
     private IQueue queue;
     private IQueuedEvent event;
     private IQueueTask job;
@@ -93,41 +93,41 @@ public class TracingEvent
 
     public long getTimestamp()
     {
-        return timestamp;
+        return this.timestamp;
     }
 
     public int getMethode()
     {
-        return methode;
+        return this.methode;
     }
 
     public IQueue getQueue()
     {
-        return queue;
+        return this.queue;
     }
 
     public IQueuedEvent getEvent()
     {
-        return event;
+        return this.event;
     }
 
     public Event getRawEvent()
     {
-        return rawEvent;
+        return this.rawEvent;
     }
 
     public IQueueTask getJob()
     {
-        return job;
+        return this.job;
     }
 
     public Exception getException()
     {
-        return exception;
+        return this.exception;
     }
 
     public String getSignal()
     {
-        return signal;
+        return this.signal;
     }
 }

@@ -22,7 +22,7 @@ public class ConsumeEventHandler implements EventHandler
     private ServiceRegistration<EventHandler> registration = null;
     private String key = null;
 
-    public ConsumeEventHandler(IEventDispatcher dispatcher, String queueId, String key)
+    public ConsumeEventHandler(final IEventDispatcher dispatcher, final String queueId, final String key)
     {
         super();
         this.dispatcher = dispatcher;
@@ -31,29 +31,29 @@ public class ConsumeEventHandler implements EventHandler
     }
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         this.dispatcher.queueEvent(this.queueId, event);
     }
 
     public String getQueueId()
     {
-        return queueId;
+        return this.queueId;
     }
 
     public ServiceRegistration<EventHandler> getRegistration()
     {
-        return registration;
+        return this.registration;
     }
 
-    public void setRegistration(ServiceRegistration<EventHandler> registration)
+    public void setRegistration(final ServiceRegistration<EventHandler> registration)
     {
         this.registration = registration;
     }
 
     public String getKey()
     {
-        return key;
+        return this.key;
     }
 
 }

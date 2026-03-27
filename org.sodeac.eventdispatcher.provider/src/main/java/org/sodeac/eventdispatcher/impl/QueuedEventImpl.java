@@ -33,11 +33,11 @@ public class QueuedEventImpl implements IQueuedEvent
 
     private volatile PropertyBlockImpl propertyBlock = null;
     private volatile Map<String, Object> nativeProperties;
-    private long createTimeStamp;
+    private final long createTimeStamp;
     private Node<QueuedEventImpl> node = null;
     private Linker<QueuedEventImpl> linker = null;
 
-    public QueuedEventImpl(Event event, QueueImpl queue)
+    public QueuedEventImpl(final Event event, final QueueImpl queue)
     {
         super();
         this.event = event;
@@ -48,10 +48,10 @@ public class QueuedEventImpl implements IQueuedEvent
 
     public Node<QueuedEventImpl> getNode()
     {
-        return node;
+        return this.node;
     }
 
-    public void setNode(Node<QueuedEventImpl> node)
+    public void setNode(final Node<QueuedEventImpl> node)
     {
         this.node = node;
     }
@@ -68,23 +68,23 @@ public class QueuedEventImpl implements IQueuedEvent
         return this.scheduleResult;
     }
 
-    public void setScheduleResultObject(QueueEventResultImpl scheduleResult)
+    public void setScheduleResultObject(final QueueEventResultImpl scheduleResult)
     {
         this.scheduleResult = scheduleResult;
     }
 
     @Override
-    public Object setProperty(String key, Object value)
+    public Object setProperty(final String key, final Object value)
     {
         if(this.propertyBlock == null)
         {
-            ReentrantLock lock = this.queue.getSharedEventLock();
+            final ReentrantLock lock = this.queue.getSharedEventLock();
             lock.lock();
             try
             {
                 if(this.propertyBlock == null)
                 {
-                    this.propertyBlock = (PropertyBlockImpl) queue.getDispatcher().createPropertyBlock();
+                    this.propertyBlock = (PropertyBlockImpl) this.queue.getDispatcher().createPropertyBlock();
                 }
             }
             finally
@@ -97,7 +97,7 @@ public class QueuedEventImpl implements IQueuedEvent
     }
 
     @Override
-    public Object getProperty(String key)
+    public Object getProperty(final String key)
     {
         if(this.propertyBlock == null)
         {
@@ -110,7 +110,7 @@ public class QueuedEventImpl implements IQueuedEvent
     @Override
     public String getUUID()
     {
-        return uuid;
+        return this.uuid;
     }
 
     @Override
@@ -136,34 +136,34 @@ public class QueuedEventImpl implements IQueuedEvent
     @Override
     public Map<String, Object> getNativeEventProperties()
     {
-        Map<String, Object> props = nativeProperties;
+        Map<String, Object> props = this.nativeProperties;
         if(props == null)
         {
             props = new HashMap<String, Object>();
-            for (String nm : event.getPropertyNames())
+            for (final String nm : this.event.getPropertyNames())
             {
-                props.put(nm, event.getProperty(nm));
+                props.put(nm, this.event.getProperty(nm));
             }
-            nativeProperties = props;
+            this.nativeProperties = props;
         }
         return props;
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public <T> T getAdapter(Class<T> adapterClass)
+    public <T> T getAdapter(final Class<T> adapterClass)
     {
         if(adapterClass == IPropertyBlock.class)
         {
             if(this.propertyBlock == null)
             {
-                ReentrantLock lock = this.queue.getSharedEventLock();
+                final ReentrantLock lock = this.queue.getSharedEventLock();
                 lock.lock();
                 try
                 {
                     if(this.propertyBlock == null)
                     {
-                        this.propertyBlock = (PropertyBlockImpl) queue.getDispatcher().createPropertyBlock();
+                        this.propertyBlock = (PropertyBlockImpl) this.queue.getDispatcher().createPropertyBlock();
                     }
                 }
                 finally
@@ -178,10 +178,10 @@ public class QueuedEventImpl implements IQueuedEvent
 
     public Linker<QueuedEventImpl> getLinker()
     {
-        return linker;
+        return this.linker;
     }
 
-    public void setLinker(Linker<QueuedEventImpl> linker)
+    public void setLinker(final Linker<QueuedEventImpl> linker)
     {
         this.linker = linker;
     }
@@ -201,9 +201,9 @@ public class QueuedEventImpl implements IQueuedEvent
     @Override
     public void removeFromQueue()
     {
-        if(queue != null)
+        if(this.queue != null)
         {
-            queue.removeEvent(this);
+            this.queue.removeEvent(this);
         }
     }
 }

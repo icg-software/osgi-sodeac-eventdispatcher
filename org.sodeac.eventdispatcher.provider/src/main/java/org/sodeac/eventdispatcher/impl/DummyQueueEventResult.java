@@ -26,7 +26,7 @@ public class DummyQueueEventResult extends QueueEventResultImpl
     }
 
     @Override
-    public void addError(Throwable throwable) { }
+    public void addError(final Throwable throwable) { }
 
     @Override
     public boolean hasErrors()
@@ -47,7 +47,7 @@ public class DummyQueueEventResult extends QueueEventResultImpl
     }
 
     @Override
-    public void setDetailResultObject(Object detailResultObject) { }
+    public void setDetailResultObject(final Object detailResultObject) { }
 
     @Override
     public List<Object> getDetailResultObjectList()
@@ -62,7 +62,7 @@ public class DummyQueueEventResult extends QueueEventResultImpl
     }
 
     @Override
-    public void addDetailResultObjectList(Object detailResultObject)
+    public void addDetailResultObjectList(final Object detailResultObject)
     {
     }
 

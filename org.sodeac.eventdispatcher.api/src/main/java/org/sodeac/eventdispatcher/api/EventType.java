@@ -60,14 +60,14 @@ public enum EventType
      */
     All(7);
 
-    private EventType(int intValue)
+    EventType(final int intValue)
     {
         this.intValue = intValue;
     }
 
     private static volatile Set<EventType> ALL = null;
 
-    private int intValue;
+    private final int intValue;
 
     /**
      * getter for all event types
@@ -78,7 +78,7 @@ public enum EventType
     {
         if(EventType.ALL == null)
         {
-            EnumSet<EventType> all = EnumSet.allOf(EventType.class);
+            final EnumSet<EventType> all = EnumSet.allOf(EventType.class);
             EventType.ALL = Collections.unmodifiableSet(all);
         }
         return EventType.ALL;
@@ -91,9 +91,9 @@ public enum EventType
      *
      * @return event type enum represents by {@code value}
      */
-    public static EventType findByInteger(int value)
+    public static EventType findByInteger(final int value)
     {
-        for (EventType metrics : getAll())
+        for (final EventType metrics : getAll())
         {
             if(metrics.intValue == value)
             {
@@ -110,9 +110,9 @@ public enum EventType
      *
      * @return event type enum represents by {@code name}
      */
-    public static EventType findByName(String name)
+    public static EventType findByName(final String name)
     {
-        for (EventType metrics : getAll())
+        for (final EventType metrics : getAll())
         {
             if(metrics.name().equalsIgnoreCase(name))
             {

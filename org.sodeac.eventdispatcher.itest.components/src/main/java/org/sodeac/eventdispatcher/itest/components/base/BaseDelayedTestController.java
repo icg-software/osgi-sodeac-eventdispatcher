@@ -58,16 +58,16 @@ public class BaseDelayedTestController extends AbstractBaseTestController implem
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BaseDelayedTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BaseDelayedTestController.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-        IQueueTask job = new FireSyncEvent(event, JOB_EVENT, event.getNativeEventProperties());
+        final IQueueTask job = new FireSyncEvent(event, JOB_EVENT, event.getNativeEventProperties());
         super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));
         event.getQueue().scheduleTask(null, job, null, System.currentTimeMillis() + DELAY, -1, -1);
     }

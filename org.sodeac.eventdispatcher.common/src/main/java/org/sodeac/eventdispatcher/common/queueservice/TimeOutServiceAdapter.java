@@ -8,14 +8,14 @@ import org.sodeac.eventdispatcher.api.ITaskControl;
 
 public abstract class TimeOutServiceAdapter
 {
-    public TimeOutServiceAdapter(long timeOut)
+    public TimeOutServiceAdapter(final long timeOut)
     {
         super();
         this.lastHeartBeat = System.currentTimeMillis();
         this.timeOut = timeOut;
     }
 
-    public TimeOutServiceAdapter(long timeOut, TimeUnit unit)
+    public TimeOutServiceAdapter(final long timeOut, TimeUnit unit)
     {
         super();
         if(unit == null)
@@ -27,11 +27,11 @@ public abstract class TimeOutServiceAdapter
     }
 
     private long lastHeartBeat;
-    private long timeOut;
+    private final long timeOut;
 
     public long getLastHeartBeatTimeStamp()
     {
-        return lastHeartBeat;
+        return this.lastHeartBeat;
     }
 
     public void heartBeat()
@@ -41,12 +41,12 @@ public abstract class TimeOutServiceAdapter
 
     public long getTimeOutValue()
     {
-        return timeOut;
+        return this.timeOut;
     }
 
     public long calculateNextTimeOutTimestamp()
     {
-        return this.lastHeartBeat + timeOut;
+        return this.lastHeartBeat + this.timeOut;
     }
 
     public abstract void onTimeout(IQueue queue, IPropertyBlock propertyBlock, ITaskControl taskControl);

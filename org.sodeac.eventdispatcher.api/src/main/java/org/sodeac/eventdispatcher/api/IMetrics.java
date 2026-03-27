@@ -18,49 +18,49 @@ package org.sodeac.eventdispatcher.api;
  */
 public interface IMetrics
 {
-    public static final String QUALITY_VALUE_CREATED = "QUALITY_VALUE_CREATED";
+    String QUALITY_VALUE_CREATED = "QUALITY_VALUE_CREATED";
 
-    public static final String QUALITY_VALUE_STARTED_TIMESTAMP = "QUALITY_VALUE_STARTED_TIMESTAMP";
-    public static final String QUALITY_VALUE_FINISHED_TIMESTAMP = "QUALITY_VALUE_FINISHED_TIMESTAMP";
-    public static final String QUALITY_VALUE_LAST_HEARTBEAT = "QUALITY_VALUE_LAST_HEARTBEAT";
-    public static final String QUALITY_VALUE_LAST_SEND_EVENT = "QUALITY_VALUE_LAST_SEND_EVENT";
-    public static final String QUALITY_VALUE_LAST_POST_EVENT = "QUALITY_VALUE_LAST_POST_EVENT";
+    String QUALITY_VALUE_STARTED_TIMESTAMP = "QUALITY_VALUE_STARTED_TIMESTAMP";
+    String QUALITY_VALUE_FINISHED_TIMESTAMP = "QUALITY_VALUE_FINISHED_TIMESTAMP";
+    String QUALITY_VALUE_LAST_HEARTBEAT = "QUALITY_VALUE_LAST_HEARTBEAT";
+    String QUALITY_VALUE_LAST_SEND_EVENT = "QUALITY_VALUE_LAST_SEND_EVENT";
+    String QUALITY_VALUE_LAST_POST_EVENT = "QUALITY_VALUE_LAST_POST_EVENT";
 
-    public static final String POSTFIX_COUNTER = "Counter";
-    public static final String POSTFIX_GAUGE = "Gauge";
-    public static final String POSTFIX_HISTORGRAM = "Histogram";
-    public static final String POSTFIX_METER = "Meter";
-    public static final String POSTFIX_TIMER = "Timer";
+    String POSTFIX_COUNTER = "Counter";
+    String POSTFIX_GAUGE = "Gauge";
+    String POSTFIX_HISTORGRAM = "Histogram";
+    String POSTFIX_METER = "Meter";
+    String POSTFIX_TIMER = "Timer";
 
-    public static final String METRICS_CREATE = "Create";
-    public static final String METRICS_DISPOSE = "Dispose";
-    public static final String METRICS_MATCH_CHECK = "MatchCheck";
+    String METRICS_CREATE = "Create";
+    String METRICS_DISPOSE = "Dispose";
+    String METRICS_MATCH_CHECK = "MatchCheck";
 
-    public static final String METRICS_QUEUE = "Queue";
-    public static final String METRICS_SCOPE = "Scope";
-    public static final String METRICS_EVENT_CONTROLLER = "EventController";
-    public static final String METRICS_SERVICE = "Service";
-    public static final String METRICS_ON_CONFIGURATION_MODIFY = "OnConfigurationModify";
+    String METRICS_QUEUE = "Queue";
+    String METRICS_SCOPE = "Scope";
+    String METRICS_EVENT_CONTROLLER = "EventController";
+    String METRICS_SERVICE = "Service";
+    String METRICS_ON_CONFIGURATION_MODIFY = "OnConfigurationModify";
 
-    public static final String METRICS_RUN_TASK = "Run";
-    public static final String METRICS_RUN_TASK_ERROR = "ErrorRun";
-    public static final String METRICS_SCHEDULE_EVENT = "ScheduleEvent";
-    public static final String METRICS_SIGNAL = "Signal";
+    String METRICS_RUN_TASK = "Run";
+    String METRICS_RUN_TASK_ERROR = "ErrorRun";
+    String METRICS_SCHEDULE_EVENT = "ScheduleEvent";
+    String METRICS_SIGNAL = "Signal";
 
-    public static final String GAUGE_TASK_CREATED = "TaskCreated";
-    public static final String GAUGE_TASK_STARTED = "TaskStarted";
-    public static final String GAUGE_TASK_FINISHED = "TaskFinished";
-    public static final String GAUGE_TASK_LAST_HEARTBEAT = "LastHeartbeat";
-    public static final String GAUGE_LAST_SEND_EVENT = "LastSendEvent";
-    public static final String GAUGE_LAST_POST_EVENT = "LastPostEvent";
+    String GAUGE_TASK_CREATED = "TaskCreated";
+    String GAUGE_TASK_STARTED = "TaskStarted";
+    String GAUGE_TASK_FINISHED = "TaskFinished";
+    String GAUGE_TASK_LAST_HEARTBEAT = "LastHeartbeat";
+    String GAUGE_LAST_SEND_EVENT = "LastSendEvent";
+    String GAUGE_LAST_POST_EVENT = "LastPostEvent";
 
-    public static final String GAUGE_SIZE_EVENTQUEUE = "SizeEventQueue";
-    public static final String GAUGE_SIZE_NEW_EVENTQUEUE = "SizeNewEventQueue";
-    public static final String GAUGE_SIZE_REMOVED_EVENTQUEUE = "SizeRemovedEvents";
-    public static final String GAUGE_SIZE_FIRE_EVENTQUEUE = "SizeFireEvents";
+    String GAUGE_SIZE_EVENTQUEUE = "SizeEventQueue";
+    String GAUGE_SIZE_NEW_EVENTQUEUE = "SizeNewEventQueue";
+    String GAUGE_SIZE_REMOVED_EVENTQUEUE = "SizeRemovedEvents";
+    String GAUGE_SIZE_FIRE_EVENTQUEUE = "SizeFireEvents";
 
-    public static final String METRICS_SEND_EVENT = "SendEvent";
-    public static final String METRICS_POST_EVENT = "PostEvent";
+    String METRICS_SEND_EVENT = "SendEvent";
+    String METRICS_POST_EVENT = "PostEvent";
 
     /**
      * getter for registered quality-value with associated {@code key}. Quality-values acts as database for gauges.
@@ -69,7 +69,7 @@ public interface IMetrics
      *
      * @return the quality with specified key, or null if property does not exists
      */
-    public Object getQualityValue(String key);
+    Object getQualityValue(String key);
 
     /**
      * register a quality-value {@code value} with associated {@code key}.Quality-values acts as database for gauges.
@@ -79,7 +79,7 @@ public interface IMetrics
      *
      * @return previews quality-value registered with {@code key}, or null
      */
-    public Object setQualityValue(String key, Object value);
+    Object setQualityValue(String key, Object value);
 
     /**
      * remove quality-value with associated {@code key}
@@ -88,7 +88,7 @@ public interface IMetrics
      *
      * @return the removed quality-value with specified key, or null if quality-value does not exists
      */
-    public Object removeQualityValue(String key);
+    Object removeQualityValue(String key);
 
     /**
      * Returns the {@link IGauge} of this metric-object registered under {@code names}
@@ -98,7 +98,7 @@ public interface IMetrics
      *
      * @return {@link IGauge} with type {@code type} registered under {@code names}, or null
      */
-    public <T> IGauge<T> getGauge(Class<T> type, String... names);
+    <T> IGauge<T> getGauge(Class<T> type, String... names);
 
     /**
      * register {@link IGauge} under {@code names}
@@ -108,7 +108,7 @@ public interface IMetrics
      *
      * @return registered {@link IGauge}
      */
-    public IGauge<?> registerGauge(IGauge<?> gauge, String... names);
+    IGauge<?> registerGauge(IGauge<?> gauge, String... names);
 
     /**
      * return the {@link IMeter} registered under {@code names}. If {@link IMeter} is not registered,
@@ -118,7 +118,7 @@ public interface IMetrics
      *
      * @return {@link IMeter} registered under {@code names}
      */
-    public IMeter meter(String... names);
+    IMeter meter(String... names);
 
     /**
      * return the {@link ITimer} registered under {@code names}. If {@link ITimer} is not registered,
@@ -128,7 +128,7 @@ public interface IMetrics
      *
      * @return {@link ITimer} registered under {@code names}
      */
-    public ITimer timer(String... names);
+    ITimer timer(String... names);
 
     /**
      * return the {@link ICounter} registered under {@code names}. If {@link ICounter} is not registered,
@@ -138,7 +138,7 @@ public interface IMetrics
      *
      * @return {@link ICounter} registered under {@code names}
      */
-    public ICounter counter(String... names);
+    ICounter counter(String... names);
 
     /**
      * return the {@link IHistogram} registered under {@code names}. If {@link IHistogram} is not registered,
@@ -148,7 +148,7 @@ public interface IMetrics
      *
      * @return {@link IHistogram} registered under {@code names}
      */
-    public IHistogram histogram(String... names);
+    IHistogram histogram(String... names);
 
     /**
      * return common metric key
@@ -161,9 +161,9 @@ public interface IMetrics
      *
      * @return common metric key
      */
-    public static String metricName(String dispatcherId, String queueId, String taskId, String postfix, String... names)
+    static String metricName(final String dispatcherId, final String queueId, final String taskId, final String postfix, final String... names)
     {
-        StringBuilder builder = new StringBuilder();
+        final StringBuilder builder = new StringBuilder();
 
         builder.append(IEventDispatcher.class.getName());
         builder.append("." + dispatcherId);
@@ -186,7 +186,7 @@ public interface IMetrics
 
         if(names != null)
         {
-            for (String name : names)
+            for (final String name : names)
             {
                 if(name == null)
                 {

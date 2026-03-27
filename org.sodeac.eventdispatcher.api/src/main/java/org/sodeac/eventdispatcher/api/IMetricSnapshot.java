@@ -26,82 +26,82 @@ public interface IMetricSnapshot
      *
      * @return the value in the distribution at {@code quantile}
      */
-    public double getValue(double quantile);
+    double getValue(double quantile);
 
     /**
      * Returns the entire set of values in the snapshot.
      *
      * @return the entire set of values
      */
-    public long[] getValues();
+    long[] getValues();
 
     /**
      * Returns the number of values in the snapshot.
      *
      * @return the number of values
      */
-    public int size();
+    int size();
 
     /**
      * Returns the median value in the distribution.
      *
      * @return the median value
      */
-    public double getMedian();
+    double getMedian();
 
     /**
      * Returns the value at the 75th percentile in the distribution.
      *
      * @return the value at the 75th percentile
      */
-    public double get75thPercentile();
+    double get75thPercentile();
 
     /**
      * Returns the value at the 95th percentile in the distribution.
      *
      * @return the value at the 95th percentile
      */
-    public double get95thPercentile();
+    double get95thPercentile();
 
     /**
      * Returns the value at the 98th percentile in the distribution.
      *
      * @return the value at the 98th percentile
      */
-    public double get98thPercentile();
+    double get98thPercentile();
 
     /**
      * Returns the value at the 99th percentile in the distribution.
      *
      * @return the value at the 99th percentile
      */
-    public double get99thPercentile();
+    double get99thPercentile();
 
     /**
      * Returns the value at the 99.9th percentile in the distribution.
      *
      * @return the value at the 99.9th percentile
      */
-    public double get999thPercentile();
+    double get999thPercentile();
 
     /**
      * Returns the highest value in the snapshot.
      *
      * @return the highest value
      */
-    public long getMax();
+    long getMax();
 
     /**
      * Returns the arithmetic mean of the values in the snapshot.
      *
      * @return the arithmetic mean
      */
-    public double getMean();
+    double getMean();
 
     /**
      * Returns the lowest value in the snapshot.
      *
      * @return the lowest value
      */
-    public long getMin();
+    long getMin();
 }

@@ -9,32 +9,32 @@ import org.sodeac.eventdispatcher.api.IQueue;
 public class ScopeSingleSyncCallServiceAdapter<T>
 {
     private Exchanger<T> exchanger = null;
-    private long defaultTimeout;
-    private TimeUnit defaultUnit;
+    private final long defaultTimeout;
+    private final TimeUnit defaultUnit;
     private IQueue queue;
     private T value;
 
     protected IQueue getQueue()
     {
-        return queue;
+        return this.queue;
     }
 
     protected T getValue()
     {
-        return value;
+        return this.value;
     }
 
     protected Exchanger<T> getExchanger()
     {
-        return exchanger;
+        return this.exchanger;
     }
 
-    protected void setQueue(IQueue queue)
+    protected void setQueue(final IQueue queue)
     {
         this.queue = queue;
     }
 
-    public ScopeSingleSyncCallServiceAdapter(long defaultTimeout, TimeUnit defaultUnit)
+    public ScopeSingleSyncCallServiceAdapter(final long defaultTimeout, final TimeUnit defaultUnit)
     {
         super();
         this.exchanger = new Exchanger<T>();
@@ -42,28 +42,22 @@ public class ScopeSingleSyncCallServiceAdapter<T>
         this.defaultUnit = defaultUnit;
     }
 
-    public void publishResult(T value)
+    public void publishResult(final T value)
     {
         this.value = value;
-        if(queue != null)
+        if(this.queue != null)
         {
-            queue.rescheduleTask(ScopeSingleSyncCallService.SERVICE_ID, System.currentTimeMillis(), -1, -1);
+            this.queue.rescheduleTask(ScopeSingleSyncCallService.SERVICE_ID, System.currentTimeMillis(), -1, -1);
         }
     }
 
-    public T waitForResult(long timeout, TimeUnit unit) throws InterruptedException, TimeoutException
+    public T waitForResult(final long timeout, final TimeUnit unit) throws InterruptedException, TimeoutException
     {
-        try
-        {
-            return exchanger.exchange
-                                    (
-                                            null,
-                                            (timeout < 1L) ? defaultTimeout : timeout,
-                                            ((timeout < 1L) || (unit == null)) ? defaultUnit : unit
-                                    );
-        }
-        finally
-        {
-        }
+        return this.exchanger.exchange
+                                     (
+                                             null,
+                                             (timeout < 1L) ? this.defaultTimeout : timeout,
+                                             ((timeout < 1L) || (unit == null)) ? this.defaultUnit : unit
+                                     );
     }
 }

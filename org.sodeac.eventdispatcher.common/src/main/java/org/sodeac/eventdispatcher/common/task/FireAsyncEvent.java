@@ -25,7 +25,7 @@ public class FireAsyncEvent implements IQueueTask, IConcernEvent
     private Map<String, Object> properties = null;
     private boolean removeEvent = true;
 
-    public FireAsyncEvent(IQueuedEvent event, String topic, Map<String, Object> properties, boolean removeEvent)
+    public FireAsyncEvent(final IQueuedEvent event, final String topic, final Map<String, Object> properties, final boolean removeEvent)
     {
         super();
         this.event = event;
@@ -44,34 +44,34 @@ public class FireAsyncEvent implements IQueueTask, IConcernEvent
         this.removeEvent = removeEvent;
     }
 
-    public FireAsyncEvent(IQueuedEvent event, boolean removeEvent)
+    public FireAsyncEvent(final IQueuedEvent event, final boolean removeEvent)
     {
         this(event, null, null, removeEvent);
     }
 
-    public FireAsyncEvent(IQueuedEvent event)
+    public FireAsyncEvent(final IQueuedEvent event)
     {
         this(event, null, null, true);
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
+        final IQueue queue = taskContext.getQueue();
 
-        if((removeEvent && (this.event != null)))
+        if((this.removeEvent && (this.event != null)))
         {
             try
             {
                 queue.removeEvent(this.event.getUUID());
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
         }
         queue.postEvent(this.topic, this.properties);
     }
 
     @Override
-    public boolean concernEvent(IQueuedEvent event)
+    public boolean concernEvent(final IQueuedEvent event)
     {
         return this.event == event;
     }

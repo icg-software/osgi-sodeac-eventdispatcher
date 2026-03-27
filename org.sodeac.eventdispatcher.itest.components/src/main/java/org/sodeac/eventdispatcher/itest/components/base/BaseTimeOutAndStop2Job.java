@@ -18,24 +18,24 @@ import org.sodeac.eventdispatcher.api.IQueueWorker;
 
 public class BaseTimeOutAndStop2Job implements IQueueTask, IOnTaskStop
 {
-    private long sleepValue;
+    private final long sleepValue;
 
-    public BaseTimeOutAndStop2Job(long sleepValue)
+    public BaseTimeOutAndStop2Job(final long sleepValue)
     {
         super();
         this.sleepValue = sleepValue;
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
+        final IQueue queue = taskContext.getQueue();
 
         try
         {
             Thread.sleep(this.sleepValue);
         }
-        catch (InterruptedException e)
+        catch (final InterruptedException e)
         {
             queue.signal("INTERRUPT");
 
@@ -43,8 +43,8 @@ public class BaseTimeOutAndStop2Job implements IQueueTask, IOnTaskStop
             {
                 Thread.sleep(this.sleepValue);
             }
-            catch (Exception ie) { }
-            catch (ThreadDeath td)
+            catch (final Exception ie) { }
+            catch (final ThreadDeath td)
             {
                 queue.signal("THREAD_DEATH");
             }
@@ -54,7 +54,7 @@ public class BaseTimeOutAndStop2Job implements IQueueTask, IOnTaskStop
     }
 
     @Override
-    public long requestForMoreLifeTime(long requestNumber, long totalMoreTimeUntilNow, IQueueWorker worker)
+    public long requestForMoreLifeTime(final long requestNumber, final long totalMoreTimeUntilNow, final IQueueWorker worker)
     {
         if(requestNumber < 3)
         {

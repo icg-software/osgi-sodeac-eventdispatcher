@@ -26,10 +26,10 @@ public class DispatcherGuardian extends Thread
 {
     public static final long DEFAULT_WAIT_TIME = 108 * 108 * 13;
 
-    public DispatcherGuardian(EventDispatcherImpl dispatcher)
+    public DispatcherGuardian(final EventDispatcherImpl dispatcher)
     {
         super();
-        this.eventDispatcher = eventDispatcher;
+        this.eventDispatcher = this.eventDispatcher;
         this.taskTimeOutIndex = new HashMap<QueueImpl, TaskObservable>();
 
         this.taskTimeOutIndexLock = new ReentrantReadWriteLock(true);
@@ -42,11 +42,11 @@ public class DispatcherGuardian extends Thread
     private volatile EventDispatcherImpl eventDispatcher = null;
     private volatile boolean go = true;
     private volatile boolean isUpdateNotified = false;
-    private volatile Object waitMonitor = new Object();
+    private final Object waitMonitor = new Object();
     private volatile Map<QueueImpl, TaskObservable> taskTimeOutIndex = null;
-    private volatile ReentrantReadWriteLock taskTimeOutIndexLock;
-    private volatile ReadLock taskTimeOutIndexReadLock;
-    private volatile WriteLock taskTimeOutIndexWriteLock;
+    private final ReentrantReadWriteLock taskTimeOutIndexLock;
+    private final ReadLock taskTimeOutIndexReadLock;
+    private final WriteLock taskTimeOutIndexWriteLock;
 
     private volatile long currentWait = -1;
 
@@ -58,7 +58,7 @@ public class DispatcherGuardian extends Thread
         List<TaskObservable> removeTaskObservableList = null;
         boolean inTimeOut = false;
 
-        while (go)
+        while (this.go)
         {
             nextTimeOutTimeStamp = -1;
             if(timeOutList != null)
@@ -70,11 +70,11 @@ public class DispatcherGuardian extends Thread
                 removeTaskObservableList.clear();
             }
 
-            taskTimeOutIndexReadLock.lock();
+            this.taskTimeOutIndexReadLock.lock();
 
             try
             {
-                long currentTimeStamp = System.currentTimeMillis();
+                final long currentTimeStamp = System.currentTimeMillis();
                 long heartBeatTimeOut = -1;
                 long lastHeartBeat = -1;
                 long heartBeatTimeOutStamp = -1;
@@ -82,7 +82,7 @@ public class DispatcherGuardian extends Thread
 
                 // Task TimeOut
 
-                for (Entry<QueueImpl, TaskObservable> entry : this.taskTimeOutIndex.entrySet())
+                for (final Entry<QueueImpl, TaskObservable> entry : this.taskTimeOutIndex.entrySet())
                 {
                     inTimeOut = false;
                     task = entry.getKey().getCurrentRunningTask();
@@ -98,7 +98,7 @@ public class DispatcherGuardian extends Thread
 
                     // Task Timeout
 
-                    Long taskTimeOut = entry.getValue().taskTimeOut;
+                    final Long taskTimeOut = entry.getValue().taskTimeOut;
 
                     if((taskTimeOut != null) && (taskTimeOut.longValue() > 0))
                     {
@@ -162,7 +162,7 @@ public class DispatcherGuardian extends Thread
                                     }
                                 }
                             }
-                            catch (Exception e)
+                            catch (final Exception e)
                             {
                                 log(LogService.LOG_ERROR, "Error while check heartbeat timeout", e);
                             }
@@ -171,20 +171,20 @@ public class DispatcherGuardian extends Thread
                 }
 
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run DispatcherGuardian", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while run DispatcherGuardian", e);
             }
 
-            taskTimeOutIndexReadLock.unlock();
+            this.taskTimeOutIndexReadLock.unlock();
 
             if(timeOutList != null)
             {
-                for (QueueImpl queue : timeOutList)
+                for (final QueueImpl queue : timeOutList)
                 {
                     queue.checkTimeOut();
                 }
@@ -192,13 +192,13 @@ public class DispatcherGuardian extends Thread
 
             if((removeTaskObservableList != null) && (!removeTaskObservableList.isEmpty()))
             {
-                taskTimeOutIndexWriteLock.lock();
+                this.taskTimeOutIndexWriteLock.lock();
 
                 try
                 {
-                    for (TaskObservable taskObservable : removeTaskObservableList)
+                    for (final TaskObservable taskObservable : removeTaskObservableList)
                     {
-                        TaskObservable toRemoveObservable = this.taskTimeOutIndex.get(taskObservable.queue);
+                        final TaskObservable toRemoveObservable = this.taskTimeOutIndex.get(taskObservable.queue);
                         if(toRemoveObservable == null)
                         {
                             continue;
@@ -208,34 +208,34 @@ public class DispatcherGuardian extends Thread
                             continue;
                         }
 
-                        TaskContainer task = taskObservable.queue.getCurrentRunningTask();
+                        final TaskContainer task = taskObservable.queue.getCurrentRunningTask();
                         if((task == null) || (task != taskObservable.task))
                         {
                             this.taskTimeOutIndex.remove(taskObservable.queue);
                         }
                     }
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "Exception while run DispatcherGuardian", e);
                 }
-                catch (Error e)
+                catch (final Error e)
                 {
                     log(LogService.LOG_ERROR, "Error while run DispatcherGuardian", e);
                 }
 
-                taskTimeOutIndexWriteLock.unlock();
+                this.taskTimeOutIndexWriteLock.unlock();
             }
 
             try
             {
                 synchronized (this.waitMonitor)
                 {
-                    if(go)
+                    if(this.go)
                     {
-                        if(isUpdateNotified)
+                        if(this.isUpdateNotified)
                         {
-                            isUpdateNotified = false;
+                            this.isUpdateNotified = false;
                         }
                         else
                         {
@@ -251,36 +251,36 @@ public class DispatcherGuardian extends Thread
                             if(waitTime > 0)
                             {
                                 this.currentWait = System.currentTimeMillis() + waitTime;
-                                waitMonitor.wait(waitTime);
+                                this.waitMonitor.wait(waitTime);
                                 this.currentWait = -1;
                             }
                         }
                     }
                 }
             }
-            catch (InterruptedException e) { }
-            catch (Exception e)
+            catch (final InterruptedException e) { }
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run Dispatcher DispatcherGuardian", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while run Dispatcher DispatcherGuardian", e);
             }
         }
     }
 
-    public void registerTimeOut(QueueImpl queue, TaskContainer task)
+    public void registerTimeOut(final QueueImpl queue, final TaskContainer task)
     {
-        TaskControlImpl taskControl = task.getTaskControl();
+        final TaskControlImpl taskControl = task.getTaskControl();
         if(taskControl == null)
         {
             return;
         }
 
-        long timeOutTimeStamp = taskControl.getTimeout() + System.currentTimeMillis();
+        final long timeOutTimeStamp = taskControl.getTimeout() + System.currentTimeMillis();
 
-        taskTimeOutIndexWriteLock.lock();
+        this.taskTimeOutIndexWriteLock.lock();
         try
         {
             TaskObservable taskObservable = this.taskTimeOutIndex.get(queue);
@@ -306,7 +306,7 @@ public class DispatcherGuardian extends Thread
         }
         finally
         {
-            taskTimeOutIndexWriteLock.unlock();
+            this.taskTimeOutIndexWriteLock.unlock();
         }
 
         boolean notify = false;
@@ -321,22 +321,22 @@ public class DispatcherGuardian extends Thread
                 }
                 else
                 {
-                    long heartBeatTimeOut = task.getTaskControl().getHeartbeatTimeout();
+                    final long heartBeatTimeOut = task.getTaskControl().getHeartbeatTimeout();
                     if(heartBeatTimeOut > 0)
                     {
                         try
                         {
-                            long lastHeartBeat = (Long) task.getMetrics().getQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT);
+                            final long lastHeartBeat = (Long) task.getMetrics().getQualityValue(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT);
                             if(lastHeartBeat > 0)
                             {
-                                long heartBeatTimeOutStamp = lastHeartBeat + heartBeatTimeOut;
+                                final long heartBeatTimeOutStamp = lastHeartBeat + heartBeatTimeOut;
                                 if(heartBeatTimeOutStamp < this.currentWait)
                                 {
                                     notify = true;
                                 }
                             }
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             log(LogService.LOG_ERROR, "Error while check heartbeat timeout", e);
                         }
@@ -348,21 +348,21 @@ public class DispatcherGuardian extends Thread
             {
                 try
                 {
-                    waitMonitor.notify();
+                    this.waitMonitor.notify();
                 }
-                catch (Exception e) { }
-                catch (Error e) { }
+                catch (final Exception e) { }
+                catch (final Error e) { }
             }
         }
 
     }
 
-    public void unregisterTimeOut(QueueImpl queue, TaskContainer task)
+    public void unregisterTimeOut(final QueueImpl queue, final TaskContainer task)
     {
-        taskTimeOutIndexWriteLock.lock();
+        this.taskTimeOutIndexWriteLock.lock();
         try
         {
-            TaskObservable taskObservable = this.taskTimeOutIndex.get(queue);
+            final TaskObservable taskObservable = this.taskTimeOutIndex.get(queue);
             if(taskObservable != null)
             {
                 if((taskObservable.task != null) && (taskObservable.task == task))
@@ -373,7 +373,7 @@ public class DispatcherGuardian extends Thread
         }
         finally
         {
-            taskTimeOutIndexWriteLock.unlock();
+            this.taskTimeOutIndexWriteLock.unlock();
         }
     }
 
@@ -386,14 +386,14 @@ public class DispatcherGuardian extends Thread
             {
                 this.waitMonitor.notify();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while stop DispatcherGuardian", e);
             }
         }
     }
 
-    private void log(int logServiceLevel, String logMessage, Throwable e)
+    private void log(final int logServiceLevel, final String logMessage, final Throwable e)
     {
         this.eventDispatcher.log(logServiceLevel, logMessage, e);
     }

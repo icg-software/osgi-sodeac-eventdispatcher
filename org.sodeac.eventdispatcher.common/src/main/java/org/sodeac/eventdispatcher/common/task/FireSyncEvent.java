@@ -23,9 +23,9 @@ public class FireSyncEvent implements IQueueTask, IConcernEvent
     private IQueuedEvent event = null;
     private String topic = null;
     private Map<String, Object> properties = null;
-    private boolean removeEvent = true;
+    private final boolean removeEvent = true;
 
-    public FireSyncEvent(IQueuedEvent event, String topic, Map<String, Object> properties)
+    public FireSyncEvent(final IQueuedEvent event, final String topic, final Map<String, Object> properties)
     {
         super();
         this.event = event;
@@ -34,23 +34,23 @@ public class FireSyncEvent implements IQueueTask, IConcernEvent
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
+        final IQueue queue = taskContext.getQueue();
 
-        if((removeEvent && (this.event != null)))
+        if((this.removeEvent && (this.event != null)))
         {
             try
             {
                 queue.removeEvent(this.event.getUUID());
             }
-            catch (Exception e) { e.printStackTrace(); } // TODO log
+            catch (final Exception e) { e.printStackTrace(); } // TODO log
         }
         queue.sendEvent(this.topic, this.properties);
     }
 
     @Override
-    public boolean concernEvent(IQueuedEvent event)
+    public boolean concernEvent(final IQueuedEvent event)
     {
         return this.event == event;
     }

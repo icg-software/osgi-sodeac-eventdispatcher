@@ -23,31 +23,31 @@ public class QueueIsFullException extends IllegalStateException
      */
     private static final long serialVersionUID = -5515576205080660949L;
 
-    private String queueId;
-    private int limit;
+    private final String queueId;
+    private final int limit;
 
-    public QueueIsFullException(String queueId, int limit)
+    public QueueIsFullException(final String queueId, final int limit)
     {
         super();
         this.queueId = queueId;
         this.limit = limit;
     }
 
-    public QueueIsFullException(String queueId, int limit, String message, Throwable cause)
+    public QueueIsFullException(final String queueId, final int limit, final String message, final Throwable cause)
     {
         super(message, cause);
         this.queueId = queueId;
         this.limit = limit;
     }
 
-    public QueueIsFullException(String queueId, int limit, String s)
+    public QueueIsFullException(final String queueId, final int limit, final String s)
     {
         super(s);
         this.queueId = queueId;
         this.limit = limit;
     }
 
-    public QueueIsFullException(String queueId, int limit, Throwable cause)
+    public QueueIsFullException(final String queueId, final int limit, final Throwable cause)
     {
         super(cause);
         this.queueId = queueId;
@@ -56,12 +56,12 @@ public class QueueIsFullException extends IllegalStateException
 
     public String getQueueId()
     {
-        return queueId;
+        return this.queueId;
     }
 
     public int getLimit()
     {
-        return limit;
+        return this.limit;
     }
 
 }

@@ -64,26 +64,26 @@ public class BaseTestScheduleEventList extends AbstractBaseTestController implem
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BaseTestScheduleEventList.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BaseTestScheduleEventList.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         if(event.getEvent().getTopic().equals(BUSY_EVENT))
         {
             super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-            event.getQueue().scheduleTask((ctx) -> { try { Thread.sleep(BUSY_TIME); }catch (InterruptedException e) { } });
+            event.getQueue().scheduleTask((ctx) -> { try { Thread.sleep(BUSY_TIME); }catch (final InterruptedException e) { } });
         }
     }
 
     @Override
-    public void onQueuedEventList(IQueue queue, Snapshot<IQueuedEvent> eventList)
+    public void onQueuedEventList(final IQueue queue, final Snapshot<IQueuedEvent> eventList)
     {
-        List<IQueuedEvent> list = new ArrayList<IQueuedEvent>();
-        for (IQueuedEvent event : eventList)
+        final List<IQueuedEvent> list = new ArrayList<IQueuedEvent>();
+        for (final IQueuedEvent event : eventList)
         {
             if(event.getEvent().getTopic().equals(SCHEDULE_EVENT))
             {

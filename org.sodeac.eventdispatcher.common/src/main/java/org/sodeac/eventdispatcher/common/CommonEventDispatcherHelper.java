@@ -18,18 +18,18 @@ import org.sodeac.eventdispatcher.api.IPropertyBlock;
 
 public class CommonEventDispatcherHelper
 {
-    public static boolean getSwitchFromProperty(Map<String, ?> properties, String key, String switchName)
+    public static boolean getSwitchFromProperty(final Map<String, ?> properties, final String key, final String switchName)
     {
         if(properties == null)
         {
             return false;
         }
-        Object value = properties.get(key);
+        final Object value = properties.get(key);
         if(value == null)
         {
             return false;
         }
-        String stringValue = value.toString();
+        final String stringValue = value.toString();
         if(stringValue == null)
         {
             return false;
@@ -46,25 +46,21 @@ public class CommonEventDispatcherHelper
         {
             return true;
         }
-        if(stringValue.toLowerCase().indexOf("+" + switchName.toLowerCase() + "+") > -1)
-        {
-            return true;
-        }
-        return false;
+        return stringValue.toLowerCase().indexOf("+" + switchName.toLowerCase() + "+") > -1;
     }
 
-    public static boolean getSwitchFromPropertyBlock(IPropertyBlock properties, String key, String switchName)
+    public static boolean getSwitchFromPropertyBlock(final IPropertyBlock properties, final String key, final String switchName)
     {
         if(properties == null)
         {
             return false;
         }
-        Object value = properties.getProperty(key);
+        final Object value = properties.getProperty(key);
         if(value == null)
         {
             return false;
         }
-        String stringValue = value.toString();
+        final String stringValue = value.toString();
         if(stringValue == null)
         {
             return false;
@@ -81,14 +77,10 @@ public class CommonEventDispatcherHelper
         {
             return true;
         }
-        if(stringValue.toLowerCase().indexOf("+" + switchName.toLowerCase() + "+") > -1)
-        {
-            return true;
-        }
-        return false;
+        return stringValue.toLowerCase().indexOf("+" + switchName.toLowerCase() + "+") > -1;
     }
 
-    public static void log(ComponentContext context, LogService logService, int logServiceLevel, String logMessage, Throwable e)
+    public static void log(final ComponentContext context, final LogService logService, final int logServiceLevel, final String logMessage, final Throwable e)
     {
 
         try
@@ -109,7 +101,7 @@ public class CommonEventDispatcherHelper
                 }
             }
         }
-        catch (Exception ie)
+        catch (final Exception ie)
         {
             ie.printStackTrace();
         }

@@ -59,41 +59,41 @@ public class RescheduleJobByOnEventScheduledTestService implements EventHandler,
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
+        final IQueue queue = taskContext.getQueue();
 
-        if(dataObject == null)
+        if(this.dataObject == null)
         {
             return;
         }
 
-        List<IQueuedEvent> eventList = queue.getEventList(null, null, null);
+        final List<IQueuedEvent> eventList = queue.getEventList(null, null, null);
         if(eventList.isEmpty())
         {
             return;
         }
 
-        IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
-        dataObject.set((Long) lastQueuedEvent.getNativeEventProperties().get(PROPERTY_DATA_VALUE));
+        final IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
+        this.dataObject.set((Long) lastQueuedEvent.getNativeEventProperties().get(PROPERTY_DATA_VALUE));
 
-        for (IQueuedEvent evt : eventList)
+        for (final IQueuedEvent evt : eventList)
         {
             queue.removeEvent(evt.getUUID());
         }
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
-        List<IQueuedEvent> eventList = event.getQueue().getEventList(null, null, null);
+        final List<IQueuedEvent> eventList = event.getQueue().getEventList(null, null, null);
         if(eventList.isEmpty())
         {
             return;
         }
 
-        IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
-        for (IQueuedEvent evt : eventList)
+        final IQueuedEvent lastQueuedEvent = eventList.get(eventList.size() - 1);
+        for (final IQueuedEvent evt : eventList)
         {
             if(lastQueuedEvent != evt)
             {
@@ -109,7 +109,7 @@ public class RescheduleJobByOnEventScheduledTestService implements EventHandler,
     }
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         if(event.getTopic().equals(SHARED_OBJECT_EVENT))
         {
@@ -117,7 +117,7 @@ public class RescheduleJobByOnEventScheduledTestService implements EventHandler,
         }
         if(event.getTopic().equals(DATA_VALUE_EVENT))
         {
-            dispatcher.queueEvent(QUEUE_ID, event);
+            this.dispatcher.queueEvent(QUEUE_ID, event);
         }
     }
 

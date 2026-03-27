@@ -20,11 +20,11 @@ public class SodeacGaugeWrapper<T> implements Gauge<T>, IGauge<T>, IExtensibleGa
 {
     private IGauge<T> gauge = null;
 
-    private String key;
-    private String name;
-    private MetricImpl metrics;
+    private final String key;
+    private final String name;
+    private final MetricImpl metrics;
 
-    public SodeacGaugeWrapper(IGauge<T> gauge, String key, String name, MetricImpl metric)
+    public SodeacGaugeWrapper(final IGauge<T> gauge, final String key, final String name, final MetricImpl metric)
     {
         super();
         this.gauge = gauge;

@@ -24,7 +24,7 @@ public interface IQueueService extends IQueueTask, IQueueComponent
      *
      * @return list of configuration to configure queue service
      */
-    public default List<QueueComponentConfiguration> configureQueueService()
+    default List<QueueComponentConfiguration> configureQueueService()
     {
         return null;
     }

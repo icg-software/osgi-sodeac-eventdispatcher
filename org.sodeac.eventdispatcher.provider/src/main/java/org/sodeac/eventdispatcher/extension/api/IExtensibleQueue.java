@@ -14,17 +14,17 @@ import org.sodeac.eventdispatcher.api.IQueue;
 
 public interface IExtensibleQueue extends IQueue
 {
-    public String getCategory();
+    String getCategory();
 
-    public void setCategory(String category);
+    void setCategory(String category);
 
-    public String getName();
+    String getName();
 
-    public void setName(String name);
+    void setName(String name);
 
-    public int getEventListLimit();
+    int getEventListLimit();
 
-    public void setEventListLimit(int eventListLimit);
+    void setEventListLimit(int eventListLimit);
 
     // TODO Schedule Event
     // TODO Clear EventQueue

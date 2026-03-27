@@ -55,7 +55,7 @@ public class ConfigurableTest extends AbstractTest
     @Inject
     private EventAdmin eventAdmin;
 
-    @Inject
+    @Override @Inject
 
     @Configuration
     public Option[] config()
@@ -69,25 +69,25 @@ public class ConfigurableTest extends AbstractTest
     @Test
     public void test00ComponentInstance()
     {
-        super.waitQueueIsUp(eventDispatcher, ConfigurableQueueController.QUEUE_ID, 3000);
-        assertNotNull("bundleContext should not be null", bundleContext);
+        super.waitQueueIsUp(this.eventDispatcher, ConfigurableQueueController.QUEUE_ID, 3000);
+        assertNotNull("bundleContext should not be null", this.bundleContext);
         System.out.println("\n\n");
-        Bundle[] bundles = bundleContext.getBundles();
-        for (Bundle bundle : bundles)
+        final Bundle[] bundles = this.bundleContext.getBundles();
+        for (final Bundle bundle : bundles)
         {
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
 
-        assertNotNull("EventAdmin should not be null", eventAdmin);
-        assertNotNull("eventDispatcher should not be null", eventDispatcher);
+        assertNotNull("EventAdmin should not be null", this.eventAdmin);
+        assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
 
     @Test
     public void test01Configurable1()
     {
 
-        IQueue queue = this.eventDispatcher.getQueue(ConfigurableQueueController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(ConfigurableQueueController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
         queue.queueEvent(new Event("event1", new HashMap<String, Object>()));
@@ -109,7 +109,7 @@ public class ConfigurableTest extends AbstractTest
         try
         {
             assertEquals("size should be correct", 3, snapChain1.size());
-            for (IQueuedEvent event : snapChain1)
+            for (final IQueuedEvent event : snapChain1)
             {
                 event.removeFromQueue();
             }
@@ -131,12 +131,9 @@ public class ConfigurableTest extends AbstractTest
             snapChain1 = null;
         }
 
-        queue.queueEvents(Arrays.asList(new Event[]
-                {
-                        new Event("event1", new HashMap<String, Object>()),
-                        new Event("event2", new HashMap<String, Object>()),
-                        new Event("event3", new HashMap<String, Object>())
-                }));
+        queue.queueEvents(Arrays.asList(new Event("event1", new HashMap<String, Object>()),
+                new Event("event2", new HashMap<String, Object>()),
+                new Event("event3", new HashMap<String, Object>())));
 
         snapNull = queue.getEventSnapshot(null);
         try
@@ -153,7 +150,7 @@ public class ConfigurableTest extends AbstractTest
         try
         {
             assertEquals("size should be correct", 3, snapChain1.size());
-            for (IQueuedEvent event : snapChain1)
+            for (final IQueuedEvent event : snapChain1)
             {
                 event.removeFromQueue();
             }
@@ -196,7 +193,7 @@ public class ConfigurableTest extends AbstractTest
         try
         {
             assertEquals("size should be correct", 3, snapNull.size());
-            for (IQueuedEvent event : snapNull)
+            for (final IQueuedEvent event : snapNull)
             {
                 event.removeFromQueue();
             }

@@ -68,22 +68,22 @@ public class ScopeTestSimpleManagementController extends AbstractBaseTestControl
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(ScopeTestSimpleManagementController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(ScopeTestSimpleManagementController.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         if(event.getEvent().getTopic().equals(REQUEST_EVENT_SCOPE_CREATE))
         {
             super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-            UUID scopeId = (UUID) event.getNativeEventProperties().get(EVENT_PROPERTY_SCOPEID);
+            final UUID scopeId = (UUID) event.getNativeEventProperties().get(EVENT_PROPERTY_SCOPEID);
 
             event.getQueue().signal(SCOPE_SIGNAL_SCOPESIZE + event.getQueue().getChildScopes().size());
 
-            Map<String, Object> scopeConfiguration = new HashMap<String, Object>();
+            final Map<String, Object> scopeConfiguration = new HashMap<String, Object>();
             scopeConfiguration.put(EventDispatcherConstants.PROPERTY_QUEUE_TYPE, SCOPE_TYPE);
             event.getQueue().createChildScope(scopeId, "TestScope", null, scopeConfiguration, null, false, false);
 

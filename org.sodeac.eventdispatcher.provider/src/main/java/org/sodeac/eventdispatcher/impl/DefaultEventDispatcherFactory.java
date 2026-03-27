@@ -40,20 +40,20 @@ public class DefaultEventDispatcherFactory
     private ComponentInstance instance = null;
 
     @Activate
-    public void activate(ComponentContext context)
+    public void activate(final ComponentContext context)
     {
-        Dictionary<String, Object> props = new Hashtable<String, Object>();
+        final Dictionary<String, Object> props = new Hashtable<String, Object>();
         props.put(EventDispatcherConstants.PROPERTY_ID, EventDispatcherConstants.DEFAULT_DISPATCHER_ID);
         props.put(Constants.SERVICE_RANKING, Integer.MAX_VALUE);        // set default as default by highest ranking
 
         try
         {
-            instance = this.factory.newInstance(props);
+            this.instance = this.factory.newInstance(props);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
-            LogService logService = this.logService;
-            ServiceReference<?> serviceReference = context == null ? null : context.getServiceReference();
+            final LogService logService = this.logService;
+            final ServiceReference<?> serviceReference = context == null ? null : context.getServiceReference();
             if(logService != null)
             {
                 logService.log(serviceReference, LogService.LOG_ERROR, "error create new event dispatcher instance", e);
@@ -66,7 +66,7 @@ public class DefaultEventDispatcherFactory
     }
 
     @Deactivate
-    public void deactivate(ComponentContext context)
+    public void deactivate(final ComponentContext context)
     {
         if(this.instance != null)
         {
@@ -74,10 +74,10 @@ public class DefaultEventDispatcherFactory
             {
                 this.instance.dispose();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
-                LogService logService = this.logService;
-                ServiceReference<?> serviceReference = context == null ? null : context.getServiceReference();
+                final LogService logService = this.logService;
+                final ServiceReference<?> serviceReference = context == null ? null : context.getServiceReference();
 
                 if(logService != null)
                 {

@@ -29,5 +29,5 @@ public interface IOnQueuedEventList extends IQueueController
      * @param queue        related {@link IQueue}
      * @param queuedEvents new events, wraps {@link org.osgi.service.event.Event}
      */
-    public void onQueuedEventList(IQueue queue, Snapshot<IQueuedEvent> queuedEvents);
+    void onQueuedEventList(IQueue queue, Snapshot<IQueuedEvent> queuedEvents);
 }

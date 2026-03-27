@@ -22,28 +22,28 @@ public interface IMeter
     /**
      * Mark the occurrence of an event.
      */
-    public void mark();
+    void mark();
 
     /**
      * Mark the occurrence of a given number of events.
      *
      * @param n the number of events
      */
-    public void mark(long n);
+    void mark(long n);
 
     /**
      * Returns the number of events which have been marked.
      *
      * @return the number of events which have been marked
      */
-    public long getCount();
+    long getCount();
 
     /**
      * Returns the mean rate at which events have occurred since the meter was created.
      *
      * @return the mean rate at which events have occurred since the meter was created
      */
-    public double getMeanRate();
+    double getMeanRate();
 
     /**
      * Returns the one-minute exponentially-weighted moving average rate at which events have
@@ -55,7 +55,7 @@ public interface IMeter
      * @return the one-minute exponentially-weighted moving average rate at which events have
      * occurred since the meter was created
      */
-    public double getOneMinuteRate();
+    double getOneMinuteRate();
 
     /**
      * Returns the five-minute exponentially-weighted moving average rate at which events have
@@ -67,7 +67,7 @@ public interface IMeter
      * @return the five-minute exponentially-weighted moving average rate at which events have
      * occurred since the meter was created
      */
-    public double getFiveMinuteRate();
+    double getFiveMinuteRate();
 
     /**
      * Returns the fifteen-minute exponentially-weighted moving average rate at which events have
@@ -79,5 +79,5 @@ public interface IMeter
      * @return the fifteen-minute exponentially-weighted moving average rate at which events have
      * occurred since the meter was created
      */
-    public double getFifteenMinuteRate();
+    double getFifteenMinuteRate();
 }

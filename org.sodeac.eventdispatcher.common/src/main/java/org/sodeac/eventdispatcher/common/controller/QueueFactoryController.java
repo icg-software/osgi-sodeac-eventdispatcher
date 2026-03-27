@@ -45,8 +45,8 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
 
     private volatile ComponentContext context = null;
     private volatile Map<String, ?> properties = null;
-    private List<IQueue> queues = new ArrayList<IQueue>();
-    private ReentrantLock lock = new ReentrantLock();
+    private final List<IQueue> queues = new ArrayList<IQueue>();
+    private final ReentrantLock lock = new ReentrantLock();
 
     @ObjectClassDefinition(name = SERVICE_PID, description = "", factoryPid = QueueFactoryController.SERVICE_PID)
     interface Config
@@ -68,7 +68,7 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
     }
 
     @Activate
-    public void activate(ComponentContext context, Map<String, ?> properties)
+    public void activate(final ComponentContext context, final Map<String, ?> properties)
     {
         this.context = context;
         this.properties = properties;
@@ -80,19 +80,19 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
 
         List<IQueue> queueCopy = null;
 
-        lock.lock();
+        this.lock.lock();
         try
         {
             queueCopy = new ArrayList<>(this.queues);
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
 
-        for (IQueue queue : queueCopy)
+        for (final IQueue queue : queueCopy)
         {
-            for (Entry<String, ?> entry : this.properties.entrySet())
+            for (final Entry<String, ?> entry : this.properties.entrySet())
             {
                 queue.getConfigurationPropertyBlock().setProperty(entry.getKey(), entry.getValue());
             }
@@ -100,25 +100,25 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
     }
 
     @Deactivate
-    public void deactivate(ComponentContext context)
+    public void deactivate(final ComponentContext context)
     {
         this.context = null;
         this.properties = null;
 
-        lock.lock();
+        this.lock.lock();
         try
         {
             this.queues.clear();
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
     }
 
     @SuppressWarnings("unchecked")
     @Modified
-    public void modified(Map<String, ?> properties)
+    public void modified(final Map<String, ?> properties)
     {
         this.properties = properties;
 
@@ -129,17 +129,17 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
 
         List<IQueue> queueCopy = null;
 
-        lock.lock();
+        this.lock.lock();
         try
         {
             queueCopy = new ArrayList<>(this.queues);
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
 
-        for (IQueue queue : queueCopy)
+        for (final IQueue queue : queueCopy)
         {
             queue.getConfigurationPropertyBlock().setPropertyEntrySet(((Map<String, Object>) this.properties).entrySet(), true);
         }
@@ -147,13 +147,13 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
 
     @SuppressWarnings("unchecked")
     @Override
-    public void onQueueAttach(IQueue queue)
+    public void onQueueAttach(final IQueue queue)
     {
-        lock.lock();
+        this.lock.lock();
         try
         {
             boolean found = false;
-            for (IQueue queueItem : this.queues)
+            for (final IQueue queueItem : this.queues)
             {
                 if(queueItem == queue)
                 {
@@ -168,7 +168,7 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
 
         if(this.properties == null)
@@ -179,16 +179,16 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
     }
 
     @Override
-    public void onQueueDetach(IQueue queue)
+    public void onQueueDetach(final IQueue queue)
     {
-        lock.lock();
+        this.lock.lock();
         try
         {
             while (this.queues.remove(queue)) { }
         }
         finally
         {
-            lock.unlock();
+            this.lock.unlock();
         }
     }
 }

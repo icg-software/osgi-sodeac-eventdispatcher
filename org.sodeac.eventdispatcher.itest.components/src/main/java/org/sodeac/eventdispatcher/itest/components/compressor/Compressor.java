@@ -51,7 +51,7 @@ public class Compressor implements IQueueService, IQueueController, IOnQueuedEve
     private int collectedEvents = 0;
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         if(event.getEvent().getTopic().equals(CompressorStatics.TOPIC_START_COMPRESSOR))
         {
@@ -65,20 +65,20 @@ public class Compressor implements IQueueService, IQueueController, IOnQueuedEve
             return;
         }
 
-        if(run)
+        if(this.run)
         {
             if(event.getEvent().getTopic().equals(CompressorStatics.TOPIC_RAW_EVENT))
             {
-                int count = (Integer) event.getNativeEventProperties().get(CompressorStatics.PROPERTY_COUNT);
-                if((minCount < 0) || (count < minCount))
+                final int count = (Integer) event.getNativeEventProperties().get(CompressorStatics.PROPERTY_COUNT);
+                if((this.minCount < 0) || (count < this.minCount))
                 {
-                    minCount = count;
+                    this.minCount = count;
                 }
-                if((maxCount < 0) || (count > maxCount))
+                if((this.maxCount < 0) || (count > this.maxCount))
                 {
-                    maxCount = count;
+                    this.maxCount = count;
                 }
-                collectedEvents++;
+                this.collectedEvents++;
 
                 this.sendEvents(event.getQueue());
             }
@@ -86,25 +86,25 @@ public class Compressor implements IQueueService, IQueueController, IOnQueuedEve
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        if(run)
+        if(this.run)
         {
             this.sendEvents(taskContext.getQueue());
         }
     }
 
-    private void sendEvents(IQueue queue)
+    private void sendEvents(final IQueue queue)
     {
-        long now = System.currentTimeMillis();
-        Long lastSend = queue.getMetrics().getGauge(Long.class, IMetrics.GAUGE_LAST_SEND_EVENT).getValue();
+        final long now = System.currentTimeMillis();
+        final Long lastSend = queue.getMetrics().getGauge(Long.class, IMetrics.GAUGE_LAST_SEND_EVENT).getValue();
         queue.rescheduleTask(CompressorStatics.COMPRESSOR_SERVICE_ID, now + CompressorStatics.HEARTBEAT_INTERVAL, -1, -1);
 
-        if(collectedEvents == 0)
+        if(this.collectedEvents == 0)
         {
             if((lastSend == null) || (lastSend.longValue() <= (now - CompressorStatics.HEARTBEAT_INTERVAL)))
             {
-                HashMap<String, Object> properties = new HashMap<String, Object>();
+                final HashMap<String, Object> properties = new HashMap<String, Object>();
                 properties.put(CompressorStatics.PROPERTY_COUNT_SIZE, 0);
                 queue.sendEvent(CompressorStatics.TOPIC_COMPRESSED_EVENT, properties);
             }
@@ -113,14 +113,14 @@ public class Compressor implements IQueueService, IQueueController, IOnQueuedEve
         {
             if((lastSend == null) || (lastSend.longValue() <= (now - CompressorStatics.MINIMAL_INTERVAL)))
             {
-                HashMap<String, Object> properties = new HashMap<String, Object>();
-                properties.put(CompressorStatics.PROPERTY_COUNT_SIZE, collectedEvents);
-                properties.put(CompressorStatics.PROPERTY_COUNT_MIN, minCount);
-                properties.put(CompressorStatics.PROPERTY_COUNT_MAX, maxCount);
+                final HashMap<String, Object> properties = new HashMap<String, Object>();
+                properties.put(CompressorStatics.PROPERTY_COUNT_SIZE, this.collectedEvents);
+                properties.put(CompressorStatics.PROPERTY_COUNT_MIN, this.minCount);
+                properties.put(CompressorStatics.PROPERTY_COUNT_MAX, this.maxCount);
                 queue.sendEvent(CompressorStatics.TOPIC_COMPRESSED_EVENT, properties);
-                collectedEvents = 0;
-                minCount = -1;
-                maxCount = -1;
+                this.collectedEvents = 0;
+                this.minCount = -1;
+                this.maxCount = -1;
             }
             else
             {

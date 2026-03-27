@@ -36,7 +36,7 @@ public interface IQueue
      *
      * @return id of queue
      */
-    public String getId();
+    String getId();
 
     /**
      * queue an osgi event
@@ -45,7 +45,7 @@ public interface IQueue
      *
      * @throws QueueIsFullException
      */
-    public void queueEvent(Event event) throws QueueIsFullException;
+    void queueEvent(Event event) throws QueueIsFullException;
 
     /**
      * queue a collection of osgi events
@@ -54,7 +54,7 @@ public interface IQueue
      *
      * @throws QueueIsFullException
      */
-    public void queueEvents(Collection<Event> events) throws QueueIsFullException;
+    void queueEvents(Collection<Event> events) throws QueueIsFullException;
 
     /**
      * queue an osgi event
@@ -65,7 +65,7 @@ public interface IQueue
      *
      * @throws QueueIsFullException
      */
-    public Future<IQueueEventResult> queueEventWithResult(Event event) throws QueueIsFullException;
+    Future<IQueueEventResult> queueEventWithResult(Event event) throws QueueIsFullException;
 
     /**
      * queue a list of osgi events
@@ -76,7 +76,7 @@ public interface IQueue
      *
      * @throws QueueIsFullException
      */
-    public Future<IQueueEventResult> queueEventsWithResult(Collection<Event> events) throws QueueIsFullException;
+    Future<IQueueEventResult> queueEventsWithResult(Collection<Event> events) throws QueueIsFullException;
 
     // TODO queueEvents without result
 
@@ -85,28 +85,28 @@ public interface IQueue
      *
      * @return {@link IPropertyBlock} of queue for configuration details
      */
-    public IPropertyBlock getConfigurationPropertyBlock();
+    IPropertyBlock getConfigurationPropertyBlock();
 
     /**
      * getter for state propertyblock of queue
      *
      * @return {@link IPropertyBlock} of queue  for work state
      */
-    public IPropertyBlock getStatePropertyBlock();
+    IPropertyBlock getStatePropertyBlock();
 
     /**
      * getter of metric-handler of queue
      *
      * @return {@link IMetrics} of queue
      */
-    public IMetrics getMetrics();
+    IMetrics getMetrics();
 
     /**
      * getter for global dispatchter service
      *
      * @return {@link IEventDispatcher}
      */
-    public IEventDispatcher getDispatcher();
+    IEventDispatcher getDispatcher();
 
     /**
      * returns {@link IQueuedEvent} queued  with {@code uuid}
@@ -115,7 +115,7 @@ public interface IQueue
      *
      * @return IQueuedEvent queued with {@code uuid} or null if not present
      */
-    public IQueuedEvent getEvent(String uuid);
+    IQueuedEvent getEvent(String uuid);
 
     /**
      * returns list of {@link IQueuedEvent}s matched by filter parameter
@@ -126,7 +126,7 @@ public interface IQueue
      *
      * @return list of {@link IQueuedEvent}s matched by filter parameter
      */
-    public List<IQueuedEvent> getEventList(String[] topics, Filter queuedEventFilter, Filter nativeEventFilter);
+    List<IQueuedEvent> getEventList(String[] topics, Filter queuedEventFilter, Filter nativeEventFilter);
 
     /**
      * remove {@link IQueuedEvent} queued  with {@code uuid}
@@ -135,7 +135,7 @@ public interface IQueue
      *
      * @return true if {@link IQueuedEvent} was found and remove, otherwise false
      */
-    public boolean removeEvent(String uuid);
+    boolean removeEvent(String uuid);
 
     /**
      * return event chain-snapshot
@@ -144,7 +144,7 @@ public interface IQueue
      *
      * @return snapshot for chain
      */
-    public Snapshot<IQueuedEvent> getEventSnapshot(String chainName);
+    Snapshot<IQueuedEvent> getEventSnapshot(String chainName);
 
     /**
      * return event chain-snapshot-poll (clears returned elements)
@@ -153,7 +153,7 @@ public interface IQueue
      *
      * @return snapshot for chain
      */
-    public Snapshot<IQueuedEvent> getEventSnapshotPoll(String chainName);
+    Snapshot<IQueuedEvent> getEventSnapshotPoll(String chainName);
 
     /**
      * register an adapter
@@ -163,7 +163,7 @@ public interface IQueue
      *
      * @throws PropertyIsLockedException
      */
-    public default <T> void setAdapter(Class<T> adapterClass, T adapter) throws PropertyIsLockedException
+    default <T> void setAdapter(final Class<T> adapterClass, final T adapter) throws PropertyIsLockedException
     {
         getConfigurationPropertyBlock().setAdapter(adapterClass, adapter);
     }
@@ -175,7 +175,7 @@ public interface IQueue
      *
      * @return registered adapter with specified adapterClass
      */
-    public default <T> T getAdapter(Class<T> adapterClass)
+    default <T> T getAdapter(final Class<T> adapterClass)
     {
         return getConfigurationPropertyBlock().getAdapter(adapterClass);
     }
@@ -188,7 +188,7 @@ public interface IQueue
      *
      * @return registered adapter with specified adapterClass
      */
-    public default <T> T getAdapter(Class<T> adapterClass, Supplier<T> adapterFactoryIfNotExists)
+    default <T> T getAdapter(final Class<T> adapterClass, final Supplier<T> adapterFactoryIfNotExists)
     {
         return getConfigurationPropertyBlock().getAdapter(adapterClass, adapterFactoryIfNotExists);
     }
@@ -200,7 +200,7 @@ public interface IQueue
      *
      * @throws PropertyIsLockedException
      */
-    public default <T> void removeAdapter(Class<T> adapterClass) throws PropertyIsLockedException
+    default <T> void removeAdapter(final Class<T> adapterClass) throws PropertyIsLockedException
     {
         getConfigurationPropertyBlock().removeAdapter(adapterClass);
     }
@@ -212,7 +212,7 @@ public interface IQueue
      *
      * @return true if one of {@link IQueuedEvent} was found and remove, otherwise false
      */
-    public boolean removeEventList(List<String> uuidList);
+    boolean removeEventList(List<String> uuidList);
 
     /**
      * returns list of scheduled {@link IQueueTask} matched by filter parameter
@@ -221,7 +221,7 @@ public interface IQueue
      *
      * @return list of {@link IQueueTask}s matched by filter parameter
      */
-    public List<IQueueTask> getTaskList(Filter filter);
+    List<IQueueTask> getTaskList(Filter filter);
 
     /**
      * returns map with taskid-task-pairs matched by filter parameter
@@ -230,7 +230,7 @@ public interface IQueue
      *
      * @return map with taskid-task-pairs matched by filter parameter
      */
-    public Map<String, IQueueTask> getTaskIndex(Filter filter);
+    Map<String, IQueueTask> getTaskIndex(Filter filter);
 
     /**
      * schedule a anonymous {@link IQueueTask} to {@link IQueue}
@@ -241,7 +241,7 @@ public interface IQueue
      *
      * @return generated taskid
      */
-    public String scheduleTask(IQueueTask task);
+    String scheduleTask(IQueueTask task);
 
     /**
      * schedule a {@link IQueueTask} to {@link IQueue}.
@@ -251,7 +251,7 @@ public interface IQueue
      *
      * @return taskid (generated, if parameter id is null)
      */
-    public String scheduleTask(String id, IQueueTask task);
+    String scheduleTask(String id, IQueueTask task);
 
     /**
      * schedule a {@link IQueueTask} to {@link IQueue}.
@@ -265,7 +265,7 @@ public interface IQueue
      *
      * @return taskid (generated, in parameter id is null)
      */
-    public String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut);
+    String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut);
 
     /**
      * schedule a {@link IQueueTask} to {@link IQueue}.
@@ -280,7 +280,7 @@ public interface IQueue
      *
      * @return taskid (generated, in parameter id is null)
      */
-    public String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut, boolean stopOnTimeOut);
+    String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut, boolean stopOnTimeOut);
 
     /**
      * reset execution plan for an existing {@link IQueueTask}
@@ -295,7 +295,7 @@ public interface IQueue
      *
      * @return affected {@link IQueueTask} or null if not found
      */
-    public IQueueTask rescheduleTask(String id, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut);
+    IQueueTask rescheduleTask(String id, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut);
 
     /**
      * returns {@link IQueueTask} scheduled under registration {@code id}
@@ -304,7 +304,7 @@ public interface IQueue
      *
      * @return {@link IQueueTask} scheduled under registration {@code id}
      */
-    public IQueueTask getTask(String id);
+    IQueueTask getTask(String id);
 
     /**
      * remove{@link IQueueTask} scheduled under registration {@code id}
@@ -313,7 +313,7 @@ public interface IQueue
      *
      * @return removed {@link IQueueTask} or null if no scheduled with {@code id} found
      */
-    public IQueueTask removeTask(String id);
+    IQueueTask removeTask(String id);
 
     /**
      * returns properties of {@link IQueueTask} scheduled under registration {@code id}
@@ -322,14 +322,14 @@ public interface IQueue
      *
      * @return properties of {@link IQueueTask} scheduled under registration {@code id}
      */
-    public IPropertyBlock getTaskPropertyBlock(String id);
+    IPropertyBlock getTaskPropertyBlock(String id);
 
     /**
      * Sends a signal. All {@link IQueueController} manage this {@link IQueue} and implements {@link IOnQueueSignal} will notify asynchronously by queueworker.
      *
      * @param signal
      */
-    public void signal(String signal);
+    void signal(String signal);
 
     /**
      * Sends an osgi-{@link org.osgi.service.event.Event} synchronously.
@@ -338,7 +338,7 @@ public interface IQueue
      * @param topic      event topic
      * @param properties event properties
      */
-    public void sendEvent(String topic, Map<String, ?> properties);
+    void sendEvent(String topic, Map<String, ?> properties);
 
     /**
      * Post an osgi-{@link org.osgi.service.event.Event} asynchronously.
@@ -347,27 +347,27 @@ public interface IQueue
      * @param topic      event topic
      * @param properties event properties
      */
-    public void postEvent(String topic, Map<String, ?> properties);
+    void postEvent(String topic, Map<String, ?> properties);
 
     /**
      * setter to enable or disable metrics capabilities
      *
      * @param enabled enable metrics capabilities if true, otherwise disable metrics capabilities
      */
-    public void setQueueMetricsEnabled(boolean enabled);
+    void setQueueMetricsEnabled(boolean enabled);
 
     /**
      *
      * @return true if metrics capabilities is enabled , otherwise false
      */
-    public boolean isMetricsEnabled();
+    boolean isMetricsEnabled();
 
     /**
      * returns global scope. global scope is a session creates this scope
      *
      * @return global scope
      */
-    public IQueue getGlobalScope();
+    IQueue getGlobalScope();
 
     /**
      * create {@link IQueueChildScope} for {@link IQueue}
@@ -380,7 +380,7 @@ public interface IQueue
      *
      * @return new scope, or null, if scope already exists
      */
-    public default IQueueChildScope createChildScope(UUID scopeId, String scopeName, IQueueChildScope parentScope, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    default IQueueChildScope createChildScope(final UUID scopeId, final String scopeName, final IQueueChildScope parentScope, final Map<String, Object> configurationProperties, final Map<String, Object> stateProperties)
     {
         return this.createChildScope(scopeId, scopeName, parentScope, configurationProperties, stateProperties, false, false);
     }
@@ -398,7 +398,7 @@ public interface IQueue
      *
      * @return new scope, or null, if scope already exists
      */
-    public IQueueChildScope createChildScope(UUID scopeId, String scopeName, IQueueChildScope parentScope, Map<String, Object> configurationProperties, Map<String, Object> stateProperties, boolean adoptContoller, boolean adoptServices);
+    IQueueChildScope createChildScope(UUID scopeId, String scopeName, IQueueChildScope parentScope, Map<String, Object> configurationProperties, Map<String, Object> stateProperties, boolean adoptContoller, boolean adoptServices);
 	
 	/*@Deprecated
 	public default IQueueSessionScope createSessionScope(UUID scopeId,String scopeName, Map<String,Object> configurationProperties, Map<String,Object> stateProperties, boolean adoptContoller, boolean adoptServices)
@@ -411,7 +411,7 @@ public interface IQueue
      *
      * @return immutable list of child scopes
      */
-    public List<IQueueChildScope> getChildScopes();
+    List<IQueueChildScope> getChildScopes();
 
     /**
      * returns scopelist of queue with positiv match result for {@code filter}
@@ -420,7 +420,7 @@ public interface IQueue
      *
      * @return scopelist of queue with positiv match result for {@code filter}
      */
-    public List<IQueueChildScope> getChildScopes(Filter filter);
+    List<IQueueChildScope> getChildScopes(Filter filter);
 
     /**
      * returns scope with given {@code scopeId}
@@ -429,19 +429,19 @@ public interface IQueue
      *
      * @return scope with given {@code scopeId} or null, if scope not found
      */
-    public IQueueChildScope getChildScope(UUID scopeId);
+    IQueueChildScope getChildScope(UUID scopeId);
 
     /**
      * Enables rule with specified ruleId
      *
      * @param ruleId id of rule to enable
      */
-    public void enableRule(String ruleId);
+    void enableRule(String ruleId);
 
     /**
      * Disable rule with specified ruleId
      *
      * @param ruleId id of rule to disable
      */
-    public void disableRule(String ruleId);
+    void disableRule(String ruleId);
 }

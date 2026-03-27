@@ -19,7 +19,7 @@ public class Timer implements TimerMBean
     protected ObjectName timerObjectName = null;
     private IExtensibleTimer timer = null;
 
-    public Timer(ObjectName timerObjectName, IExtensibleTimer timer)
+    public Timer(final ObjectName timerObjectName, final IExtensibleTimer timer)
     {
         super();
         this.timerObjectName = timerObjectName;
@@ -69,7 +69,7 @@ public class Timer implements TimerMBean
     }
 
     @Override
-    public double getValue(double quantile)
+    public double getValue(final double quantile)
     {
         return this.timer.getSnapshot().getValue(quantile);
     }

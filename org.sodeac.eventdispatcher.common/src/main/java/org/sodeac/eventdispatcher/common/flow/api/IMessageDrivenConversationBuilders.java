@@ -14,17 +14,17 @@ import org.sodeac.eventdispatcher.common.flow.impl.PrivateMessageDrivenConversat
 
 public interface IMessageDrivenConversationBuilders
 {
-    public static IMessageDrivenConversationBuilder privateConversationBuilder()
+    static IMessageDrivenConversationBuilder privateConversationBuilder()
     {
         return PrivateMessageDrivenConversationImpl.newBuilder();
     }
 
-    public static IMessageDrivenConversationBuilder publicConversationBuilder(String uri)
+    static IMessageDrivenConversationBuilder publicConversationBuilder(final String uri)
     {
         return null; // LocalMessageDrivenConversationImpl.newBuilder();
     }
 
-    public interface IMessageDrivenConversationBuilder // TODO Builder instead of Factory
+    interface IMessageDrivenConversationBuilder // TODO Builder instead of Factory
     {
 
     }

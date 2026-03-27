@@ -61,15 +61,15 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
     // EventHandler
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(JobMetricTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(JobMetricTestController.QUEUE_ID, event);
     }
 
     // IOnEventScheduled
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         this.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
         event.getQueue().scheduleTask
@@ -87,7 +87,7 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
     // IOnJobDone
 
     @Override
-    public void onTaskDone(IQueue queue, IQueueTask job)
+    public void onTaskDone(final IQueue queue, final IQueueTask job)
     {
         this.latch.countDown();
 
@@ -95,20 +95,20 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
         {
             Thread.sleep(3000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
     }
 
     // Job
 
     protected class Job implements IQueueTask
     {
-        private int repeat;
-        private int sleeptime;
-        private int worktime;
+        private final int repeat;
+        private final int sleeptime;
+        private final int worktime;
 
         private int jobCounter = 0;
 
-        public Job(int repeat, int sleeptime, int worktime)
+        public Job(final int repeat, final int sleeptime, final int worktime)
         {
             super();
             this.repeat = repeat;
@@ -117,23 +117,23 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
         }
 
         @Override
-        public void run(IQueueTaskContext taskContext)
+        public void run(final IQueueTaskContext taskContext)
         {
-            IQueue queue = taskContext.getQueue();
-            ITaskControl taskControl = taskContext.getTaskControl();
+            final IQueue queue = taskContext.getQueue();
+            final ITaskControl taskControl = taskContext.getTaskControl();
 
-            jobCounter++;
+            this.jobCounter++;
 
-            if(jobCounter < repeat)
+            if(this.jobCounter < this.repeat)
             {
-                taskControl.setExecutionTimestamp(System.currentTimeMillis() + ((long) sleeptime) + ((long) worktime), true);
+                taskControl.setExecutionTimestamp(System.currentTimeMillis() + ((long) this.sleeptime) + ((long) this.worktime), true);
             }
 
             try
             {
-                Thread.sleep(worktime);
+                Thread.sleep(this.worktime);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
 
             queue.sendEvent("test/topic/send", new HashMap<>());
             queue.postEvent("test/topic/post", new HashMap<>());

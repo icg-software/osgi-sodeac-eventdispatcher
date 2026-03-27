@@ -43,14 +43,14 @@ public class ControllerContainer
 {
     public ControllerContainer
             (
-                    EventDispatcherImpl dispatcher,
-                    IQueueController queueController,
-                    Map<String, ?> properties,
-                    List<QueueComponentConfiguration.BoundedByQueueId> boundByIdList,
-                    List<QueueComponentConfiguration.BoundedByQueueConfiguration> boundedByQueueConfigurationList,
-                    List<QueueComponentConfiguration.SubscribeEvent> subscribeEventList,
-                    List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList,
-                    List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList
+                    final EventDispatcherImpl dispatcher,
+                    final IQueueController queueController,
+                    final Map<String, ?> properties,
+                    final List<QueueComponentConfiguration.BoundedByQueueId> boundByIdList,
+                    final List<QueueComponentConfiguration.BoundedByQueueConfiguration> boundedByQueueConfigurationList,
+                    final List<QueueComponentConfiguration.SubscribeEvent> subscribeEventList,
+                    final List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList,
+                    final List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList
             )
     {
         super();
@@ -95,55 +95,55 @@ public class ControllerContainer
     {
         if(this.queueController == null)
         {
-            implementsIOnFireEvent = false;
-            implementsIOnTaskDone = false;
-            implementsIOnTaskError = false;
-            implementsIOnTaskTimeout = false;
-            implementsIOnQueueAttach = false;
-            implementsIOnQueueDetach = false;
-            implementsIOnQueueSignal = false;
-            implementsIOnScheduleEvent = false;
-            implementsIOnScheduleEventList = false;
-            implementsIOnRemoveEvent = false;
-            implementsIOnTaskTimeout = false;
+            this.implementsIOnFireEvent = false;
+            this.implementsIOnTaskDone = false;
+            this.implementsIOnTaskError = false;
+            this.implementsIOnTaskTimeout = false;
+            this.implementsIOnQueueAttach = false;
+            this.implementsIOnQueueDetach = false;
+            this.implementsIOnQueueSignal = false;
+            this.implementsIOnScheduleEvent = false;
+            this.implementsIOnScheduleEventList = false;
+            this.implementsIOnRemoveEvent = false;
+            this.implementsIOnTaskTimeout = false;
             return;
         }
 
         if(this.queueController instanceof IFeatureConfigurableController)
         {
-            IFeatureConfigurableController featureConfigurableController = (IFeatureConfigurableController) this.queueController;
-            implementsIOnFireEvent = featureConfigurableController.implementsOnFiredEvent();
-            implementsIOnTaskDone = featureConfigurableController.implementsOnTaskDone();
-            implementsIOnTaskError = featureConfigurableController.implementsOnTaskError();
-            implementsIOnTaskTimeout = featureConfigurableController.implementsOnTaskTimeout();
-            implementsIOnQueueAttach = featureConfigurableController.implementsOnQueueAttach();
-            implementsIOnQueueDetach = featureConfigurableController.implementsOnQueueDetach();
-            implementsIOnQueueSignal = featureConfigurableController.implementsOnQueueSignal();
-            implementsIOnScheduleEvent = featureConfigurableController.implementsOnQueuedEvent();
-            implementsIOnScheduleEventList = featureConfigurableController.implementsOnQueuedEventList();
-            implementsIOnRemoveEvent = featureConfigurableController.implementsOnRemovedEvent();
+            final IFeatureConfigurableController featureConfigurableController = (IFeatureConfigurableController) this.queueController;
+            this.implementsIOnFireEvent = featureConfigurableController.implementsOnFiredEvent();
+            this.implementsIOnTaskDone = featureConfigurableController.implementsOnTaskDone();
+            this.implementsIOnTaskError = featureConfigurableController.implementsOnTaskError();
+            this.implementsIOnTaskTimeout = featureConfigurableController.implementsOnTaskTimeout();
+            this.implementsIOnQueueAttach = featureConfigurableController.implementsOnQueueAttach();
+            this.implementsIOnQueueDetach = featureConfigurableController.implementsOnQueueDetach();
+            this.implementsIOnQueueSignal = featureConfigurableController.implementsOnQueueSignal();
+            this.implementsIOnScheduleEvent = featureConfigurableController.implementsOnQueuedEvent();
+            this.implementsIOnScheduleEventList = featureConfigurableController.implementsOnQueuedEventList();
+            this.implementsIOnRemoveEvent = featureConfigurableController.implementsOnRemovedEvent();
         }
         else
         {
-            implementsIOnFireEvent = this.queueController instanceof IOnFiredEvent;
-            implementsIOnTaskDone = this.queueController instanceof IOnTaskDone;
-            implementsIOnTaskError = this.queueController instanceof IOnTaskError;
-            implementsIOnTaskTimeout = this.queueController instanceof IOnTaskTimeout;
-            implementsIOnQueueAttach = this.queueController instanceof IOnQueueAttach;
-            implementsIOnQueueDetach = this.queueController instanceof IOnQueueDetach;
-            implementsIOnQueueSignal = this.queueController instanceof IOnQueueSignal;
-            implementsIOnScheduleEvent = this.queueController instanceof IOnQueuedEvent;
-            implementsIOnScheduleEventList = this.queueController instanceof IOnQueuedEventList;
-            implementsIOnRemoveEvent = this.queueController instanceof IOnRemovedEvent;
+            this.implementsIOnFireEvent = this.queueController instanceof IOnFiredEvent;
+            this.implementsIOnTaskDone = this.queueController instanceof IOnTaskDone;
+            this.implementsIOnTaskError = this.queueController instanceof IOnTaskError;
+            this.implementsIOnTaskTimeout = this.queueController instanceof IOnTaskTimeout;
+            this.implementsIOnQueueAttach = this.queueController instanceof IOnQueueAttach;
+            this.implementsIOnQueueDetach = this.queueController instanceof IOnQueueDetach;
+            this.implementsIOnQueueSignal = this.queueController instanceof IOnQueueSignal;
+            this.implementsIOnScheduleEvent = this.queueController instanceof IOnQueuedEvent;
+            this.implementsIOnScheduleEventList = this.queueController instanceof IOnQueuedEventList;
+            this.implementsIOnRemoveEvent = this.queueController instanceof IOnRemovedEvent;
         }
     }
 
     private void createFilterObjectList()
     {
-        List<ControllerFilterObjects> list = new ArrayList<ControllerFilterObjects>();
+        final List<ControllerFilterObjects> list = new ArrayList<ControllerFilterObjects>();
         if(this.boundedByQueueConfigurationList != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration : boundedByQueueConfigurationList)
+            for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration : this.boundedByQueueConfigurationList)
             {
                 if(boundedByQueueConfiguration.getLdapFilter() == null)
                 {
@@ -153,7 +153,7 @@ public class ControllerContainer
                 {
                     continue;
                 }
-                ControllerFilterObjects controllerFilterObjects = new ControllerFilterObjects();
+                final ControllerFilterObjects controllerFilterObjects = new ControllerFilterObjects();
                 controllerFilterObjects.bound = boundedByQueueConfiguration;
                 controllerFilterObjects.filterExpression = boundedByQueueConfiguration.getLdapFilter();
 
@@ -161,7 +161,7 @@ public class ControllerContainer
                 {
                     controllerFilterObjects.filter = FrameworkUtil.createFilter(controllerFilterObjects.filterExpression);
 
-                    LinkedList<IFilterItem> discoverLDAPItem = new LinkedList<IFilterItem>();
+                    final LinkedList<IFilterItem> discoverLDAPItem = new LinkedList<IFilterItem>();
                     IFilterItem filter = LDAPFilterDecodingHandler.getInstance().decodeFromString(controllerFilterObjects.filterExpression);
 
                     discoverLDAPItem.addLast(filter);
@@ -182,19 +182,19 @@ public class ControllerContainer
 
                     list.add(controllerFilterObjects);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
-                    dispatcher.log(LogService.LOG_ERROR, "parse bounded queue configuration " + boundedByQueueConfiguration.getLdapFilter(), e);
+                    this.dispatcher.log(LogService.LOG_ERROR, "parse bounded queue configuration " + boundedByQueueConfiguration.getLdapFilter(), e);
                 }
             }
         }
         this.filterObjectList = list;
         this.filterAttributes = new HashSet<String>();
-        for (ControllerFilterObjects controllerFilterObjects : this.filterObjectList)
+        for (final ControllerFilterObjects controllerFilterObjects : this.filterObjectList)
         {
             if(controllerFilterObjects.attributes != null)
             {
-                for (String attribute : controllerFilterObjects.attributes)
+                for (final String attribute : controllerFilterObjects.attributes)
                 {
                     this.filterAttributes.add(attribute);
                 }
@@ -204,47 +204,47 @@ public class ControllerContainer
 
     public Map<String, ?> getProperties()
     {
-        return properties;
+        return this.properties;
     }
 
     public IQueueController getQueueController()
     {
-        return queueController;
+        return this.queueController;
     }
 
     public boolean isRegistered()
     {
-        return registered;
+        return this.registered;
     }
 
-    public void setRegistered(boolean registered)
+    public void setRegistered(final boolean registered)
     {
         this.registered = registered;
     }
 
     public List<QueueComponentConfiguration.BoundedByQueueConfiguration> getBoundedByQueueConfigurationList()
     {
-        return boundedByQueueConfigurationList;
+        return this.boundedByQueueConfigurationList;
     }
 
     public List<QueueComponentConfiguration.BoundedByQueueId> getBoundByIdList()
     {
-        return boundByIdList;
+        return this.boundByIdList;
     }
 
     public List<QueueComponentConfiguration.SubscribeEvent> getSubscribeEventList()
     {
-        return subscribeEventList;
+        return this.subscribeEventList;
     }
 
     public List<ControllerFilterObjects> getFilterObjectList()
     {
-        return filterObjectList;
+        return this.filterObjectList;
     }
 
     public Set<String> getFilterAttributeSet()
     {
-        return filterAttributes;
+        return this.filterAttributes;
     }
 
     public boolean isDisableQueueMetrics()
@@ -253,7 +253,7 @@ public class ControllerContainer
         int countPreferNoMetrics = 0;
         if(this.boundByIdList != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueId boundedById : this.boundByIdList)
+            for (final QueueComponentConfiguration.BoundedByQueueId boundedById : this.boundByIdList)
             {
                 if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
                 {
@@ -271,7 +271,7 @@ public class ControllerContainer
         }
         if(this.boundedByQueueConfigurationList != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : this.boundedByQueueConfigurationList)
+            for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : this.boundedByQueueConfigurationList)
             {
                 if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
                 {
@@ -312,62 +312,62 @@ public class ControllerContainer
 
     public boolean isImplementingIOnFireEvent()
     {
-        return implementsIOnFireEvent;
+        return this.implementsIOnFireEvent;
     }
 
     public boolean isImplementingIOnTaskDone()
     {
-        return implementsIOnTaskDone;
+        return this.implementsIOnTaskDone;
     }
 
     public boolean isImplementingIOnTaskError()
     {
-        return implementsIOnTaskError;
+        return this.implementsIOnTaskError;
     }
 
     public boolean isImplementingIOnQueueAttach()
     {
-        return implementsIOnQueueAttach;
+        return this.implementsIOnQueueAttach;
     }
 
     public boolean isImplementingIOnQueueDetach()
     {
-        return implementsIOnQueueDetach;
+        return this.implementsIOnQueueDetach;
     }
 
     public boolean isImplementingIOnQueueSignal()
     {
-        return implementsIOnQueueSignal;
+        return this.implementsIOnQueueSignal;
     }
 
     public boolean isImplementingIOnScheduleEvent()
     {
-        return implementsIOnScheduleEvent;
+        return this.implementsIOnScheduleEvent;
     }
 
     public boolean isImplementingIOnScheduleEventList()
     {
-        return implementsIOnScheduleEventList;
+        return this.implementsIOnScheduleEventList;
     }
 
     public boolean isImplementingIOnRemoveEvent()
     {
-        return implementsIOnRemoveEvent;
+        return this.implementsIOnRemoveEvent;
     }
 
     public boolean isImplementingIOnTaskTimeout()
     {
-        return implementsIOnTaskTimeout;
+        return this.implementsIOnTaskTimeout;
     }
 
     public List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> getChainDispatcherRuleConfigurationList()
     {
-        return chainDispatcherRuleConfigurationList;
+        return this.chainDispatcherRuleConfigurationList;
     }
 
     public List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> getRunTaskOnQueuedInChainRuleConfigurationList()
     {
-        return runTaskOnQueuedInChainRuleConfigurationList;
+        return this.runTaskOnQueuedInChainRuleConfigurationList;
     }
 
 }

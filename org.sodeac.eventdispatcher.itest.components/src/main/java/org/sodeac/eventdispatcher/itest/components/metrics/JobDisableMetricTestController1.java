@@ -41,7 +41,7 @@ public class JobDisableMetricTestController1 extends JobMetricTestController
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         this.dispatcher.queueEvent(JobDisableMetricTestController1.QUEUE_ID, event);
     }

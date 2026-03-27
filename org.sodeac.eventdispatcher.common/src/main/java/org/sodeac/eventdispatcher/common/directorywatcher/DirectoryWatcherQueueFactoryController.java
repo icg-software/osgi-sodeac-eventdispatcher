@@ -94,34 +94,34 @@ public class DirectoryWatcherQueueFactoryController implements IQueueController,
     private volatile LogService logService = null;
 
     @Activate
-    public void activate(ComponentContext context, Map<String, ?> properties)
+    public void activate(final ComponentContext context, final Map<String, ?> properties)
     {
         this.context = context;
         this.properties = properties;
     }
 
     @Deactivate
-    public void deactivate(ComponentContext context)
+    public void deactivate(final ComponentContext context)
     {
         this.context = null;
         this.properties = null;
     }
 
     @Modified
-    public void modified(Map<String, ?> properties)
+    public void modified(final Map<String, ?> properties)
     {
         this.properties = properties;
         // TODO
     }
 
     @Override
-    public void onQueueDetach(IQueue queue)
+    public void onQueueDetach(final IQueue queue)
     {
         if(this.id == null)
         {
             return;
         }
-        DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = queue.getConfigurationPropertyBlock().getAdapter(DirectoryWatcherConfigurationAdapter.class);
+        final DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = queue.getConfigurationPropertyBlock().getAdapter(DirectoryWatcherConfigurationAdapter.class);
         if(directoryWatcherConfigurationAdapter != null)
         {
             directoryWatcherConfigurationAdapter.removeWatcher(this.id);
@@ -129,33 +129,33 @@ public class DirectoryWatcherQueueFactoryController implements IQueueController,
     }
 
     @Override
-    public void onQueueAttach(IQueue queue)
+    public void onQueueAttach(final IQueue queue)
     {
-        DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = queue.getConfigurationPropertyBlock().getAdapter(DirectoryWatcherConfigurationAdapter.class, () -> new DirectoryWatcherConfigurationAdapter(queue));
+        final DirectoryWatcherConfigurationAdapter directoryWatcherConfigurationAdapter = queue.getConfigurationPropertyBlock().getAdapter(DirectoryWatcherConfigurationAdapter.class, () -> new DirectoryWatcherConfigurationAdapter(queue));
 
-        String dir = (String) properties.get("directory");
+        final String dir = (String) this.properties.get("directory");
         if((dir == null) || dir.isEmpty())
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
             return;
         }
-        String topic = (String) properties.get("eventtopic");
+        final String topic = (String) this.properties.get("eventtopic");
         if((topic == null) || topic.isEmpty())
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "topic to fire on directory modified not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "topic to fire on directory modified not defined", null);
             return;
         }
 
-        FileType fileTypeFilter = FileType.ALL;// TODO
-        EventType eventTypeFilter = EventType.ALL; // TODO
+        final FileType fileTypeFilter = FileType.ALL;// TODO
+        final EventType eventTypeFilter = EventType.ALL; // TODO
 
-        this.id = directoryWatcherConfigurationAdapter.addWatcher(new File(dir), (String) properties.get("filefilter"), fileTypeFilter, eventTypeFilter, topic, true, queue);
+        this.id = directoryWatcherConfigurationAdapter.addWatcher(new File(dir), (String) this.properties.get("filefilter"), fileTypeFilter, eventTypeFilter, topic, true, queue);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
-        Object osgiEvent = properties.get("osgievent");
+        final Object osgiEvent = this.properties.get("osgievent");
         if(osgiEvent == null)
         {
             return;
@@ -164,7 +164,7 @@ public class DirectoryWatcherQueueFactoryController implements IQueueController,
         {
             return;
         }
-        if(!event.getEvent().getTopic().equals((String) properties.get("eventtopic")))
+        if(!event.getEvent().getTopic().equals(this.properties.get("eventtopic")))
         {
             return;
         }
@@ -173,7 +173,7 @@ public class DirectoryWatcherQueueFactoryController implements IQueueController,
             return;
         }
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>(event.getNativeEventProperties());
+        final Map<String, Object> eventProperties = new HashMap<String, Object>(event.getNativeEventProperties());
         eventProperties.put("generatedbyfactorycontroller", true);
 
         event.removeFromQueue();

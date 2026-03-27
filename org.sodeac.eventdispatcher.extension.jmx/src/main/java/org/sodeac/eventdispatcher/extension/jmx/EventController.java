@@ -34,7 +34,7 @@ public class EventController implements EventControllerMBean
     public ObjectName controllerObjectName;
     public String objectNamePrefix;
 
-    public EventController(IQueueController eventController, Map<String, ?> properties, ObjectName name, String objectNamePrefix)
+    public EventController(final IQueueController eventController, final Map<String, ?> properties, final ObjectName name, final String objectNamePrefix)
     {
         super();
         this.eventController = eventController;

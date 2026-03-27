@@ -62,7 +62,8 @@ import org.sodeac.multichainlist.Snapshot;
 
 public class QueueImpl implements IQueue, IExtensibleQueue
 {
-    public QueueImpl(String queueId, EventDispatcherImpl eventDispatcher, boolean enableMetrics, String name, String category, Map<String, Object> configurationProperties, Map<String, Object> stateProperties)
+    public QueueImpl(final String queueId, final EventDispatcherImpl eventDispatcher, final boolean enableMetrics, final String name, final String category, final Map<String, Object> configurationProperties,
+            final Map<String, Object> stateProperties)
     {
         super();
 
@@ -134,22 +135,22 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         this.queueScopeListWriteLock = this.queueScopeListLock.writeLock();
 
         this.consumeEventHandlerListLock = new ReentrantReadWriteLock();
-        this.consumeEventHandlerListWriteLock = consumeEventHandlerListLock.writeLock();
-        this.consumeEventHandlerListReadLock = consumeEventHandlerListLock.readLock();
+        this.consumeEventHandlerListWriteLock = this.consumeEventHandlerListLock.writeLock();
+        this.consumeEventHandlerListReadLock = this.consumeEventHandlerListLock.readLock();
 
         this.dummyQueueResult = new DummyQueueEventResult();
 
-        PropertyBlockImpl qualityValues = (PropertyBlockImpl) eventDispatcher.createPropertyBlock();
+        final PropertyBlockImpl qualityValues = eventDispatcher.createPropertyBlock();
         qualityValues.setProperty(IMetrics.QUALITY_VALUE_CREATED, System.currentTimeMillis());
         this.metrics = new MetricImpl(this, qualityValues, null, enableMetrics);
 
-        this.configurationPropertyBlock = (PropertyBlockImpl) eventDispatcher.createPropertyBlock();
+        this.configurationPropertyBlock = eventDispatcher.createPropertyBlock();
         if(configurationProperties != null)
         {
             this.configurationPropertyBlock.setPropertyEntrySet(configurationProperties.entrySet(), false);
         }
 
-        this.statePropertyBlock = (PropertyBlockImpl) eventDispatcher.createPropertyBlock();
+        this.statePropertyBlock = eventDispatcher.createPropertyBlock();
         if(stateProperties != null)
         {
             this.statePropertyBlock.setPropertyEntrySet(stateProperties.entrySet(), false);
@@ -178,7 +179,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             @Override
             public Long getValue()
             {
-                return eventQueue.getNodeSize();
+                return QueueImpl.this.eventQueue.getNodeSize();
             }
         }, IMetrics.GAUGE_SIZE_EVENTQUEUE);
 
@@ -187,7 +188,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             @Override
             public Long getValue()
             {
-                return newEventQueue.getNodeSize();
+                return QueueImpl.this.newEventQueue.getNodeSize();
             }
         }, IMetrics.GAUGE_SIZE_NEW_EVENTQUEUE);
 
@@ -196,7 +197,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             @Override
             public Long getValue()
             {
-                return removedEventQueue.getNodeSize();
+                return QueueImpl.this.removedEventQueue.getNodeSize();
             }
         }, IMetrics.GAUGE_SIZE_REMOVED_EVENTQUEUE);
 
@@ -205,7 +206,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             @Override
             public Long getValue()
             {
-                return fireEventQueue.getNodeSize();
+                return QueueImpl.this.fireEventQueue.getNodeSize();
             }
         }, IMetrics.GAUGE_SIZE_FIRE_EVENTQUEUE);
 
@@ -297,9 +298,9 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     private volatile List<ConsumeEventHandler> consumeEventHandlerList = null;
     private volatile List<ConsumeEventHandler> consumeEventHandlerCopyList = null;
-    private ReentrantReadWriteLock consumeEventHandlerListLock;
-    private ReadLock consumeEventHandlerListReadLock;
-    private WriteLock consumeEventHandlerListWriteLock;
+    private final ReentrantReadWriteLock consumeEventHandlerListLock;
+    private final ReadLock consumeEventHandlerListReadLock;
+    private final WriteLock consumeEventHandlerListWriteLock;
 
     protected DummyQueueEventResult dummyQueueResult = null;
 
@@ -313,7 +314,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     protected volatile RegistrationTypes registrationTypes = null;
 
     @Override
-    public void queueEvent(Event event)
+    public void queueEvent(final Event event)
     {
         if(this.disposed)
         {
@@ -327,14 +328,14 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             throw new QueueIsFullException(this.queueId, this.eventListLimit);
         }
         queuedEvent = new QueuedEventImpl(event, this);
-        queuedEvent.setScheduleResultObject(dummyQueueResult);
+        queuedEvent.setScheduleResultObject(this.dummyQueueResult);
         queuedEvent.setNode(this.chainDispatcher.getLinker(queuedEvent).append(queuedEvent));
 
         try
         {
             getMetrics().meter(IMetrics.METRICS_SCHEDULE_EVENT).mark();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric counter", e);
         }
@@ -348,7 +349,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public void queueEvents(Collection<Event> events)
+    public void queueEvents(final Collection<Event> events)
     {
         if(this.disposed)
         {
@@ -364,8 +365,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             return;
         }
 
-        List<QueuedEventImpl> queuedEventList = new ArrayList<QueuedEventImpl>(events.size());
-        if(this.eventListLimit < ((eventQueue.getNodeSize()) + events.size()))
+        final List<QueuedEventImpl> queuedEventList = new ArrayList<QueuedEventImpl>(events.size());
+        if(this.eventListLimit < ((this.eventQueue.getNodeSize()) + events.size()))
         {
             throw new QueueIsFullException(this.queueId, this.eventListLimit);
         }
@@ -373,11 +374,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         boolean linkerIsUnique = true;
         Linker<QueuedEventImpl> uniqueLinker = null;
         Linker<QueuedEventImpl> linker = null;
-        for (Event event : events)
+        for (final Event event : events)
         {
-            QueuedEventImpl queuedEvent = new QueuedEventImpl(event, this);
-            queuedEvent.setScheduleResultObject(dummyQueueResult);
-            linker = chainDispatcher.getLinker(queuedEvent);
+            final QueuedEventImpl queuedEvent = new QueuedEventImpl(event, this);
+            queuedEvent.setScheduleResultObject(this.dummyQueueResult);
+            linker = this.chainDispatcher.getLinker(queuedEvent);
             queuedEvent.setLinker(linker);
             if(uniqueLinker == null)
             {
@@ -396,7 +397,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(linkerIsUnique)
         {
-            Node<QueuedEventImpl>[] nodes = uniqueLinker.appendAll(queuedEventList);
+            final Node<QueuedEventImpl>[] nodes = uniqueLinker.appendAll(queuedEventList);
             for (int i = 0; i < nodes.length; i++)
             {
                 queuedEventList.get(i).setNode(nodes[i]);
@@ -405,7 +406,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         else
         {
-            for (QueuedEventImpl queuedEvent : queuedEventList)
+            for (final QueuedEventImpl queuedEvent : queuedEventList)
             {
                 queuedEvent.setNode(this.chainDispatcher.getLinker(queuedEvent).append(queuedEvent));
             }
@@ -415,7 +416,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             getMetrics().meter(IMetrics.METRICS_SCHEDULE_EVENT).mark(events.size());
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric counter", e);
         }
@@ -429,7 +430,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public Future<IQueueEventResult> queueEventWithResult(Event event)
+    public Future<IQueueEventResult> queueEventWithResult(final Event event)
     {
         if(this.disposed)
         {
@@ -437,7 +438,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
 
         QueuedEventImpl queuedEvent = null;
-        QueueEventResultImpl resultImpl = new QueueEventResultImpl();
+        final QueueEventResultImpl resultImpl = new QueueEventResultImpl();
 
         if(this.eventListLimit <= this.eventQueue.getNodeSize())
         {
@@ -451,7 +452,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             getMetrics().meter(IMetrics.METRICS_SCHEDULE_EVENT).mark();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric counter", e);
         }
@@ -467,17 +468,17 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public Future<IQueueEventResult> queueEventsWithResult(Collection<Event> events)
+    public Future<IQueueEventResult> queueEventsWithResult(final Collection<Event> events)
     {
         if(this.disposed)
         {
             return this.eventDispatcher.createFutureOfScheduleResult(new QueueEventResultImpl());
         }
 
-        List<QueuedEventImpl> queuedEventList = new ArrayList<QueuedEventImpl>(events.size());
-        QueueEventResultImpl resultImpl = new QueueEventResultImpl();
+        final List<QueuedEventImpl> queuedEventList = new ArrayList<QueuedEventImpl>(events.size());
+        final QueueEventResultImpl resultImpl = new QueueEventResultImpl();
 
-        if(this.eventListLimit < ((eventQueue.getNodeSize()) + events.size()))
+        if(this.eventListLimit < ((this.eventQueue.getNodeSize()) + events.size()))
         {
             throw new QueueIsFullException(this.queueId, this.eventListLimit);
         }
@@ -485,11 +486,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         boolean linkerIsUnique = true;
         Linker<QueuedEventImpl> uniqueLinker = null;
         Linker<QueuedEventImpl> linker = null;
-        for (Event event : events)
+        for (final Event event : events)
         {
-            QueuedEventImpl queuedEvent = new QueuedEventImpl(event, this);
+            final QueuedEventImpl queuedEvent = new QueuedEventImpl(event, this);
             queuedEvent.setScheduleResultObject(resultImpl);
-            linker = chainDispatcher.getLinker(queuedEvent);
+            linker = this.chainDispatcher.getLinker(queuedEvent);
             queuedEvent.setLinker(linker);
             if(uniqueLinker == null)
             {
@@ -508,7 +509,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(linkerIsUnique)
         {
-            Node<QueuedEventImpl>[] nodes = uniqueLinker.appendAll(queuedEventList);
+            final Node<QueuedEventImpl>[] nodes = uniqueLinker.appendAll(queuedEventList);
             for (int i = 0; i < nodes.length; i++)
             {
                 queuedEventList.get(i).setNode(nodes[i]);
@@ -517,7 +518,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         else
         {
-            for (QueuedEventImpl queuedEvent : queuedEventList)
+            for (final QueuedEventImpl queuedEvent : queuedEventList)
             {
                 queuedEvent.setNode(this.chainDispatcher.getLinker(queuedEvent).append(queuedEvent));
             }
@@ -527,7 +528,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             getMetrics().meter(IMetrics.METRICS_SCHEDULE_EVENT).mark(events.size());
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric counter", e);
         }
@@ -544,12 +545,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     // Controller
 
-    public void checkForController(ControllerContainer controllerContainer, QueueBindingModifyFlags bindingModifyFlags)
+    public void checkForController(final ControllerContainer controllerContainer, final QueueBindingModifyFlags bindingModifyFlags)
     {
         boolean controllerMatch = false;
         if(controllerContainer.getBoundByIdList() != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueId boundedById : controllerContainer.getBoundByIdList())
+            for (final QueueComponentConfiguration.BoundedByQueueId boundedById : controllerContainer.getBoundByIdList())
             {
                 if(boundedById.getQueueId() == null)
                 {
@@ -572,7 +573,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             {
                 if(controllerContainer.getFilterObjectList() != null)
                 {
-                    for (ControllerFilterObjects controllerFilterObjects : controllerContainer.getFilterObjectList())
+                    for (final ControllerFilterObjects controllerFilterObjects : controllerContainer.getFilterObjectList())
                     {
                         if(controllerFilterObjects.filter == null)
                         {
@@ -586,7 +587,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                                 break;
                             }
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             log(LogService.LOG_ERROR, "check queue binding for controller", e);
                         }
@@ -618,7 +619,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             this.queueScopeListReadLock.lock();
             try
             {
-                for (QueueSessionScopeImpl scope : this.queueScopeList)
+                for (final QueueSessionScopeImpl scope : this.queueScopeList)
                 {
                     if(scope.isAdoptContoller() && controllerMatch)
                     {
@@ -645,9 +646,9 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
     }
 
-    public boolean setController(ControllerContainer controllerContainer)
+    public boolean setController(final ControllerContainer controllerContainer)
     {
-        controllerListReadLock.lock();
+        this.controllerListReadLock.lock();
         try
         {
             if(this.controllerIndex.get(controllerContainer) != null)
@@ -657,7 +658,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            controllerListReadLock.unlock();
+            this.controllerListReadLock.unlock();
         }
 
         EventSubscriptionsMerger subscriptionMerger = null;
@@ -666,9 +667,9 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             subscriptionMerger = new EventSubscriptionsMerger(this, null, controllerContainer);
         }
 
-        MetricsDisabledMerger metricsDisabledMerger = new MetricsDisabledMerger(this, null, controllerContainer);
+        final MetricsDisabledMerger metricsDisabledMerger = new MetricsDisabledMerger(this, null, controllerContainer);
 
-        controllerListWriteLock.lock();
+        this.controllerListWriteLock.lock();
         try
         {
             if(this.controllerIndex.get(controllerContainer) != null)
@@ -701,30 +702,30 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             // chain dispatcher
             if((controllerContainer.getChainDispatcherRuleConfigurationList() != null) && (!controllerContainer.getChainDispatcherRuleConfigurationList().isEmpty()))
             {
-                chainDispatcher.reset();
+                this.chainDispatcher.reset();
             }
 
             return true;
         }
         finally
         {
-            controllerListWriteLock.unlock();
+            this.controllerListWriteLock.unlock();
         }
     }
 
-    private boolean unsetController(ControllerContainer configurationContainer)
+    private boolean unsetController(final ControllerContainer configurationContainer)
     {
         return unsetController(configurationContainer, false);
     }
 
-    public boolean unsetController(ControllerContainer configurationContainer, boolean unregisterInScope)
+    public boolean unsetController(final ControllerContainer configurationContainer, final boolean unregisterInScope)
     {
         if(unregisterInScope)
         {
             this.queueScopeListReadLock.lock();
             try
             {
-                for (QueueSessionScopeImpl scope : this.queueScopeList)
+                for (final QueueSessionScopeImpl scope : this.queueScopeList)
                 {
                     scope.unsetController(configurationContainer, false);
                 }
@@ -734,7 +735,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 this.queueScopeListReadLock.unlock();
             }
         }
-        controllerListReadLock.lock();
+        this.controllerListReadLock.lock();
         try
         {
             if(this.controllerIndex.get(configurationContainer) == null)
@@ -744,7 +745,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            controllerListReadLock.unlock();
+            this.controllerListReadLock.unlock();
         }
 
         EventSubscriptionsMerger subscriptionMerger = null;
@@ -752,12 +753,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             subscriptionMerger = new EventSubscriptionsMerger(this, configurationContainer, null);
         }
-        MetricsDisabledMerger metricsDisabledMerger = new MetricsDisabledMerger(this, null, configurationContainer);
+        final MetricsDisabledMerger metricsDisabledMerger = new MetricsDisabledMerger(this, null, configurationContainer);
 
-        controllerListWriteLock.lock();
+        this.controllerListWriteLock.lock();
         try
         {
-            ControllerContainer unlinkFromQueue = this.controllerIndex.get(configurationContainer);
+            final ControllerContainer unlinkFromQueue = this.controllerIndex.get(configurationContainer);
             if(unlinkFromQueue == null)
             {
                 return false;
@@ -786,7 +787,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             // chain dispatcher
             if((configurationContainer.getChainDispatcherRuleConfigurationList() != null) && (!configurationContainer.getChainDispatcherRuleConfigurationList().isEmpty()))
             {
-                chainDispatcher.reset();
+                this.chainDispatcher.reset();
             }
 
             this.recalcRegistrationTypes();
@@ -795,32 +796,32 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            controllerListWriteLock.unlock();
+            this.controllerListWriteLock.unlock();
         }
     }
 
     public int getControllerSize()
     {
-        controllerListReadLock.lock();
+        this.controllerListReadLock.lock();
         try
         {
             return this.controllerList.size();
         }
         finally
         {
-            controllerListReadLock.unlock();
+            this.controllerListReadLock.unlock();
         }
     }
 
     // Services
 
-    public void checkForService(ServiceContainer serviceContainer, QueueBindingModifyFlags bindingModifyFlags)
+    public void checkForService(final ServiceContainer serviceContainer, final QueueBindingModifyFlags bindingModifyFlags)
     {
         boolean serviceMatch = false;
 
         if(serviceContainer.getBoundByIdList() != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueId boundedById : serviceContainer.getBoundByIdList())
+            for (final QueueComponentConfiguration.BoundedByQueueId boundedById : serviceContainer.getBoundByIdList())
             {
                 if(boundedById.getQueueId() == null)
                 {
@@ -841,7 +842,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             if(serviceContainer.getBoundedByQueueConfigurationList() != null)
             {
-                for (ServiceFilterObjects serviceFilterObjects : serviceContainer.getFilterObjectList())
+                for (final ServiceFilterObjects serviceFilterObjects : serviceContainer.getFilterObjectList())
                 {
                     try
                     {
@@ -851,7 +852,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                             break;
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "check queue binding for service", e);
                     }
@@ -882,7 +883,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             this.queueScopeListReadLock.lock();
             try
             {
-                for (QueueSessionScopeImpl scope : this.queueScopeList)
+                for (final QueueSessionScopeImpl scope : this.queueScopeList)
                 {
                     if(scope.isAdoptServices() && serviceMatch)
                     {
@@ -910,16 +911,16 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public void setQueueMetricsEnabled(boolean enabled)
+    public void setQueueMetricsEnabled(final boolean enabled)
     {
         try
         {
-            taskListWriteLock.lock();
+            this.taskListWriteLock.lock();
 
             this.enableMetrics = enabled;
 
             // don't switch of on simple tasks
-            for (TaskContainer taskContainer : taskList)
+            for (final TaskContainer taskContainer : this.taskList)
             {
                 if(taskContainer.getTask() instanceof IQueueService)
                 {
@@ -928,7 +929,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
                 try
                 {
-                    IMetrics taskMetrics = taskContainer.getMetrics();
+                    final IMetrics taskMetrics = taskContainer.getMetrics();
                     if(taskMetrics == null)
                     {
                         continue;
@@ -945,7 +946,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                         }
                     }
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "enabletask queue metrics", e);
                 }
@@ -962,7 +963,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                     this.metrics.disable();
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "enable/disable metrics", e);
             }
@@ -970,7 +971,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListWriteLock.unlock();
+            this.taskListWriteLock.unlock();
         }
     }
 
@@ -980,29 +981,29 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         return this.enableMetrics;
     }
 
-    public boolean setService(ServiceContainer serviceContainer, boolean createOnly)
+    public boolean setService(final ServiceContainer serviceContainer, final boolean createOnly)
     {
         if(createOnly)
         {
-            serviceListReadLock.lock();
+            this.serviceListReadLock.lock();
             try
             {
-                if(serviceIndex.get(serviceContainer) != null)
+                if(this.serviceIndex.get(serviceContainer) != null)
                 {
                     return false;
                 }
             }
             finally
             {
-                serviceListReadLock.unlock();
+                this.serviceListReadLock.unlock();
             }
         }
 
         boolean reschedule = false;
-        serviceListWriteLock.lock();
+        this.serviceListWriteLock.lock();
         try
         {
-            if(serviceIndex.get(serviceContainer) != null)
+            if(this.serviceIndex.get(serviceContainer) != null)
             {
                 if(createOnly)
                 {
@@ -1014,19 +1015,19 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             if(!reschedule)
             {
                 this.serviceList.add(serviceContainer);
-                serviceIndex.put(serviceContainer, serviceContainer);
+                this.serviceIndex.put(serviceContainer, serviceContainer);
                 this.serviceListCopy = null;
 
                 // chain dispatcher
                 if((serviceContainer.getChainDispatcherRuleConfigurationList() != null) && (!serviceContainer.getChainDispatcherRuleConfigurationList().isEmpty()))
                 {
-                    chainDispatcher.reset();
+                    this.chainDispatcher.reset();
                 }
             }
         }
         finally
         {
-            serviceListWriteLock.unlock();
+            this.serviceListWriteLock.unlock();
         }
 
         this.scheduleService(serviceContainer.getQueueService(), serviceContainer.getServiceConfiguration(), serviceContainer.getProperties(), reschedule);
@@ -1035,12 +1036,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     }
 
-    private void scheduleService(IQueueService queueService, QueueComponentConfiguration.QueueServiceConfiguration configuration, Map<String, ?> properties, boolean reschedule)
+    private void scheduleService(final IQueueService queueService, final QueueComponentConfiguration.QueueServiceConfiguration configuration, final Map<String, ?> properties, final boolean reschedule)
     {
-        String serviceId = configuration.getServiceId();
-        long delay = configuration.getStartDelayInMS() < 0L ? 0L : configuration.getStartDelayInMS();
-        long timeout = configuration.getTimeOutInMS() < 0L ? -1L : configuration.getTimeOutInMS();
-        long hbtimeout = configuration.getHeartbeatTimeOutInMS() < 0L ? -1L : configuration.getHeartbeatTimeOutInMS();
+        final String serviceId = configuration.getServiceId();
+        final long delay = configuration.getStartDelayInMS() < 0L ? 0L : configuration.getStartDelayInMS();
+        final long timeout = configuration.getTimeOutInMS() < 0L ? -1L : configuration.getTimeOutInMS();
+        final long hbtimeout = configuration.getHeartbeatTimeOutInMS() < 0L ? -1L : configuration.getHeartbeatTimeOutInMS();
 
         try
         {
@@ -1049,8 +1050,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 this.rescheduleTask(serviceId, System.currentTimeMillis() + delay, timeout, hbtimeout);
                 return;
             }
-            IPropertyBlock servicePropertyBlock = this.eventDispatcher.createPropertyBlock();
-            for (Entry<String, ?> entry : properties.entrySet())
+            final IPropertyBlock servicePropertyBlock = this.eventDispatcher.createPropertyBlock();
+            for (final Entry<String, ?> entry : properties.entrySet())
             {
                 servicePropertyBlock.setProperty(entry.getKey(), entry.getValue());
             }
@@ -1065,25 +1066,25 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
             this.scheduleTask(serviceId, queueService, servicePropertyBlock, System.currentTimeMillis() + delay, timeout, hbtimeout);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "problems scheduling service with id " + serviceId, e);
         }
     }
 
-    private boolean unsetService(ServiceContainer serviceContainer)
+    private boolean unsetService(final ServiceContainer serviceContainer)
     {
         return unsetService(serviceContainer, false);
     }
 
-    public boolean unsetService(ServiceContainer serviceContainer, boolean unregisterInScope)
+    public boolean unsetService(final ServiceContainer serviceContainer, final boolean unregisterInScope)
     {
         if(unregisterInScope)
         {
             this.queueScopeListReadLock.lock();
             try
             {
-                for (QueueSessionScopeImpl scope : this.queueScopeList)
+                for (final QueueSessionScopeImpl scope : this.queueScopeList)
                 {
                     scope.unsetService(serviceContainer, false);
                 }
@@ -1094,7 +1095,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
         }
 
-        serviceListReadLock.lock();
+        this.serviceListReadLock.lock();
         try
         {
             if(this.serviceIndex.get(serviceContainer) == null)
@@ -1104,13 +1105,13 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            serviceListReadLock.unlock();
+            this.serviceListReadLock.unlock();
         }
 
-        serviceListWriteLock.lock();
+        this.serviceListWriteLock.lock();
         try
         {
-            ServiceContainer toDelete = this.serviceIndex.get(serviceContainer);
+            final ServiceContainer toDelete = this.serviceIndex.get(serviceContainer);
             if(toDelete == null)
             {
                 return false;
@@ -1122,13 +1123,13 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             // chain dispatcher
             if((serviceContainer.getChainDispatcherRuleConfigurationList() != null) && (!serviceContainer.getChainDispatcherRuleConfigurationList().isEmpty()))
             {
-                chainDispatcher.reset();
+                this.chainDispatcher.reset();
             }
 
-            taskListReadLock.lock();
+            this.taskListReadLock.lock();
             try
             {
-                for (Entry<String, TaskContainer> taskContainerEntry : this.taskIndex.entrySet())
+                for (final Entry<String, TaskContainer> taskContainerEntry : this.taskIndex.entrySet())
                 {
                     try
                     {
@@ -1138,7 +1139,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                             ((MetricImpl) taskContainerEntry.getValue().getMetrics()).dispose();
                         }
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "set queue service done", e);
                     }
@@ -1146,7 +1147,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
             finally
             {
-                taskListReadLock.unlock();
+                this.taskListReadLock.unlock();
             }
 
             return true;
@@ -1154,20 +1155,20 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            serviceListWriteLock.unlock();
+            this.serviceListWriteLock.unlock();
         }
     }
 
     public int getServiceSize()
     {
-        serviceListReadLock.lock();
+        this.serviceListReadLock.lock();
         try
         {
             return this.serviceList.size();
         }
         finally
         {
-            serviceListReadLock.unlock();
+            this.serviceListReadLock.unlock();
         }
     }
 
@@ -1198,11 +1199,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     protected int cleanDoneTasks()
     {
         List<TaskContainer> toRemove = null;
-        taskListWriteLock.lock();
+        this.taskListWriteLock.lock();
         try
         {
 
-            for (TaskContainer taskContainer : this.taskList)
+            for (final TaskContainer taskContainer : this.taskList)
             {
                 if(taskContainer.getTaskControl().isDone())
                 {
@@ -1219,12 +1220,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 return 0;
             }
 
-            for (TaskContainer taskContainer : toRemove)
+            for (final TaskContainer taskContainer : toRemove)
             {
-                String id = taskContainer.getId();
+                final String id = taskContainer.getId();
                 this.taskList.remove(taskContainer);
 
-                TaskContainer containerById = this.taskIndex.get(id);
+                final TaskContainer containerById = this.taskIndex.get(id);
                 if(containerById == null)
                 {
                     continue;
@@ -1238,7 +1239,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 {
                     ((MetricImpl) taskContainer.getMetrics()).dispose();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "dispose metrics", e);
                 }
@@ -1247,25 +1248,25 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListWriteLock.unlock();
+            this.taskListWriteLock.unlock();
         }
     }
 
-    protected long getDueTasks(List<TaskContainer> dueTaskList)
+    protected long getDueTasks(final List<TaskContainer> dueTaskList)
     {
-        taskListReadLock.lock();
-        long timeStamp = System.currentTimeMillis();
+        this.taskListReadLock.lock();
+        final long timeStamp = System.currentTimeMillis();
         long nextRun = timeStamp + QueueWorker.DEFAULT_WAIT_TIME;
         try
         {
 
-            for (TaskContainer taskContainer : taskList)
+            for (final TaskContainer taskContainer : this.taskList)
             {
                 if(taskContainer.getTaskControl().isDone())
                 {
                     continue;
                 }
-                long executionTimeStampIntern = taskContainer.getTaskControl().getExecutionTimeStampIntern();
+                final long executionTimeStampIntern = taskContainer.getTaskControl().getExecutionTimeStampIntern();
                 if(executionTimeStampIntern < nextRun)
                 {
                     nextRun = executionTimeStampIntern;
@@ -1279,7 +1280,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListReadLock.unlock();
+            this.taskListReadLock.unlock();
         }
 
         return nextRun;
@@ -1287,19 +1288,19 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     protected long getNextRun()
     {
-        taskListReadLock.lock();
-        long timeStamp = System.currentTimeMillis();
+        this.taskListReadLock.lock();
+        final long timeStamp = System.currentTimeMillis();
         long nextRun = timeStamp + QueueWorker.DEFAULT_WAIT_TIME;
         try
         {
 
-            for (TaskContainer taskContainer : taskList)
+            for (final TaskContainer taskContainer : this.taskList)
             {
                 if(taskContainer.getTaskControl().isDone())
                 {
                     continue;
                 }
-                long executionTimeStampIntern = taskContainer.getTaskControl().getExecutionTimeStampIntern();
+                final long executionTimeStampIntern = taskContainer.getTaskControl().getExecutionTimeStampIntern();
                 if(executionTimeStampIntern < nextRun)
                 {
                     nextRun = executionTimeStampIntern;
@@ -1308,23 +1309,23 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListReadLock.unlock();
+            this.taskListReadLock.unlock();
         }
 
         return nextRun;
     }
 
     @Override
-    public IPropertyBlock getTaskPropertyBlock(String id)
+    public IPropertyBlock getTaskPropertyBlock(final String id)
     {
         if(this.disposed)
         {
             return null;
         }
-        taskListReadLock.lock();
+        this.taskListReadLock.lock();
         try
         {
-            TaskContainer taskContainer = this.taskIndex.get(id);
+            final TaskContainer taskContainer = this.taskIndex.get(id);
             if(taskContainer != null)
             {
                 if(!taskContainer.getTaskControl().isDone())
@@ -1335,26 +1336,26 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListReadLock.unlock();
+            this.taskListReadLock.unlock();
         }
 
         return null;
     }
 
     @Override
-    public List<IQueueTask> getTaskList(Filter filter)
+    public List<IQueueTask> getTaskList(final Filter filter)
     {
-        List<IQueueTask> queryTaskList = new ArrayList<IQueueTask>();
+        final List<IQueueTask> queryTaskList = new ArrayList<IQueueTask>();
 
         if(this.disposed)
         {
             return queryTaskList;
         }
 
-        taskListReadLock.lock();
+        this.taskListReadLock.lock();
         try
         {
-            for (TaskContainer taskContainer : taskList)
+            for (final TaskContainer taskContainer : this.taskList)
             {
                 if(taskContainer.getTaskControl().isDone())
                 {
@@ -1373,27 +1374,27 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListReadLock.unlock();
+            this.taskListReadLock.unlock();
         }
     }
 
     @Override
-    public Map<String, IQueueTask> getTaskIndex(Filter filter)
+    public Map<String, IQueueTask> getTaskIndex(final Filter filter)
     {
-        Map<String, IQueueTask> queryTaskIndex = new HashMap<String, IQueueTask>();
+        final Map<String, IQueueTask> queryTaskIndex = new HashMap<String, IQueueTask>();
 
         if(this.disposed)
         {
             return queryTaskIndex;
         }
 
-        taskListReadLock.lock();
+        this.taskListReadLock.lock();
         try
         {
             String id = null;
             TaskContainer taskContainer = null;
 
-            for (Entry<String, TaskContainer> taskContainerEntry : this.taskIndex.entrySet())
+            for (final Entry<String, TaskContainer> taskContainerEntry : this.taskIndex.entrySet())
             {
                 id = taskContainerEntry.getKey();
                 taskContainer = taskContainerEntry.getValue();
@@ -1415,30 +1416,30 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListReadLock.unlock();
+            this.taskListReadLock.unlock();
         }
     }
 
     @Override
-    public String scheduleTask(IQueueTask task)
+    public String scheduleTask(final IQueueTask task)
     {
         return scheduleTask(null, task);
     }
 
     @Override
-    public String scheduleTask(String id, IQueueTask task)
+    public String scheduleTask(final String id, final IQueueTask task)
     {
         return scheduleTask(id, task, null, -1, -1, -1);
     }
 
     @Override
-    public String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut)
+    public String scheduleTask(final String id, final IQueueTask task, final IPropertyBlock propertyBlock, final long executionTimeStamp, final long timeOutValue, final long heartBeatTimeOut)
     {
         return scheduleTask(id, task, propertyBlock, executionTimeStamp, timeOutValue, heartBeatTimeOut, false);
     }
 
     @Override
-    public String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut, boolean stopOnTimeOut)
+    public String scheduleTask(String id, final IQueueTask task, IPropertyBlock propertyBlock, final long executionTimeStamp, final long timeOutValue, final long heartBeatTimeOut, final boolean stopOnTimeOut)
     {
         if(this.disposed)
         {
@@ -1447,11 +1448,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         TaskContainer taskContainer = null;
 
-        taskListWriteLock.lock();
+        this.taskListWriteLock.lock();
         try
         {
             TaskContainer toRemove = null;
-            for (TaskContainer alreadyInList : this.taskList)
+            for (final TaskContainer alreadyInList : this.taskList)
             {
                 if(alreadyInList.getTask() == task)
                 {
@@ -1476,7 +1477,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 {
                     ((MetricImpl) toRemove.getMetrics()).dispose();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "dispose metrics", e);
                 }
@@ -1503,7 +1504,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                         {
                             ((MetricImpl) taskContainer.getMetrics()).dispose();
                         }
-                        catch (Exception e)
+                        catch (final Exception e)
                         {
                             log(LogService.LOG_ERROR, "dispose metrics", e);
                         }
@@ -1520,17 +1521,17 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 taskContainer.setNamedTask(true);
             }
 
-            PropertyBlockImpl qualityValues = (PropertyBlockImpl) this.getDispatcher().createPropertyBlock();
+            final PropertyBlockImpl qualityValues = (PropertyBlockImpl) this.getDispatcher().createPropertyBlock();
             qualityValues.setProperty(IMetrics.QUALITY_VALUE_CREATED, System.currentTimeMillis());
 
-            MetricImpl metric = new MetricImpl(this, qualityValues, id, this.enableMetrics);
+            final MetricImpl metric = new MetricImpl(this, qualityValues, id, this.enableMetrics);
 
             if(propertyBlock == null)
             {
-                propertyBlock = (PropertyBlockImpl) this.getDispatcher().createPropertyBlock();
+                propertyBlock = this.getDispatcher().createPropertyBlock();
             }
 
-            TaskControlImpl taskControl = new TaskControlImpl(propertyBlock);
+            final TaskControlImpl taskControl = new TaskControlImpl(propertyBlock);
             if(executionTimeStamp > 0)
             {
                 taskControl.setExecutionTimeStamp(executionTimeStamp, ExecutionTimestampSource.SCHEDULE, ScheduleTimestampPredicate.getInstance());
@@ -1601,20 +1602,20 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListWriteLock.unlock();
+            this.taskListWriteLock.unlock();
         }
 
         taskContainer.getTask().configure(this, id, taskContainer.getMetrics(), taskContainer.getPropertyBlock(), taskContainer.getTaskControl());
 
-        taskListWriteLock.lock();
+        this.taskListWriteLock.lock();
         try
         {
-            taskList.add(taskContainer);
-            taskIndex.put(id, taskContainer);
+            this.taskList.add(taskContainer);
+            this.taskIndex.put(id, taskContainer);
         }
         finally
         {
-            taskListWriteLock.unlock();
+            this.taskListWriteLock.unlock();
         }
         notifyOrCreateWorker(executionTimeStamp);
 
@@ -1622,7 +1623,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public IQueueTask rescheduleTask(String id, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut)
+    public IQueueTask rescheduleTask(final String id, final long executionTimeStamp, final long timeOutValue, final long heartBeatTimeOut)
     {
         if(this.disposed)
         {
@@ -1636,7 +1637,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             return null;
         }
 
-        taskListWriteLock.lock();
+        this.taskListWriteLock.lock();
         try
         {
             taskContainer = this.taskIndex.get(id);
@@ -1654,14 +1655,14 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 {
                     ((MetricImpl) taskContainer.getMetrics()).dispose();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "dispose metrics", e);
                 }
                 return null;
             }
 
-            TaskControlImpl taskControl = taskContainer.getTaskControl();
+            final TaskControlImpl taskControl = taskContainer.getTaskControl();
 
             if(heartBeatTimeOut > 0)
             {
@@ -1684,22 +1685,22 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListWriteLock.unlock();
+            this.taskListWriteLock.unlock();
         }
     }
 
     @Override
-    public IQueueTask getTask(String id)
+    public IQueueTask getTask(final String id)
     {
         if(this.disposed)
         {
             return null;
         }
 
-        taskListReadLock.lock();
+        this.taskListReadLock.lock();
         try
         {
-            TaskContainer taskContainer = this.taskIndex.get(id);
+            final TaskContainer taskContainer = this.taskIndex.get(id);
             if(taskContainer != null)
             {
                 if(!taskContainer.getTaskControl().isDone())
@@ -1710,24 +1711,24 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListReadLock.unlock();
+            this.taskListReadLock.unlock();
         }
 
         return null;
     }
 
     @Override
-    public IQueueTask removeTask(String id)
+    public IQueueTask removeTask(final String id)
     {
         if(this.disposed)
         {
             return null;
         }
 
-        taskListWriteLock.lock();
+        this.taskListWriteLock.lock();
         try
         {
-            TaskContainer taskContainer = this.taskIndex.get(id);
+            final TaskContainer taskContainer = this.taskIndex.get(id);
             if(taskContainer != null)
             {
                 this.taskIndex.remove(id);
@@ -1737,7 +1738,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 {
                     ((MetricImpl) taskContainer.getMetrics()).dispose();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "dispose metrics", e);
                 }
@@ -1745,14 +1746,14 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            taskListWriteLock.unlock();
+            this.taskListWriteLock.unlock();
         }
 
         return null;
     }
 
     @Override
-    public IQueuedEvent getEvent(String uuid)
+    public IQueuedEvent getEvent(final String uuid)
     {
         if(this.disposed)
         {
@@ -1769,10 +1770,10 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             return null;
         }
 
-        Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
+        final Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
         try
         {
-            for (IQueuedEvent queuedEvent : snapshot)
+            for (final IQueuedEvent queuedEvent : snapshot)
             {
                 if(uuid.equals(queuedEvent.getUUID()))
                 {
@@ -1786,7 +1787,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             {
                 snapshot.close();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "close multichain snapshot", e);
             }
@@ -1796,7 +1797,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public List<IQueuedEvent> getEventList(String[] topics, Filter eventFilter, Filter nativeEventFilter)
+    public List<IQueuedEvent> getEventList(final String[] topics, final Filter eventFilter, final Filter nativeEventFilter)
     {
         if(this.disposed)
         {
@@ -1804,11 +1805,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
 
         boolean match = true;
-        List<IQueuedEvent> queryList = new ArrayList<>();
-        Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
+        final List<IQueuedEvent> queryList = new ArrayList<>();
+        final Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
         try
         {
-            for (IQueuedEvent queuedEvent : snapshot)
+            for (final IQueuedEvent queuedEvent : snapshot)
             {
                 match = true;
                 if((topics != null) && (topics.length != 0))
@@ -1846,7 +1847,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                         {
                             while (topic.startsWith("*"))
                             {
-                                topic = topic.substring(1, topic.length());
+                                topic = topic.substring(1);
                             }
                             if(queuedEvent.getEvent().getTopic().endsWith(topic))
                             {
@@ -1892,7 +1893,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             {
                 snapshot.close();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "close multichain snapshot", e);
             }
@@ -1901,7 +1902,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     @Override
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    public Snapshot<IQueuedEvent> getEventSnapshot(String chainName)
+    public Snapshot<IQueuedEvent> getEventSnapshot(final String chainName)
     {
         if(this.disposed)
         {
@@ -1910,8 +1911,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(Thread.currentThread() == this.queueWorker)
         {
-            Snapshot snaphot = (Snapshot) this.eventQueue.createChainView(chainName).createImmutableSnapshot();
-            snapshotsByWorkerThread.add(snaphot);
+            final Snapshot snaphot = this.eventQueue.createChainView(chainName).createImmutableSnapshot();
+            this.snapshotsByWorkerThread.add(snaphot);
             return snaphot;
         }
         return (Snapshot) this.eventQueue.createChainView(chainName).createImmutableSnapshot();
@@ -1919,7 +1920,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     @Override
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    public Snapshot<IQueuedEvent> getEventSnapshotPoll(String chainName)
+    public Snapshot<IQueuedEvent> getEventSnapshotPoll(final String chainName)
     {
         if(this.disposed)
         {
@@ -1928,8 +1929,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(Thread.currentThread() == this.queueWorker)
         {
-            Snapshot snaphot = (Snapshot) this.eventQueue.createChainView(chainName).createImmutableSnapshotPoll();
-            snapshotsByWorkerThread.add(snaphot);
+            final Snapshot snaphot = this.eventQueue.createChainView(chainName).createImmutableSnapshotPoll();
+            this.snapshotsByWorkerThread.add(snaphot);
             return snaphot;
         }
         return (Snapshot) this.eventQueue.createChainView(chainName).createImmutableSnapshotPoll();
@@ -1944,33 +1945,33 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         try
         {
-            for (Snapshot<IQueuedEvent> snapshot : this.snapshotsByWorkerThread)
+            for (final Snapshot<IQueuedEvent> snapshot : this.snapshotsByWorkerThread)
             {
                 try
                 {
                     snapshot.close();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "close multichain worker snapshots", e);
                 }
             }
             this.snapshotsByWorkerThread.clear();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "close multichain worker snapshots", e);
         }
     }
 
-    protected boolean removeEvent(QueuedEventImpl event)
+    protected boolean removeEvent(final QueuedEventImpl event)
     {
         if(event == null)
         {
             return false;
         }
 
-        Node<QueuedEventImpl> node = event.getNode();
+        final Node<QueuedEventImpl> node = event.getNode();
         if(node != null)
         {
             node.unlinkFromAllChains();
@@ -1988,7 +1989,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public boolean removeEvent(String uuid)
+    public boolean removeEvent(final String uuid)
     {
         if(this.disposed)
         {
@@ -2001,15 +2002,15 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
 
         QueuedEventImpl removed = null;
-        Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
+        final Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
 
         try
         {
-            for (QueuedEventImpl event : snapshot)
+            for (final QueuedEventImpl event : snapshot)
             {
                 if(uuid.equals(event.getUUID()))
                 {
-                    Node<QueuedEventImpl> node = event.getNode();
+                    final Node<QueuedEventImpl> node = event.getNode();
                     if(node != null)
                     {
                         node.unlinkFromAllChains();
@@ -2030,7 +2031,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             {
                 snapshot.close();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "close multichain snapshot", e);
             }
@@ -2047,7 +2048,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public boolean removeEventList(List<String> uuidList)
+    public boolean removeEventList(final List<String> uuidList)
     {
         if(this.disposed)
         {
@@ -2065,13 +2066,13 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
 
         boolean removed = false;
-        List<QueuedEventImpl> removeEventList = new ArrayList<QueuedEventImpl>(uuidList.size());
-        Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
+        final List<QueuedEventImpl> removeEventList = new ArrayList<QueuedEventImpl>(uuidList.size());
+        final Snapshot<QueuedEventImpl> snapshot = this.chainEventQueue.createImmutableSnapshot();
         try
         {
-            for (QueuedEventImpl event : snapshot)
+            for (final QueuedEventImpl event : snapshot)
             {
-                for (String uuid : uuidList)
+                for (final String uuid : uuidList)
                 {
                     if(uuid == null)
                     {
@@ -2084,7 +2085,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                     if(uuid.equals(event.getUUID()))
                     {
                         removed = true;
-                        Node<QueuedEventImpl> node = event.getNode();
+                        final Node<QueuedEventImpl> node = event.getNode();
                         if(node != null)
                         {
                             node.unlinkFromAllChains();
@@ -2105,7 +2106,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             {
                 snapshot.close();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "close multichain snapshot", e);
             }
@@ -2123,25 +2124,25 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public List<ControllerContainer> getConfigurationList()
     {
-        List<ControllerContainer> list = controllerListCopy;
+        List<ControllerContainer> list = this.controllerListCopy;
         if(list != null)
         {
             return list;
         }
-        controllerListReadLock.lock();
+        this.controllerListReadLock.lock();
         try
         {
             list = new ArrayList<ControllerContainer>();
-            for (ControllerContainer configuration : controllerList)
+            for (final ControllerContainer configuration : this.controllerList)
             {
                 list.add(configuration);
             }
             list = Collections.unmodifiableList(list);
-            controllerListCopy = list;
+            this.controllerListCopy = list;
         }
         finally
         {
-            controllerListReadLock.unlock();
+            this.controllerListReadLock.unlock();
         }
 
         return list;
@@ -2149,25 +2150,25 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public List<ServiceContainer> getServiceList()
     {
-        List<ServiceContainer> list = serviceListCopy;
+        List<ServiceContainer> list = this.serviceListCopy;
         if(list != null)
         {
             return list;
         }
-        serviceListReadLock.lock();
+        this.serviceListReadLock.lock();
         try
         {
             list = new ArrayList<ServiceContainer>();
-            for (ServiceContainer service : serviceList)
+            for (final ServiceContainer service : this.serviceList)
             {
                 list.add(service);
             }
             list = Collections.unmodifiableList(list);
-            serviceListCopy = list;
+            this.serviceListCopy = list;
         }
         finally
         {
-            serviceListReadLock.unlock();
+            this.serviceListReadLock.unlock();
         }
 
         return list;
@@ -2189,7 +2190,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         boolean timeOut = false;
         if(worker != null)
         {
-            AtomicBoolean stopTask = new AtomicBoolean(false);
+            final AtomicBoolean stopTask = new AtomicBoolean(false);
             try
             {
                 timeOut = worker.checkTimeOut(stopTask);
@@ -2209,11 +2210,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                     }
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "check worker timeout", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "check worker timeout", e);
             }
@@ -2234,8 +2235,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             if(!this.queueScopeList.isEmpty())
             {
-                List<QueueSessionScopeImpl> scopeCopyList = new ArrayList<QueueSessionScopeImpl>(this.queueScopeList);
-                for (QueueSessionScopeImpl scope : scopeCopyList)
+                final List<QueueSessionScopeImpl> scopeCopyList = new ArrayList<QueueSessionScopeImpl>(this.queueScopeList);
+                for (final QueueSessionScopeImpl scope : scopeCopyList)
                 {
                     scope.dispose();
                 }
@@ -2252,13 +2253,13 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             this.configurationPropertyBlock.removeModifyListener(this.queueConfigurationModifyListener);
         }
 
-        for (IEventDispatcherExtension extension : this.eventDispatcher.getEventDispatcherExtensionList())
+        for (final IEventDispatcherExtension extension : this.eventDispatcher.getEventDispatcherExtensionList())
         {
             try
             {
                 extension.unregisterEventQueue(this.eventDispatcher, this);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "unregister queue from extension", e);
             }
@@ -2270,12 +2271,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if((this instanceof QueueSessionScopeImpl) && (this.parent != null))
         {
-            parent.removeScope((QueueSessionScopeImpl) this);
+            this.parent.removeScope((QueueSessionScopeImpl) this);
 
-            controllerListReadLock.lock();
+            this.controllerListReadLock.lock();
             try
             {
-                for (ControllerContainer controllerContainer : this.controllerList)
+                for (final ControllerContainer controllerContainer : this.controllerList)
                 {
                     if(controllerContainer.isImplementingIOnQueueDetach())
                     {
@@ -2285,11 +2286,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
             finally
             {
-                controllerListReadLock.unlock();
+                this.controllerListReadLock.unlock();
             }
         }
 
-        serviceListWriteLock.lock();
+        this.serviceListWriteLock.lock();
         try
         {
             this.serviceList.clear();
@@ -2299,24 +2300,24 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         finally
         {
-            serviceListWriteLock.unlock();
+            this.serviceListWriteLock.unlock();
         }
 
         this.sharedEventLock = null;
 
         try
         {
-            taskListReadLock.lock();
+            this.taskListReadLock.lock();
             try
             {
-                for (Entry<String, TaskContainer> taskContainerEntry : this.taskIndex.entrySet())
+                for (final Entry<String, TaskContainer> taskContainerEntry : this.taskIndex.entrySet())
                 {
                     try
                     {
                         taskContainerEntry.getValue().getTaskControl().setDone();
                         ((MetricImpl) taskContainerEntry.getValue().getMetrics()).dispose();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
                         log(LogService.LOG_ERROR, "set queue task / service done", e);
                     }
@@ -2324,93 +2325,93 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
             finally
             {
-                taskListReadLock.unlock();
+                this.taskListReadLock.unlock();
             }
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         try
         {
             this.disabledRules.clear();
             this.disabledRules = null;
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         try
         {
-            if(metrics != null)
+            if(this.metrics != null)
             {
-                metrics.dispose();
+                this.metrics.dispose();
             }
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         try
         {
-            chainEventQueue.dispose();
+            this.chainEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose event queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose event queue", e); }
 
         try
         {
-            eventQueue.dispose();
+            this.eventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose event queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose event queue", e); }
 
         try
         {
-            chainNewEventQueue.dispose();
+            this.chainNewEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose new event queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose new event queue", e); }
 
         try
         {
-            newEventQueue.dispose();
+            this.newEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose new event queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose new event queue", e); }
 
         try
         {
-            chainRemovedEventQueue.dispose();
+            this.chainRemovedEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose removed event queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose removed event queue", e); }
 
         try
         {
-            removedEventQueue.dispose();
+            this.removedEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose removed event queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose removed event queue", e); }
 
         try
         {
-            chainFireEventQueue.dispose();
+            this.chainFireEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose fire vent queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose fire vent queue", e); }
 
         try
         {
-            fireEventQueue.dispose();
+            this.fireEventQueue.dispose();
         }
-        catch (Exception e) { log(LogService.LOG_ERROR, "dispose fire vent queue", e); }
+        catch (final Exception e) { log(LogService.LOG_ERROR, "dispose fire vent queue", e); }
 
         this.chainDispatcher = null;
         this.registrationTypes = null;
 
     }
 
-    private void removeScope(QueueSessionScopeImpl scope)
+    private void removeScope(final QueueSessionScopeImpl scope)
     {
         List<QueueSessionScopeImpl> childList = null;
         this.queueScopeListWriteLock.lock();
         try
         {
-            UUID scopeId = scope.getScopeId();
+            final UUID scopeId = scope.getScopeId();
             if(scopeId != null)
             {
-                List<IQueueChildScope> copyList = this.queueScopeListCopy;
+                final List<IQueueChildScope> copyList = this.queueScopeListCopy;
                 if(!((copyList == null) || copyList.isEmpty()))
                 {
                     QueueSessionScopeImpl scopeTest;
-                    for (IQueueChildScope copyItem : copyList)
+                    for (final IQueueChildScope copyItem : copyList)
                     {
                         scopeTest = (QueueSessionScopeImpl) copyItem;
                         if(scopeId.equals(scopeTest.getParentScopeId()))
@@ -2436,7 +2437,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(childList != null)
         {
-            for (QueueSessionScopeImpl childItem : childList)
+            for (final QueueSessionScopeImpl childItem : childList)
             {
                 childItem.dispose();
             }
@@ -2469,12 +2470,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public EventDispatcherImpl getEventDispatcher()
     {
-        return eventDispatcher;
+        return this.eventDispatcher;
     }
 
     public Snapshot<String> getSignalsSnapshot()
     {
-        if(!signalListUpdate)
+        if(!this.signalListUpdate)
         {
             return null;
         }
@@ -2485,7 +2486,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public Snapshot<? extends IQueuedEvent> getNewScheduledEventsSnaphot()
     {
-        if(!newScheduledListUpdate)
+        if(!this.newScheduledListUpdate)
         {
             return null;
         }
@@ -2496,7 +2497,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public Snapshot<? extends IQueuedEvent> getRemovedEventsSnapshot()
     {
-        if(!removedEventListUpdate)
+        if(!this.removedEventListUpdate)
         {
             return null;
         }
@@ -2507,7 +2508,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public Snapshot<Event> getFiredEventsSnapshot()
     {
-        if(!firedEventListUpdate)
+        if(!this.firedEventListUpdate)
         {
             return null;
         }
@@ -2517,7 +2518,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public void sendEvent(String topic, Map<String, ?> properties)
+    public void sendEvent(final String topic, final Map<String, ?> properties)
     {
         if(this.disposed)
         {
@@ -2531,12 +2532,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             timerContext = getMetrics().timer(IMetrics.METRICS_SEND_EVENT).time();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "metric timer service", e);
         }
 
-        Event event = new Event(topic, properties);
+        final Event event = new Event(topic, properties);
         try
         {
             this.eventDispatcher.eventAdmin.sendEvent(event);
@@ -2545,7 +2546,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             if(timerContext != null)
             {
-                try { timerContext.stop(); }catch (Exception e) { }
+                try { timerContext.stop(); }catch (final Exception e) { }
             }
 
             if(this.registrationTypes.onFireEvents)
@@ -2558,7 +2559,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public void postEvent(String topic, Map<String, ?> properties)
+    public void postEvent(final String topic, final Map<String, ?> properties)
     {
         if(this.disposed)
         {
@@ -2571,12 +2572,12 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             getMetrics().meter(IMetrics.METRICS_POST_EVENT).mark();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric counter", e);
         }
 
-        Event event = new Event(topic, properties);
+        final Event event = new Event(topic, properties);
         this.eventDispatcher.eventAdmin.postEvent(event);
 
         if(this.registrationTypes.onFireEvents)
@@ -2587,7 +2588,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
     }
 
-    protected void notifyOrCreateWorker(long nextRuntimeStamp)
+    protected void notifyOrCreateWorker(final long nextRuntimeStamp)
     {
         if(this.disposed)
         {
@@ -2635,8 +2636,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                         {
                             queueWorker.stopWorker();
                         }
-                        catch (Exception e) { this.log(LogService.LOG_ERROR, "stop worker", e); }
-                        catch (Error e) { this.log(LogService.LOG_ERROR, "stop worker", e); }
+                        catch (final Exception e) { this.log(LogService.LOG_ERROR, "stop worker", e); }
+                        catch (final Error e) { this.log(LogService.LOG_ERROR, "stop worker", e); }
                     }
 
                     queueWorker = new QueueWorker(this);
@@ -2671,7 +2672,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
     }
 
-    protected boolean checkFreeWorker(QueueWorker worker, long nextRun)
+    protected boolean checkFreeWorker(final QueueWorker worker, final long nextRun)
     {
         if(worker == null)
         {
@@ -2743,7 +2744,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
     }
 
-    protected boolean checkWorkerShutdown(QueueWorker worker)
+    protected boolean checkWorkerShutdown(final QueueWorker worker)
     {
         if(worker == null)
         {
@@ -2789,17 +2790,17 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 return false;
             }
 
-            taskListReadLock.lock();
+            this.taskListReadLock.lock();
             try
             {
-                if(!taskList.isEmpty())
+                if(!this.taskList.isEmpty())
                 {
                     return false;
                 }
             }
             finally
             {
-                taskListReadLock.unlock();
+                this.taskListReadLock.unlock();
             }
 
             if(this.currentSpooledQueueWorker != null)
@@ -2851,7 +2852,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public void signal(String signal)
+    public void signal(final String signal)
     {
         if(this.disposed)
         {
@@ -2865,7 +2866,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             getMetrics().meter(IMetrics.METRICS_SIGNAL).mark();
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             log(LogService.LOG_ERROR, "mark metric signal", e);
         }
@@ -2878,7 +2879,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public Snapshot<IOnQueueAttach> getOnQueueAttachList()
     {
-        if(!onQueueAttachListUpdate)
+        if(!this.onQueueAttachListUpdate)
         {
             return null;
         }
@@ -2887,7 +2888,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         return this.chainOnQueueAttachQueue.createImmutableSnapshotPoll();
     }
 
-    public void addOnQueueAttach(IOnQueueAttach onQueueAttach)
+    public void addOnQueueAttach(final IOnQueueAttach onQueueAttach)
     {
         this.onQueueAttachListUpdate = true;
         this.chainOnQueueAttachQueue.defaultLinker().append(onQueueAttach);
@@ -2895,32 +2896,32 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         this.notifyOrCreateWorker(-1);
     }
 
-    protected void log(int logServiceLevel, String logMessage, Throwable e)
+    protected void log(final int logServiceLevel, final String logMessage, final Throwable e)
     {
         this.eventDispatcher.log(logServiceLevel, logMessage, e);
     }
 
-    public void registerOnExtension(IEventDispatcherExtension extension)
+    public void registerOnExtension(final IEventDispatcherExtension extension)
     {
         this.metrics.registerOnExtension(extension);
     }
 
-    public String getCategory()
+    @Override public String getCategory()
     {
-        return category;
+        return this.category;
     }
 
-    public void setCategory(String category)
+    @Override public void setCategory(final String category)
     {
         this.category = category;
     }
 
-    public String getName()
+    @Override public String getName()
     {
-        return name;
+        return this.name;
     }
 
-    public void setName(String name)
+    @Override public void setName(final String name)
     {
         this.name = name;
     }
@@ -2937,18 +2938,19 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public QueueConfigurationModifyListener getQueueConfigurationModifyListener()
     {
-        return queueConfigurationModifyListener;
+        return this.queueConfigurationModifyListener;
     }
 
-    public void setQueueConfigurationModifyListener(QueueConfigurationModifyListener queueConfigurationModifyListener)
+    public void setQueueConfigurationModifyListener(final QueueConfigurationModifyListener queueConfigurationModifyListener)
     {
         this.queueConfigurationModifyListener = queueConfigurationModifyListener;
     }
 
     @Override
-    public IQueueChildScope createChildScope(UUID scopeId, String scopeName, IQueueChildScope parentScope, Map<String, Object> configurationProperties, Map<String, Object> stateProperties, boolean adoptContoller, boolean adoptServices)
+    public IQueueChildScope createChildScope(UUID scopeId, final String scopeName, final IQueueChildScope parentScope, final Map<String, Object> configurationProperties, final Map<String, Object> stateProperties,
+            final boolean adoptContoller, final boolean adoptServices)
     {
-        if(disposed)
+        if(this.disposed)
         {
             return null;
         }
@@ -2962,7 +2964,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         this.queueScopeListWriteLock.lock();
         try
         {
-            if(disposed)
+            if(this.disposed)
             {
                 return null;
             }
@@ -3009,14 +3011,14 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public List<IQueueChildScope> getChildScopes(Filter filter)
+    public List<IQueueChildScope> getChildScopes(final Filter filter)
     {
         if(this.disposed)
         {
             return null;
         }
 
-        List<IQueueChildScope> copyList = this.queueScopeListCopy;
+        final List<IQueueChildScope> copyList = this.queueScopeListCopy;
         if(copyList.isEmpty())
         {
             return copyList;
@@ -3025,8 +3027,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             return copyList;
         }
-        List<IQueueChildScope> filterList = new ArrayList<IQueueChildScope>();
-        for (IQueueChildScope scope : copyList)
+        final List<IQueueChildScope> filterList = new ArrayList<IQueueChildScope>();
+        for (final IQueueChildScope scope : copyList)
         {
             if(scope.getConfigurationPropertyBlock().isEmpty())
             {
@@ -3039,7 +3041,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                     filterList.add(scope);
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "get scopelist by filter", e);
             }
@@ -3047,22 +3049,22 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         return Collections.unmodifiableList(filterList);
     }
 
-    protected List<IQueueChildScope> getChildSessionScopes(UUID parentScopeId)
+    protected List<IQueueChildScope> getChildSessionScopes(final UUID parentScopeId)
     {
         if(this.disposed)
         {
             return null;
         }
 
-        List<IQueueChildScope> copyList = this.queueScopeListCopy;
+        final List<IQueueChildScope> copyList = this.queueScopeListCopy;
         if(copyList.isEmpty())
         {
             return copyList;
         }
-        List<IQueueChildScope> filterList = new ArrayList<IQueueChildScope>();
-        for (IQueueChildScope scope : copyList)
+        final List<IQueueChildScope> filterList = new ArrayList<IQueueChildScope>();
+        for (final IQueueChildScope scope : copyList)
         {
-            UUID currentParentScopeId = ((QueueSessionScopeImpl) scope).getParentScopeId();
+            final UUID currentParentScopeId = ((QueueSessionScopeImpl) scope).getParentScopeId();
             if((parentScopeId == null) && (currentParentScopeId == null))
             {
                 filterList.add(scope);
@@ -3082,7 +3084,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     }
 
     @Override
-    public IQueueChildScope getChildScope(UUID scopeId)
+    public IQueueChildScope getChildScope(final UUID scopeId)
     {
         if(this.disposed)
         {
@@ -3100,19 +3102,19 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
     }
 
-    public int getEventListLimit()
+    @Override public int getEventListLimit()
     {
-        return eventListLimit;
+        return this.eventListLimit;
     }
 
-    public void setEventListLimit(int eventListLimit)
+    @Override public void setEventListLimit(final int eventListLimit)
     {
         this.eventListLimit = eventListLimit;
     }
 
-    public ConsumeEventHandler addConsumeEventHandler(ConsumeEventHandler consumeEventHandler)
+    public ConsumeEventHandler addConsumeEventHandler(final ConsumeEventHandler consumeEventHandler)
     {
-        consumeEventHandlerListWriteLock.lock();
+        this.consumeEventHandlerListWriteLock.lock();
         try
         {
             if(this.consumeEventHandlerList == null)
@@ -3120,21 +3122,21 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 this.consumeEventHandlerList = new ArrayList<ConsumeEventHandler>();
             }
             this.consumeEventHandlerList.add(consumeEventHandler);
-            consumeEventHandlerCopyList = null;
+            this.consumeEventHandlerCopyList = null;
             return consumeEventHandler;
         }
         finally
         {
-            consumeEventHandlerListWriteLock.unlock();
+            this.consumeEventHandlerListWriteLock.unlock();
         }
     }
 
-    public void removeConsumeEventHandler(ConsumeEventHandler consumeEventHandler)
+    public void removeConsumeEventHandler(final ConsumeEventHandler consumeEventHandler)
     {
-        consumeEventHandlerListWriteLock.lock();
+        this.consumeEventHandlerListWriteLock.lock();
         try
         {
-            consumeEventHandlerCopyList = null;
+            this.consumeEventHandlerCopyList = null;
 
             if(this.consumeEventHandlerList == null)
             {
@@ -3142,11 +3144,10 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
 
             while (this.consumeEventHandlerList.remove(consumeEventHandler)) { }
-            ;
         }
         finally
         {
-            consumeEventHandlerListWriteLock.unlock();
+            this.consumeEventHandlerListWriteLock.unlock();
         }
     }
 
@@ -3156,18 +3157,18 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         {
             return null;
         }
-        consumeEventHandlerListReadLock.lock();
+        this.consumeEventHandlerListReadLock.lock();
         try
         {
-            if(consumeEventHandlerCopyList == null)
+            if(this.consumeEventHandlerCopyList == null)
             {
-                consumeEventHandlerCopyList = Collections.unmodifiableList(new ArrayList<ConsumeEventHandler>(consumeEventHandlerList));
+                this.consumeEventHandlerCopyList = Collections.unmodifiableList(new ArrayList<ConsumeEventHandler>(this.consumeEventHandlerList));
             }
-            return consumeEventHandlerCopyList;
+            return this.consumeEventHandlerCopyList;
         }
         finally
         {
-            consumeEventHandlerListReadLock.unlock();
+            this.consumeEventHandlerListReadLock.unlock();
         }
 
     }
@@ -3180,11 +3181,11 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     protected ReentrantLock getSharedEventLock()
     {
-        return sharedEventLock;
+        return this.sharedEventLock;
     }
 
     @Override
-    public void enableRule(String ruleId)
+    public void enableRule(final String ruleId)
     {
         if(this.disposed)
         {
@@ -3193,23 +3194,23 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(this.disabledRules.contains(ruleId))
         {
-            genericQueueSpoolLock.lock();
+            this.genericQueueSpoolLock.lock();
             try
             {
-                Set<String> newDisabledRules = new HashSet<String>(this.disabledRules);
+                final Set<String> newDisabledRules = new HashSet<String>(this.disabledRules);
                 newDisabledRules.remove(ruleId);
                 this.disabledRules = newDisabledRules;
             }
             finally
             {
-                genericQueueSpoolLock.unlock();
+                this.genericQueueSpoolLock.unlock();
             }
             this.chainDispatcher.reset();
         }
     }
 
     @Override
-    public void disableRule(String ruleId)
+    public void disableRule(final String ruleId)
     {
         if(this.disposed)
         {
@@ -3218,22 +3219,22 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
         if(!this.disabledRules.contains(ruleId))
         {
-            genericQueueSpoolLock.lock();
+            this.genericQueueSpoolLock.lock();
             try
             {
-                Set<String> newDisabledRules = new HashSet<String>(this.disabledRules);
+                final Set<String> newDisabledRules = new HashSet<String>(this.disabledRules);
                 newDisabledRules.add(ruleId);
                 this.disabledRules = newDisabledRules;
             }
             finally
             {
-                genericQueueSpoolLock.unlock();
+                this.genericQueueSpoolLock.unlock();
             }
             this.chainDispatcher.reset();
         }
     }
 
-    public boolean ruleIsDisabled(String ruleId)
+    public boolean ruleIsDisabled(final String ruleId)
     {
         if(this.disposed)
         {
@@ -3245,9 +3246,9 @@ public class QueueImpl implements IQueue, IExtensibleQueue
 
     public void recalcRegistrationTypes()
     {
-        RegistrationTypes newRegistrationTypes = new RegistrationTypes();
+        final RegistrationTypes newRegistrationTypes = new RegistrationTypes();
 
-        for (ControllerContainer controllerContainer : getConfigurationList())
+        for (final ControllerContainer controllerContainer : getConfigurationList())
         {
             if(controllerContainer.isImplementingIOnScheduleEvent())
             {

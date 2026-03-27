@@ -24,15 +24,15 @@ public class BaseHeartBeatTimeOutJob implements IQueueTask
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IMetrics metrics = taskContext.getTaskMetrics();
+        final IMetrics metrics = taskContext.getTaskMetrics();
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
@@ -43,7 +43,7 @@ public class BaseHeartBeatTimeOutJob implements IQueueTask
         {
             Thread.sleep(2000);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
@@ -54,7 +54,7 @@ public class BaseHeartBeatTimeOutJob implements IQueueTask
         {
             Thread.sleep(3000);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
@@ -65,7 +65,7 @@ public class BaseHeartBeatTimeOutJob implements IQueueTask
         {
             Thread.sleep(4000);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
@@ -75,7 +75,7 @@ public class BaseHeartBeatTimeOutJob implements IQueueTask
         {
             Thread.sleep(5000);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }

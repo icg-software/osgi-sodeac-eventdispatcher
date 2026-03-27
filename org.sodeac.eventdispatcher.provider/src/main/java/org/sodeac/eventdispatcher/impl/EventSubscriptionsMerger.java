@@ -25,11 +25,11 @@ import org.sodeac.eventdispatcher.api.QueueComponentConfiguration;
 
 public class EventSubscriptionsMerger
 {
-    private QueueImpl queue;
-    private Map<String, QueueComponentConfiguration.SubscribeEvent> subscriptionIndex;
-    private Map<String, ConsumeEventHandler> eventHandlerIndex;
+    private final QueueImpl queue;
+    private final Map<String, QueueComponentConfiguration.SubscribeEvent> subscriptionIndex;
+    private final Map<String, ConsumeEventHandler> eventHandlerIndex;
 
-    protected EventSubscriptionsMerger(QueueImpl queue, ControllerContainer remove, ControllerContainer add)
+    protected EventSubscriptionsMerger(final QueueImpl queue, final ControllerContainer remove, final ControllerContainer add)
     {
         super();
         this.queue = queue;
@@ -38,13 +38,13 @@ public class EventSubscriptionsMerger
         this.analyse(remove, add);
     }
 
-    private void analyse(ControllerContainer remove, ControllerContainer add)
+    private void analyse(final ControllerContainer remove, final ControllerContainer add)
     {
-        subscriptionIndex.clear();
-        eventHandlerIndex.clear();
+        this.subscriptionIndex.clear();
+        this.eventHandlerIndex.clear();
         String key;
 
-        for (ControllerContainer controllerContainer : queue.getConfigurationList())
+        for (final ControllerContainer controllerContainer : this.queue.getConfigurationList())
         {
             if(controllerContainer == remove)
             {
@@ -53,7 +53,7 @@ public class EventSubscriptionsMerger
 
             if(controllerContainer.getSubscribeEventList() != null)
             {
-                for (QueueComponentConfiguration.SubscribeEvent subscribeEvent : controllerContainer.getSubscribeEventList())
+                for (final QueueComponentConfiguration.SubscribeEvent subscribeEvent : controllerContainer.getSubscribeEventList())
                 {
                     if(subscribeEvent.getTopic() == null)
                     {
@@ -79,11 +79,11 @@ public class EventSubscriptionsMerger
 
                     key = subscribeEvent.getTopic() + "..." + (subscribeEvent.getLdapFilter() == null ? "" : subscribeEvent.getLdapFilter());
 
-                    if(subscriptionIndex.containsKey(key))
+                    if(this.subscriptionIndex.containsKey(key))
                     {
                         continue;
                     }
-                    subscriptionIndex.put(key, subscribeEvent);
+                    this.subscriptionIndex.put(key, subscribeEvent);
 
                 } // end subscribe event loop
             }
@@ -93,7 +93,7 @@ public class EventSubscriptionsMerger
         {
             if(add.getSubscribeEventList() != null)
             {
-                for (QueueComponentConfiguration.SubscribeEvent subscribeEvent : add.getSubscribeEventList())
+                for (final QueueComponentConfiguration.SubscribeEvent subscribeEvent : add.getSubscribeEventList())
                 {
                     if(subscribeEvent.getTopic() == null)
                     {
@@ -119,20 +119,20 @@ public class EventSubscriptionsMerger
 
                     key = subscribeEvent.getTopic() + "..." + (subscribeEvent.getLdapFilter() == null ? "" : subscribeEvent.getLdapFilter());
 
-                    if(subscriptionIndex.containsKey(key))
+                    if(this.subscriptionIndex.containsKey(key))
                     {
                         continue;
                     }
 
-                    subscriptionIndex.put(key, subscribeEvent);
+                    this.subscriptionIndex.put(key, subscribeEvent);
                 } // end subscribe event loop
             }
         }
 
-        List<ConsumeEventHandler> consumerList = queue.getConsumeEventHandlerList();
+        final List<ConsumeEventHandler> consumerList = this.queue.getConsumeEventHandlerList();
         if(consumerList != null)
         {
-            for (ConsumeEventHandler eventHandler : consumerList)
+            for (final ConsumeEventHandler eventHandler : consumerList)
             {
                 this.eventHandlerIndex.put(eventHandler.getKey(), eventHandler);
             }
@@ -141,28 +141,28 @@ public class EventSubscriptionsMerger
 
     public void merge()
     {
-        for (Entry<String, QueueComponentConfiguration.SubscribeEvent> entry : this.subscriptionIndex.entrySet())
+        for (final Entry<String, QueueComponentConfiguration.SubscribeEvent> entry : this.subscriptionIndex.entrySet())
         {
             if(this.eventHandlerIndex.get(entry.getKey()) == null)
             {
-                QueueComponentConfiguration.SubscribeEvent subscribeEvent = entry.getValue();
-                ConsumeEventHandler handler = new ConsumeEventHandler(queue.getEventDispatcher(), queue.getId(), entry.getKey());
-                Hashtable<String, Object> registerProperties = new Hashtable<String, Object>();
+                final QueueComponentConfiguration.SubscribeEvent subscribeEvent = entry.getValue();
+                final ConsumeEventHandler handler = new ConsumeEventHandler(this.queue.getEventDispatcher(), this.queue.getId(), entry.getKey());
+                final Hashtable<String, Object> registerProperties = new Hashtable<String, Object>();
                 registerProperties.put(EventConstants.EVENT_TOPIC, subscribeEvent.getTopic());
                 if((subscribeEvent.getLdapFilter() != null) && (!subscribeEvent.getLdapFilter().isEmpty()))
                 {
                     registerProperties.put(EventConstants.EVENT_FILTER, subscribeEvent.getLdapFilter());
                 }
-                ServiceRegistration<EventHandler> registration = queue.getEventDispatcher().getContext().getBundleContext().registerService(EventHandler.class, handler, registerProperties);
+                final ServiceRegistration<EventHandler> registration = this.queue.getEventDispatcher().getContext().getBundleContext().registerService(EventHandler.class, handler, registerProperties);
                 handler.setRegistration(registration);
-                queue.addConsumeEventHandler(handler);
+                this.queue.addConsumeEventHandler(handler);
             }
         }
-        for (Entry<String, ConsumeEventHandler> entry : this.eventHandlerIndex.entrySet())
+        for (final Entry<String, ConsumeEventHandler> entry : this.eventHandlerIndex.entrySet())
         {
             if(this.subscriptionIndex.get(entry.getKey()) == null)
             {
-                ConsumeEventHandler handler = entry.getValue();
+                final ConsumeEventHandler handler = entry.getValue();
                 if(handler.getQueueId() == null)
                 {
                     continue;
@@ -172,7 +172,7 @@ public class EventSubscriptionsMerger
                     continue;
                 }
 
-                ServiceRegistration<EventHandler> registration = handler.getRegistration();
+                final ServiceRegistration<EventHandler> registration = handler.getRegistration();
                 handler.setRegistration(null);
                 try
                 {
@@ -181,11 +181,11 @@ public class EventSubscriptionsMerger
                         registration.unregister();
                     }
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
-                    queue.log(LogService.LOG_ERROR, "Unregistration Consuming Event for queue " + queue.getId(), e);
+                    this.queue.log(LogService.LOG_ERROR, "Unregistration Consuming Event for queue " + this.queue.getId(), e);
                 }
-                queue.removeConsumeEventHandler(entry.getValue());
+                this.queue.removeConsumeEventHandler(entry.getValue());
             }
         }
     }

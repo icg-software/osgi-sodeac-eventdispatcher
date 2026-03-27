@@ -32,7 +32,7 @@ public interface IEventDispatcher
      * @throws QueueNotFoundException
      * @throws QueueIsFullException
      */
-    public void queueEvent(String queueId, Event event) throws QueueNotFoundException, QueueIsFullException;
+    void queueEvent(String queueId, Event event) throws QueueNotFoundException, QueueIsFullException;
 
     /**
      * queue a list of osgi events to addressed queue
@@ -43,21 +43,21 @@ public interface IEventDispatcher
      * @throws QueueNotFoundException
      * @throws QueueIsFullException
      */
-    public void queueEventList(String queueId, List<Event> eventList) throws QueueNotFoundException, QueueIsFullException;
+    void queueEventList(String queueId, List<Event> eventList) throws QueueNotFoundException, QueueIsFullException;
 
     /**
      * factory-methode creating instance of {@link IPropertyBlock}
      *
      * @return instance of {@link IPropertyBlock}
      */
-    public IPropertyBlock createPropertyBlock();
+    IPropertyBlock createPropertyBlock();
 
     /**
      * request for all {@link IQueue}-IDs
      *
      * @return {@link java.util.List} with queueIds
      */
-    public List<String> getQueueIdList();
+    List<String> getQueueIdList();
 
     /**
      * getter to request for {@link IQueue} with given id
@@ -66,19 +66,19 @@ public interface IEventDispatcher
      *
      * @return instance of {@link IQueue} registered with {@code queueId}
      */
-    public IQueue getQueue(String queueId);
+    IQueue getQueue(String queueId);
 
     /**
      * getter for propertyblock of dispatcher
      *
      * @return {@link IPropertyBlock} of dispatcher
      */
-    public IPropertyBlock getPropertyBlock();
+    IPropertyBlock getPropertyBlock();
 
     /**
      * getter for id of dispatcher.
      *
      * @return id of dispatcher
      */
-    public String getId();
+    String getId();
 }

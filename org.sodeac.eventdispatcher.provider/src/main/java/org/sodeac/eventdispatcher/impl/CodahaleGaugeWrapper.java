@@ -19,11 +19,11 @@ import com.codahale.metrics.Gauge;
 public class CodahaleGaugeWrapper<T> implements Gauge<T>, IGauge<T>, IExtensibleGauge<T>
 {
     private Gauge<T> gauge = null;
-    private String key;
-    private String name;
-    private MetricImpl metrics;
+    private final String key;
+    private final String name;
+    private final MetricImpl metrics;
 
-    public CodahaleGaugeWrapper(Gauge<T> gauge, String key, String name, MetricImpl metric)
+    public CodahaleGaugeWrapper(final Gauge<T> gauge, final String key, final String name, final MetricImpl metric)
     {
         super();
         this.gauge = gauge;

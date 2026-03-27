@@ -16,16 +16,16 @@ public class QueueTaskContextImpl implements IQueueTaskContext
     private IQueue queue;
     private TaskContainer dueTask;
     private List<IQueueTask> currentProcessedTaskList;
-    private List<IQueueTask> currentProcessedTaskListWritable;
-    private List<IQueueTask> currentProcessedTaskListReadOnly;
-    private List<TaskContainer> dueTaskList;
+    private final List<IQueueTask> currentProcessedTaskListWritable;
+    private final List<IQueueTask> currentProcessedTaskListReadOnly;
+    private final List<TaskContainer> dueTaskList;
 
-    public QueueTaskContextImpl(List<TaskContainer> dueTaskList)
+    public QueueTaskContextImpl(final List<TaskContainer> dueTaskList)
     {
         super();
         this.dueTaskList = dueTaskList;
-        currentProcessedTaskListWritable = new ArrayList<IQueueTask>();
-        currentProcessedTaskListReadOnly = Collections.unmodifiableList(currentProcessedTaskListWritable);
+        this.currentProcessedTaskListWritable = new ArrayList<IQueueTask>();
+        this.currentProcessedTaskListReadOnly = Collections.unmodifiableList(this.currentProcessedTaskListWritable);
     }
 
     @Override
@@ -55,19 +55,19 @@ public class QueueTaskContextImpl implements IQueueTaskContext
     @Override
     public List<IQueueTask> currentProcessedTaskList()
     {
-        if(currentProcessedTaskList == null)
+        if(this.currentProcessedTaskList == null)
         {
-            currentProcessedTaskListWritable.clear();
-            for (TaskContainer taskContainer : this.dueTaskList)
+            this.currentProcessedTaskListWritable.clear();
+            for (final TaskContainer taskContainer : this.dueTaskList)
             {
-                currentProcessedTaskListWritable.add(taskContainer.getTask());
+                this.currentProcessedTaskListWritable.add(taskContainer.getTask());
             }
         }
         this.currentProcessedTaskList = this.currentProcessedTaskListReadOnly;
         return this.currentProcessedTaskList;
     }
 
-    public void setQueue(IQueue queue)
+    public void setQueue(final IQueue queue)
     {
         this.queue = queue;
     }
@@ -81,7 +81,7 @@ public class QueueTaskContextImpl implements IQueueTaskContext
         }
     }
 
-    public void setDueTask(TaskContainer dueTask)
+    public void setDueTask(final TaskContainer dueTask)
     {
         this.dueTask = dueTask;
     }

@@ -20,13 +20,13 @@ public class SpooledQueueWorkerScheduler extends Thread
 {
     public static final long DEFAULT_WAIT_TIME = 108 * 108 * 7;
 
-    public SpooledQueueWorkerScheduler(EventDispatcherImpl eventDispatcher)
+    public SpooledQueueWorkerScheduler(final EventDispatcherImpl eventDispatcher)
     {
         super();
         this.eventDispatcher = eventDispatcher;
 
         this.scheduledList = new MultiChainList<SpooledQueueWorker>();
-        this.scheduledChain = scheduledList.createChainView(null);
+        this.scheduledChain = this.scheduledList.createChainView(null);
 
         super.setDaemon(true);
         super.setName(SpooledQueueWorkerScheduler.class.getSimpleName() + " " + eventDispatcher.getId());
@@ -37,14 +37,14 @@ public class SpooledQueueWorkerScheduler extends Thread
     private volatile boolean isUpdateNotified = false;
     private volatile long currentWait = -1;
 
-    private Object waitMonitor = new Object();
+    private final Object waitMonitor = new Object();
     private MultiChainList<SpooledQueueWorker> scheduledList = null;
     private ChainView<SpooledQueueWorker> scheduledChain = null;
 
-    protected SpooledQueueWorker scheduleQueueWorker(QueueImpl queue, long wakeUpTime)
+    protected SpooledQueueWorker scheduleQueueWorker(final QueueImpl queue, final long wakeUpTime)
     {
-        SpooledQueueWorker spooledQueueWorker = new SpooledQueueWorker(queue, wakeUpTime);
-        scheduledList.defaultLinker().append(spooledQueueWorker);
+        final SpooledQueueWorker spooledQueueWorker = new SpooledQueueWorker(queue, wakeUpTime);
+        this.scheduledList.defaultLinker().append(spooledQueueWorker);
 
         synchronized (this.waitMonitor)
         {
@@ -53,7 +53,7 @@ public class SpooledQueueWorkerScheduler extends Thread
             {
                 if(wakeUpTime < this.currentWait)
                 {
-                    waitMonitor.notify();
+                    this.waitMonitor.notify();
                 }
             }
         }
@@ -66,24 +66,24 @@ public class SpooledQueueWorkerScheduler extends Thread
     {
         SpooledQueueWorker worker;
         long spoolCleanRun = 0;
-        while (go)
+        while (this.go)
         {
             long minWakeUpTimestamp = -1;
 
-            long now = System.currentTimeMillis();
+            final long now = System.currentTimeMillis();
 
             if(spoolCleanRun < now - DEFAULT_WAIT_TIME)
             {
                 try
                 {
                     spoolCleanRun = now;
-                    eventDispatcher.checkTimeoutWorker();
+                    this.eventDispatcher.checkTimeoutWorker();
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     log(LogService.LOG_ERROR, "clean worker spooler", e);
                 }
-                catch (Error e)
+                catch (final Error e)
                 {
                     log(LogService.LOG_ERROR, "clean worker spooler", e);
                 }
@@ -91,10 +91,10 @@ public class SpooledQueueWorkerScheduler extends Thread
 
             try
             {
-                Snapshot<SpooledQueueWorker> snapshot = this.scheduledChain.createImmutableSnapshot();
+                final Snapshot<SpooledQueueWorker> snapshot = this.scheduledChain.createImmutableSnapshot();
                 try
                 {
-                    for (Node<SpooledQueueWorker> workerNode : snapshot.nodeIterable())
+                    for (final Node<SpooledQueueWorker> workerNode : snapshot.nodeIterable())
                     {
                         worker = workerNode.getElement();
                         if(worker == null)
@@ -130,11 +130,11 @@ public class SpooledQueueWorkerScheduler extends Thread
                 }
 
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run SpooledQueueWorkerScheduler", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while run SpooledQueueWorkerScheduler", e);
             }
@@ -143,11 +143,11 @@ public class SpooledQueueWorkerScheduler extends Thread
             {
                 synchronized (this.waitMonitor)
                 {
-                    if(go)
+                    if(this.go)
                     {
-                        if(isUpdateNotified)
+                        if(this.isUpdateNotified)
                         {
-                            isUpdateNotified = false;
+                            this.isUpdateNotified = false;
                         }
                         else
                         {
@@ -163,27 +163,27 @@ public class SpooledQueueWorkerScheduler extends Thread
                             if(wait > 0)
                             {
                                 this.currentWait = wait + System.currentTimeMillis();
-                                waitMonitor.wait(wait);
+                                this.waitMonitor.wait(wait);
                                 this.currentWait = -1;
                             }
                         }
                     }
                 }
             }
-            catch (InterruptedException e) { }
-            catch (Exception e)
+            catch (final InterruptedException e) { }
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run SpooledQueueWorkerScheduler", e);
             }
-            catch (Error e)
+            catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while run SpooledQueueWorkerScheduler", e);
             }
         }
-        Snapshot<SpooledQueueWorker> snapshot = this.scheduledChain.createImmutableSnapshot(); // TODO clearAlll
+        final Snapshot<SpooledQueueWorker> snapshot = this.scheduledChain.createImmutableSnapshot(); // TODO clearAlll
         try
         {
-            for (Node<SpooledQueueWorker> workerNode : snapshot.nodeIterable())
+            for (final Node<SpooledQueueWorker> workerNode : snapshot.nodeIterable())
             {
                 workerNode.unlinkFromChain(snapshot.getChainName());
             }
@@ -194,7 +194,7 @@ public class SpooledQueueWorkerScheduler extends Thread
             {
                 snapshot.close();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Error close snapshot", e);
             }
@@ -211,14 +211,14 @@ public class SpooledQueueWorkerScheduler extends Thread
             {
                 this.waitMonitor.notify();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while stop Spooled Queue Worker Scheduler", e);
             }
         }
     }
 
-    private void log(int logServiceLevel, String logMessage, Throwable e)
+    private void log(final int logServiceLevel, final String logMessage, final Throwable e)
     {
         this.eventDispatcher.log(logServiceLevel, logMessage, e);
     }

@@ -28,5 +28,5 @@ public interface IOnTaskError extends IQueueController
      * @param task      task which throws the exception
      * @param throwable throwed exception or error
      */
-    public void onTaskError(IQueue queue, IQueueTask task, Throwable throwable);
+    void onTaskError(IQueue queue, IQueueTask task, Throwable throwable);
 }

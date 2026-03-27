@@ -31,7 +31,7 @@ public abstract class AbstractTest
 {
     protected boolean testStrictTime = true;
 
-    public static ProvisionOption<?> reactorBundle(String artifactId, String version)
+    public static ProvisionOption<?> reactorBundle(final String artifactId, final String version)
     {
         String fileName = String.format("%s/../%s/target/%s-%s.jar", PathUtils.getBaseDir(), artifactId, artifactId, version);
 
@@ -39,10 +39,10 @@ public abstract class AbstractTest
         {
             try
             {
-                String url = "file:" + new File(fileName).getCanonicalPath();
+                final String url = "file:" + new File(fileName).getCanonicalPath();
                 return bundle(url);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 e.printStackTrace();
             }
@@ -55,10 +55,10 @@ public abstract class AbstractTest
             {
                 try
                 {
-                    String url = "file:" + new File(fileName).getCanonicalPath();
+                    final String url = "file:" + new File(fileName).getCanonicalPath();
                     return bundle(url);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     e.printStackTrace();
                 }
@@ -67,7 +67,7 @@ public abstract class AbstractTest
         return null;
     }
 
-    public static String getBundleStateName(int state)
+    public static String getBundleStateName(final int state)
     {
         switch (state)
         {
@@ -102,13 +102,13 @@ public abstract class AbstractTest
 
     public Option[] config()
     {
-        MavenArtifactUrlReference karafUrl = maven()
+        final MavenArtifactUrlReference karafUrl = maven()
                 .groupId("org.apache.karaf")
                 .artifactId("apache-karaf")
                 .version("4.2.2")
                 .type("zip");
 
-        MavenUrlReference karafStandardRepo = maven()
+        final MavenUrlReference karafStandardRepo = maven()
                 .groupId("org.apache.karaf.features")
                 .artifactId("standard")
                 .version("4.2.2")
@@ -147,9 +147,9 @@ public abstract class AbstractTest
                 };
     }
 
-    public void waitQueueIsUp(IEventDispatcher eventDispatcher, String queueId, long timeOut)
+    public void waitQueueIsUp(final IEventDispatcher eventDispatcher, final String queueId, final long timeOut)
     {
-        long timeOutTimestamp = System.currentTimeMillis() + timeOut;
+        final long timeOutTimestamp = System.currentTimeMillis() + timeOut;
         while (timeOutTimestamp > System.currentTimeMillis())
         {
             if(eventDispatcher.getQueue(queueId) != null)
@@ -157,17 +157,17 @@ public abstract class AbstractTest
                 break;
 
             }
-            try { Thread.sleep(108); }catch (Exception e) { }
+            try { Thread.sleep(108); }catch (final Exception e) { }
         }
     }
 
-    public boolean checkTimeMeasure(long idealValue, long realValue, long absoluteTolerance, double relativeToleranceInPercent)
+    public boolean checkTimeMeasure(final long idealValue, final long realValue, final long absoluteTolerance, final double relativeToleranceInPercent)
     {
         // sometimes travis-ci lacks => running stops for more than on second
         return checkTimeMeasure(idealValue, realValue, absoluteTolerance, relativeToleranceInPercent, 3000);
     }
 
-    public boolean checkTimeMeasure(long idealValue, long realValue, long absoluteTolerance, double relativeToleranceInPercent, long notRealtimeSystemOffsetTolerance)
+    public boolean checkTimeMeasure(final long idealValue, final long realValue, final long absoluteTolerance, final double relativeToleranceInPercent, final long notRealtimeSystemOffsetTolerance)
     {
         if(idealValue == realValue)
         {
@@ -198,16 +198,13 @@ public abstract class AbstractTest
 
         if((relativeToleranceInPercent >= 0.0) && (relativeToleranceInPercent <= 100.0))
         {
-            double relDiff = ((idealValue / 100.0) * relativeToleranceInPercent);
-            if(relDiff <= (double) diff)
-            {
-                return true;
-            }
+            final double relDiff = ((idealValue / 100.0) * relativeToleranceInPercent);
+            return relDiff <= (double) diff;
         }
         return false;
     }
 
-    public boolean checkMetric(double idealValue, double realValue, double absoluteTolerance, double relativeToleranceInPercent)
+    public boolean checkMetric(final double idealValue, final double realValue, final double absoluteTolerance, final double relativeToleranceInPercent)
     {
         if(idealValue == realValue)
         {
@@ -229,11 +226,8 @@ public abstract class AbstractTest
 
         if((relativeToleranceInPercent >= 0.0) && (relativeToleranceInPercent <= 100.0))
         {
-            double relDiff = ((idealValue / 100.0) * relativeToleranceInPercent);
-            if(relDiff <= (double) diff)
-            {
-                return true;
-            }
+            final double relDiff = ((idealValue / 100.0) * relativeToleranceInPercent);
+            return relDiff <= diff;
         }
         return false;
     }

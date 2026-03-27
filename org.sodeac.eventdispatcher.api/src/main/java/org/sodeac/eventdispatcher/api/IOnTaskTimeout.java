@@ -27,5 +27,5 @@ public interface IOnTaskTimeout extends IQueueController
      * @param queue queue of task runs in timeout
      * @param task  runs in timeout
      */
-    public void onTaskTimeout(IQueue queue, IQueueTask task);
+    void onTaskTimeout(IQueue queue, IQueueTask task);
 }

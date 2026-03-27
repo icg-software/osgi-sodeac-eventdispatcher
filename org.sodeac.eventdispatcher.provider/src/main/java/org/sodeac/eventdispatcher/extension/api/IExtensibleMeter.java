@@ -14,9 +14,9 @@ import org.sodeac.eventdispatcher.api.IMeter;
 
 public interface IExtensibleMeter extends IMeter
 {
-    public String getKey();
+    String getKey();
 
-    public String getName();
+    String getName();
 
-    public IExtensibleMetrics getMetrics();
+    IExtensibleMetrics getMetrics();
 }

@@ -56,16 +56,16 @@ public class BasePeriodicJobTestController extends AbstractBaseTestController im
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BasePeriodicJobTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BasePeriodicJobTestController.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-        IQueueTask job = new PeriodicTestJob();
+        final IQueueTask job = new PeriodicTestJob();
         super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));
         event.getQueue().scheduleTask(job);
     }

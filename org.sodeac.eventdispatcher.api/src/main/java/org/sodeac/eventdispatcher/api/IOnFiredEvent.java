@@ -29,5 +29,5 @@ public interface IOnFiredEvent extends IQueueController
      * @param event new fired {@link org.osgi.service.event.Event}
      * @param queue fire by {@link IQueue}
      */
-    public void onFiredEvent(Event event, IQueue queue);
+    void onFiredEvent(Event event, IQueue queue);
 }

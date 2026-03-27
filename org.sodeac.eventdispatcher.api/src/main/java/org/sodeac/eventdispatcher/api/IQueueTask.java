@@ -29,9 +29,7 @@ public interface IQueueTask
      * @param propertyBlock properties for this task
      * @param taskControl   state-handler for this task
      */
-    public default void configure(IQueue queue, String id, IMetrics metrics, IPropertyBlock propertyBlock, ITaskControl taskControl) { }
-
-    ;
+    default void configure(final IQueue queue, final String id, final IMetrics metrics, final IPropertyBlock propertyBlock, final ITaskControl taskControl) { }
 
     /**
      * run this task, invoked by queue-worker.
@@ -40,5 +38,5 @@ public interface IQueueTask
      *
      * @throws Exception
      */
-    public void run(IQueueTaskContext taskContext) throws Exception;
+    void run(IQueueTaskContext taskContext) throws Exception;
 }

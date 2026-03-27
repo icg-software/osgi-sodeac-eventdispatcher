@@ -56,7 +56,7 @@ public class EventDispatcher implements EventDispatcherMBean
     private ReadLock readLock = null;
     private WriteLock writeLock = null;
 
-    public EventDispatcher(EventDispatcherJavaManagementExtension eventDispatcherExtension, IExtensibleEventDispatcher eventDispatcher) throws MalformedObjectNameException
+    public EventDispatcher(final EventDispatcherJavaManagementExtension eventDispatcherExtension, final IExtensibleEventDispatcher eventDispatcher) throws MalformedObjectNameException
     {
         super();
         this.eventDispatcher = eventDispatcher;
@@ -73,42 +73,42 @@ public class EventDispatcher implements EventDispatcherMBean
         this.readLock = this.lock.readLock();
         this.writeLock = this.lock.writeLock();
 
-        String objectNamePrefix = getObjectNamePrefix();
+        final String objectNamePrefix = getObjectNamePrefix();
         this.metricContainer = new MetricContainer(objectNamePrefix + ",dispatchermetrics=metrics", eventDispatcherExtension);
         this.managemantObjectName = new ObjectName(objectNamePrefix + ",name=about");
     }
 
     public String getObjectNamePrefix()
     {
-        return "org.sodeac:sodeacproject=eventdispatcher,dispatcherinstance=" + eventDispatcher.getId();
+        return "org.sodeac:sodeacproject=eventdispatcher,dispatcherinstance=" + this.eventDispatcher.getId();
     }
 
-    public String getId()
+    @Override public String getId()
     {
-        return id;
+        return this.id;
     }
 
-    public void setId(String id)
+    public void setId(final String id)
     {
         this.id = id;
     }
 
-    public String getBundleId()
+    @Override public String getBundleId()
     {
-        return bundleId;
+        return this.bundleId;
     }
 
-    public void setBundleId(String bundleId)
+    public void setBundleId(final String bundleId)
     {
         this.bundleId = bundleId;
     }
 
-    public String getBundleVersion()
+    @Override public String getBundleVersion()
     {
-        return bundleVersion;
+        return this.bundleVersion;
     }
 
-    public void setBundleVersion(String bundleVersion)
+    public void setBundleVersion(final String bundleVersion)
     {
         this.bundleVersion = bundleVersion;
     }
@@ -119,68 +119,68 @@ public class EventDispatcher implements EventDispatcherMBean
         return this.eventDispatcher.toString();
     }
 
-    public void setConnected(boolean connected)
+    public void setConnected(final boolean connected)
     {
-        writeLock.lock();
+        this.writeLock.lock();
         try
         {
             if(!connected)
             {
-                for (Entry<IExtensibleQueue, EventQueue> entry : eventQueueIndex.entrySet())
+                for (final Entry<IExtensibleQueue, EventQueue> entry : this.eventQueueIndex.entrySet())
                 {
                     try
                     {
                         entry.getValue().dispose();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        eventDispatcherExtension.log(LogService.LOG_ERROR, "dispose event queue", e);
+                        this.eventDispatcherExtension.log(LogService.LOG_ERROR, "dispose event queue", e);
                     }
 
                     try
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().queueObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
-                        eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event qeueue", e);
+                        this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event qeueue", e);
                     }
                 }
-                eventQueueIndex.clear();
+                this.eventQueueIndex.clear();
 
-                for (Entry<IQueueController, EventController> entry : eventControllerIndex.entrySet())
+                for (final Entry<IQueueController, EventController> entry : this.eventControllerIndex.entrySet())
                 {
                     try
                     {
                         entry.getValue().dispose();
                     }
-                    catch (Exception e)
+                    catch (final Exception e)
                     {
-                        eventDispatcherExtension.log(LogService.LOG_ERROR, "dispose controller", e);
+                        this.eventDispatcherExtension.log(LogService.LOG_ERROR, "dispose controller", e);
                     }
 
                     try
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().controllerObjectName);
                     }
-                    catch (InstanceNotFoundException e) { }
-                    catch (Exception e)
+                    catch (final InstanceNotFoundException e) { }
+                    catch (final Exception e)
                     {
                         e.printStackTrace();
-                        eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event controller", e);
+                        this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event controller", e);
                     }
                 }
-                eventControllerIndex.clear();
+                this.eventControllerIndex.clear();
 
                 try
                 {
-                    ManagementFactory.getPlatformMBeanServer().unregisterMBean(managemantObjectName);
+                    ManagementFactory.getPlatformMBeanServer().unregisterMBean(this.managemantObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                catch (Exception e)
+                catch (final InstanceNotFoundException e) { }
+                catch (final Exception e)
                 {
-                    eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event eventdispatcher", e);
+                    this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event eventdispatcher", e);
                 }
 
                 this.metricContainer.dispose();
@@ -189,19 +189,19 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 try
                 {
-                    ManagementFactory.getPlatformMBeanServer().registerMBean(this, managemantObjectName);
+                    ManagementFactory.getPlatformMBeanServer().registerMBean(this, this.managemantObjectName);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     try
                     {
-                        ManagementFactory.getPlatformMBeanServer().unregisterMBean(managemantObjectName);
-                        ManagementFactory.getPlatformMBeanServer().registerMBean(this, managemantObjectName);
+                        ManagementFactory.getPlatformMBeanServer().unregisterMBean(this.managemantObjectName);
+                        ManagementFactory.getPlatformMBeanServer().registerMBean(this, this.managemantObjectName);
                     }
-                    catch (Exception e2)
+                    catch (final Exception e2)
                     {
-                        eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event eventdispatcher", e2);
-                        eventDispatcherExtension.log(LogService.LOG_ERROR, "register event eventdispatcher", e);
+                        this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event eventdispatcher", e2);
+                        this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register event eventdispatcher", e);
                     }
 
                 }
@@ -209,18 +209,18 @@ public class EventDispatcher implements EventDispatcherMBean
         }
         finally
         {
-            writeLock.unlock();
+            this.writeLock.unlock();
         }
     }
 
-    public void registerEventController(IQueueController eventController, Map<String, ?> properties)
+    public void registerEventController(final IQueueController eventController, final Map<String, ?> properties)
     {
-        writeLock.lock();
+        this.writeLock.lock();
         try
         {
             try
             {
-                MBeanServer mBeanServer = ManagementFactory.getPlatformMBeanServer();
+                final MBeanServer mBeanServer = ManagementFactory.getPlatformMBeanServer();
 
                 String name = eventController.getClass().getSimpleName();
                 if((properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME) != null) && (!properties.get(EventDispatcherConstants.PROPERTY_JMX_NAME).toString().isEmpty()))
@@ -247,61 +247,61 @@ public class EventDispatcher implements EventDispatcherMBean
                 counter = 2;
                 while (inUse != null)
                 {
-                    objectNamePrefix = getObjectNamePrefix() + ",objecttype=controller" + ",category=" + category + ",name=" + name + "" + counter;
+                    objectNamePrefix = getObjectNamePrefix() + ",objecttype=controller" + ",category=" + category + ",name=" + name + counter;
                     inUse = this.eventControllerObjectNameIndex.get(objectNamePrefix);
                     counter++;
                 }
                 this.eventControllerObjectNameIndex.put(objectNamePrefix, objectNamePrefix);
 
                 controllerObjectName = new ObjectName(objectNamePrefix);
-                EventController eventControllerBean = new EventController(eventController, properties, controllerObjectName, objectNamePrefix);
-                eventControllerIndex.put(eventController, eventControllerBean);
+                final EventController eventControllerBean = new EventController(eventController, properties, controllerObjectName, objectNamePrefix);
+                this.eventControllerIndex.put(eventController, eventControllerBean);
                 try
                 {
                     mBeanServer.registerMBean(eventControllerBean, controllerObjectName);
                 }
-                catch (InstanceAlreadyExistsException e)
+                catch (final InstanceAlreadyExistsException e)
                 {
                     try
                     {
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(controllerObjectName);
                     }
-                    catch (Exception ie) { }
+                    catch (final Exception ie) { }
                     try
                     {
                         mBeanServer.registerMBean(eventControllerBean, controllerObjectName);
                     }
-                    catch (Exception ie)
+                    catch (final Exception ie)
                     {
                         this.eventDispatcherExtension.log(LogService.LOG_ERROR, "re-register eventcontroller", e);
                     }
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
                     this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register eventcontroller", e);
                 }
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register eventcontroller", e);
             }
         }
         finally
         {
-            writeLock.unlock();
+            this.writeLock.unlock();
         }
     }
 
-    public void registerEventQueue(IExtensibleQueue extensibleQueue)
+    public void registerEventQueue(final IExtensibleQueue extensibleQueue)
     {
-        writeLock.lock();
+        this.writeLock.lock();
         try
         {
             try
             {
-                MBeanServer mBeanServer = ManagementFactory.getPlatformMBeanServer();
+                final MBeanServer mBeanServer = ManagementFactory.getPlatformMBeanServer();
 
-                String name = extensibleQueue.getId();
+                final String name = extensibleQueue.getId();
                 String category = extensibleQueue.getCategory();
 
                 int counter = 2;
@@ -317,36 +317,36 @@ public class EventDispatcher implements EventDispatcherMBean
                 counter = 2;
                 while (inUse != null)
                 {
-                    objectNamePrefix = getObjectNamePrefix() + ",objecttype=queue,category=" + category + ",queueid=" + name + "" + counter;
+                    objectNamePrefix = getObjectNamePrefix() + ",objecttype=queue,category=" + category + ",queueid=" + name + counter;
                     inUse = this.eventQueueObjectNameIndex.get(objectNamePrefix);
                     counter++;
                 }
                 this.eventQueueObjectNameIndex.put(objectNamePrefix, objectNamePrefix);
 
-                ObjectName queueObjectName = new ObjectName(objectNamePrefix + ",name=about");
-                EventQueue eventQueueBean = new EventQueue(this.eventDispatcherExtension, extensibleQueue, queueObjectName, objectNamePrefix);
-                eventQueueIndex.put(extensibleQueue, eventQueueBean);
+                final ObjectName queueObjectName = new ObjectName(objectNamePrefix + ",name=about");
+                final EventQueue eventQueueBean = new EventQueue(this.eventDispatcherExtension, extensibleQueue, queueObjectName, objectNamePrefix);
+                this.eventQueueIndex.put(extensibleQueue, eventQueueBean);
                 mBeanServer.registerMBean(eventQueueBean, queueObjectName);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register eventqueue", e);
             }
         }
         finally
         {
-            writeLock.unlock();
+            this.writeLock.unlock();
         }
     }
 
-    public void unregisterEventController(IQueueController eventController)
+    public void unregisterEventController(final IQueueController eventController)
     {
-        writeLock.lock();
+        this.writeLock.lock();
         try
         {
             try
             {
-                EventController eventControllerBean = eventControllerIndex.get(eventController);
+                final EventController eventControllerBean = this.eventControllerIndex.get(eventController);
                 if(eventControllerBean == null)
                 {
                     return;
@@ -355,29 +355,29 @@ public class EventDispatcher implements EventDispatcherMBean
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(eventControllerBean.controllerObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                eventControllerIndex.remove(eventController);
-                eventControllerObjectNameIndex.remove(eventControllerBean.objectNamePrefix);
+                catch (final InstanceNotFoundException e) { }
+                this.eventControllerIndex.remove(eventController);
+                this.eventControllerObjectNameIndex.remove(eventControllerBean.objectNamePrefix);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister eventcontroller", e);
             }
         }
         finally
         {
-            writeLock.unlock();
+            this.writeLock.unlock();
         }
     }
 
-    public void unregisterEventQueue(IExtensibleQueue eventQueue)
+    public void unregisterEventQueue(final IExtensibleQueue eventQueue)
     {
-        writeLock.lock();
+        this.writeLock.lock();
         try
         {
             try
             {
-                EventQueue eventQueueBean = eventQueueIndex.get(eventQueue);
+                final EventQueue eventQueueBean = this.eventQueueIndex.get(eventQueue);
                 if(eventQueueBean == null)
                 {
                     return;
@@ -386,19 +386,19 @@ public class EventDispatcher implements EventDispatcherMBean
                 {
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(eventQueueBean.queueObjectName);
                 }
-                catch (InstanceNotFoundException e) { }
-                eventQueueIndex.remove(eventQueue);
-                eventQueueObjectNameIndex.remove(eventQueueBean.objectNamePrefix);
+                catch (final InstanceNotFoundException e) { }
+                this.eventQueueIndex.remove(eventQueue);
+                this.eventQueueObjectNameIndex.remove(eventQueueBean.objectNamePrefix);
                 eventQueueBean.dispose();
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister eventqueue", e);
             }
         }
         finally
         {
-            writeLock.unlock();
+            this.writeLock.unlock();
         }
     }
 
@@ -406,16 +406,16 @@ public class EventDispatcher implements EventDispatcherMBean
     {
         try
         {
-            ManagementFactory.getPlatformMBeanServer().registerMBean(this, managemantObjectName);
+            ManagementFactory.getPlatformMBeanServer().registerMBean(this, this.managemantObjectName);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             try
             {
-                ManagementFactory.getPlatformMBeanServer().unregisterMBean(managemantObjectName);
-                ManagementFactory.getPlatformMBeanServer().registerMBean(this, managemantObjectName);
+                ManagementFactory.getPlatformMBeanServer().unregisterMBean(this.managemantObjectName);
+                ManagementFactory.getPlatformMBeanServer().registerMBean(this, this.managemantObjectName);
             }
-            catch (Exception e2)
+            catch (final Exception e2)
             {
                 e.printStackTrace();
                 e2.printStackTrace();
@@ -424,10 +424,10 @@ public class EventDispatcher implements EventDispatcherMBean
         }
     }
 
-    public void registerCounter(IExtensibleCounter counter)
+    public void registerCounter(final IExtensibleCounter counter)
     {
-        IExtensibleMetrics metrics = counter.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = counter.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -439,7 +439,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.registerCounter(counter);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register counter", e);
             }
@@ -447,14 +447,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -466,16 +466,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.registerCounter(counter);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register counter", e);
         }
     }
 
-    public void unregisterCounter(IExtensibleCounter counter)
+    public void unregisterCounter(final IExtensibleCounter counter)
     {
-        IExtensibleMetrics metrics = counter.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = counter.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -487,7 +487,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.unregisterCounter(counter);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister counter", e);
             }
@@ -495,14 +495,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -514,16 +514,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.unregisterCounter(counter);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister counter", e);
         }
     }
 
-    public void registerMeter(IExtensibleMeter meter)
+    public void registerMeter(final IExtensibleMeter meter)
     {
-        IExtensibleMetrics metrics = meter.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = meter.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -535,7 +535,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.registerMeter(meter);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register meter", e);
             }
@@ -543,14 +543,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -562,16 +562,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.registerMeter(meter);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register meter", e);
         }
     }
 
-    public void unregisterMeter(IExtensibleMeter meter)
+    public void unregisterMeter(final IExtensibleMeter meter)
     {
-        IExtensibleMetrics metrics = meter.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = meter.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -583,7 +583,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.unregisterMeter(meter);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister meter", e);
             }
@@ -591,14 +591,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -610,16 +610,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.unregisterMeter(meter);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister meter", e);
         }
     }
 
-    public void registerHistogram(IExtensibleHistogram histogram)
+    public void registerHistogram(final IExtensibleHistogram histogram)
     {
-        IExtensibleMetrics metrics = histogram.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = histogram.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -631,7 +631,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.registerHistogram(histogram);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register histogram", e);
             }
@@ -639,14 +639,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -658,16 +658,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.registerHistogram(histogram);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register histogram", e);
         }
     }
 
-    public void unregisterHistogram(IExtensibleHistogram histogram)
+    public void unregisterHistogram(final IExtensibleHistogram histogram)
     {
-        IExtensibleMetrics metrics = histogram.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = histogram.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -679,7 +679,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.unregisterHistogram(histogram);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister histogram", e);
             }
@@ -687,14 +687,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -706,16 +706,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.unregisterHistogram(histogram);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister histogram", e);
         }
     }
 
-    public void registerTimer(IExtensibleTimer timer)
+    public void registerTimer(final IExtensibleTimer timer)
     {
-        IExtensibleMetrics metrics = timer.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = timer.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -727,7 +727,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.registerTimer(timer);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register timer", e);
             }
@@ -735,14 +735,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -754,16 +754,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.registerTimer(timer);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register timer", e);
         }
     }
 
-    public void unregisterTimer(IExtensibleTimer timer)
+    public void unregisterTimer(final IExtensibleTimer timer)
     {
-        IExtensibleMetrics metrics = timer.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = timer.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -775,7 +775,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.unregisterTimer(timer);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister timer", e);
             }
@@ -783,14 +783,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -802,16 +802,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.unregisterTimer(timer);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister timer", e);
         }
     }
 
-    public void registerGauge(IExtensibleGauge<?> gauge)
+    public void registerGauge(final IExtensibleGauge<?> gauge)
     {
-        IExtensibleMetrics metrics = gauge.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = gauge.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -823,7 +823,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.registerGauge(gauge);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register gauge", e);
             }
@@ -831,14 +831,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -850,16 +850,16 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.registerGauge(gauge);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "register gauge", e);
         }
     }
 
-    public void unregisterGauge(IExtensibleGauge<?> gauge)
+    public void unregisterGauge(final IExtensibleGauge<?> gauge)
     {
-        IExtensibleMetrics metrics = gauge.getMetrics();
-        IExtensibleQueue extensibleQueue = metrics.getQueue();
+        final IExtensibleMetrics metrics = gauge.getMetrics();
+        final IExtensibleQueue extensibleQueue = metrics.getQueue();
         if(metrics.getTaskId() != null)
         {
             return;
@@ -871,7 +871,7 @@ public class EventDispatcher implements EventDispatcherMBean
             {
                 this.metricContainer.unregisterGauge(gauge);
             }
-            catch (Exception e)
+            catch (final Exception e)
             {
                 this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister gauge", e);
             }
@@ -879,14 +879,14 @@ public class EventDispatcher implements EventDispatcherMBean
         }
 
         EventQueue eventQueueBean = null;
-        readLock.lock();
+        this.readLock.lock();
         try
         {
-            eventQueueBean = eventQueueIndex.get(extensibleQueue);
+            eventQueueBean = this.eventQueueIndex.get(extensibleQueue);
         }
         finally
         {
-            readLock.unlock();
+            this.readLock.unlock();
         }
 
         if(eventQueueBean == null)
@@ -898,7 +898,7 @@ public class EventDispatcher implements EventDispatcherMBean
         {
             eventQueueBean.unregisterGauge(gauge);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister gauge", e);
         }

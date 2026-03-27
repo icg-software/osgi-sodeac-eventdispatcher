@@ -26,5 +26,5 @@ public interface IOnQueueAttach extends IQueueController
      *
      * @param queue is attached with {@link IQueueController}
      */
-    public void onQueueAttach(IQueue queue);
+    void onQueueAttach(IQueue queue);
 }

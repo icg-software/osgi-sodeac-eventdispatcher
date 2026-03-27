@@ -30,5 +30,5 @@ public interface IOnTaskStop extends IQueueTask
      *
      * @return time in ms tasks requires for clean up
      */
-    public long requestForMoreLifeTime(long requestNumber, long totalMoreTimeUntilNow, IQueueWorker worker);
+    long requestForMoreLifeTime(long requestNumber, long totalMoreTimeUntilNow, IQueueWorker worker);
 }

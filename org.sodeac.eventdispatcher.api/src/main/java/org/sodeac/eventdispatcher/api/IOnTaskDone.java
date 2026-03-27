@@ -27,5 +27,5 @@ public interface IOnTaskDone extends IQueueController
      * @param queue queue of task finished {@link IQueueTask}
      * @param task  finished {@link IQueueTask}
      */
-    public void onTaskDone(IQueue queue, IQueueTask task);
+    void onTaskDone(IQueue queue, IQueueTask task);
 }

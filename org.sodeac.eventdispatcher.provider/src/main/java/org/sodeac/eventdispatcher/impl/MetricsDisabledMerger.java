@@ -23,17 +23,17 @@ public class MetricsDisabledMerger
     int countPreferNoMetrics = 0;
     int countRequireMetrics = 0;
 
-    protected MetricsDisabledMerger(QueueImpl queue, ControllerContainer remove, ControllerContainer add)
+    protected MetricsDisabledMerger(final QueueImpl queue, final ControllerContainer remove, final ControllerContainer add)
     {
         super();
         this.queue = queue;
         this.analyse(remove, add);
     }
 
-    private void analyse(ControllerContainer remove, ControllerContainer add)
+    private void analyse(final ControllerContainer remove, final ControllerContainer add)
     {
-        Set<QueueComponentConfiguration> processed = new HashSet<QueueComponentConfiguration>();
-        for (ControllerContainer controllerContainer : queue.getConfigurationList())
+        final Set<QueueComponentConfiguration> processed = new HashSet<QueueComponentConfiguration>();
+        for (final ControllerContainer controllerContainer : this.queue.getConfigurationList())
         {
             if(controllerContainer == remove)
             {
@@ -46,7 +46,7 @@ public class MetricsDisabledMerger
 
             if(controllerContainer.getBoundByIdList() != null)
             {
-                for (QueueComponentConfiguration.BoundedByQueueId boundedById : controllerContainer.getBoundByIdList())
+                for (final QueueComponentConfiguration.BoundedByQueueId boundedById : controllerContainer.getBoundByIdList())
                 {
                     if(processed.contains(boundedById))
                     {
@@ -60,17 +60,17 @@ public class MetricsDisabledMerger
                     }
                     else if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
                     {
-                        countPreferMetrics++;
+                        this.countPreferMetrics++;
                     }
                     else if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
                     {
-                        countPreferNoMetrics++;
+                        this.countPreferNoMetrics++;
                     }
                 }
             }
             if(controllerContainer.getBoundedByQueueConfigurationList() != null)
             {
-                for (QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : controllerContainer.getBoundedByQueueConfigurationList())
+                for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : controllerContainer.getBoundedByQueueConfigurationList())
                 {
                     if(processed.contains(boundedByConfiguration))
                     {
@@ -84,11 +84,11 @@ public class MetricsDisabledMerger
                     }
                     else if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
                     {
-                        countPreferMetrics++;
+                        this.countPreferMetrics++;
                     }
                     else if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
                     {
-                        countPreferNoMetrics++;
+                        this.countPreferNoMetrics++;
                     }
                 }
             }
@@ -98,7 +98,7 @@ public class MetricsDisabledMerger
         {
             if(add.getBoundByIdList() != null)
             {
-                for (QueueComponentConfiguration.BoundedByQueueId boundedById : add.getBoundByIdList())
+                for (final QueueComponentConfiguration.BoundedByQueueId boundedById : add.getBoundByIdList())
                 {
                     if(processed.contains(boundedById))
                     {
@@ -112,17 +112,17 @@ public class MetricsDisabledMerger
                     }
                     else if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
                     {
-                        countPreferMetrics++;
+                        this.countPreferMetrics++;
                     }
                     else if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
                     {
-                        countPreferNoMetrics++;
+                        this.countPreferNoMetrics++;
                     }
                 }
             }
             if(add.getBoundedByQueueConfigurationList() != null)
             {
-                for (QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : add.getBoundedByQueueConfigurationList())
+                for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : add.getBoundedByQueueConfigurationList())
                 {
                     if(processed.contains(boundedByConfiguration))
                     {
@@ -136,11 +136,11 @@ public class MetricsDisabledMerger
                     }
                     else if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
                     {
-                        countPreferMetrics++;
+                        this.countPreferMetrics++;
                     }
                     else if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
                     {
-                        countPreferNoMetrics++;
+                        this.countPreferNoMetrics++;
                     }
                 }
             }

@@ -21,15 +21,15 @@ public class PeriodicTestJob implements IPeriodicQueueTask
     private int counter = 0;
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
-        ITaskControl taskControl = taskContext.getTaskControl();
+        final IQueue queue = taskContext.getQueue();
+        final ITaskControl taskControl = taskContext.getTaskControl();
 
-        if(counter < 3)
+        if(this.counter < 3)
         {
-            counter++;
-            queue.signal("COUNTER_" + counter);
+            this.counter++;
+            queue.signal("COUNTER_" + this.counter);
             return;
         }
         taskControl.setDone();

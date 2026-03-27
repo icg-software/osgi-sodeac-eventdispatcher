@@ -20,7 +20,7 @@ public class HotDeployService implements IQueueController, IQueueService
     private int count = 0;
 
     @Override
-    public void run(IQueueTaskContext context)
+    public void run(final IQueueTaskContext context)
     {
         this.count++;
     }
@@ -32,6 +32,6 @@ public class HotDeployService implements IQueueController, IQueueService
 
     public int getCount()
     {
-        return count;
+        return this.count;
     }
 }

@@ -14,9 +14,9 @@ import org.sodeac.eventdispatcher.api.IGauge;
 
 public interface IExtensibleGauge<T> extends IGauge<T>
 {
-    public String getKey();
+    String getKey();
 
-    public String getName();
+    String getName();
 
-    public IExtensibleMetrics getMetrics();
+    IExtensibleMetrics getMetrics();
 }

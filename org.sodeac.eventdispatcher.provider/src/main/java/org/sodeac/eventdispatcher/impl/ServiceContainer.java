@@ -33,12 +33,12 @@ public class ServiceContainer
 {
     public ServiceContainer
             (
-                    EventDispatcherImpl dispatcher,
-                    List<QueueComponentConfiguration.BoundedByQueueId> boundByIdList,
-                    List<QueueComponentConfiguration.BoundedByQueueConfiguration> boundedByQueueConfigurationList,
-                    List<QueueComponentConfiguration.QueueServiceConfiguration> serviceConfigurationList,
-                    List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList,
-                    List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList
+                    final EventDispatcherImpl dispatcher,
+                    final List<QueueComponentConfiguration.BoundedByQueueId> boundByIdList,
+                    final List<QueueComponentConfiguration.BoundedByQueueConfiguration> boundedByQueueConfigurationList,
+                    final List<QueueComponentConfiguration.QueueServiceConfiguration> serviceConfigurationList,
+                    final List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList,
+                    final List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList
             )
     {
         super();
@@ -75,10 +75,10 @@ public class ServiceContainer
 
     private void createFilterObjectList()
     {
-        List<ServiceFilterObjects> list = new ArrayList<ServiceFilterObjects>();
+        final List<ServiceFilterObjects> list = new ArrayList<ServiceFilterObjects>();
         if(this.boundedByQueueConfigurationList != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration : boundedByQueueConfigurationList)
+            for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration : this.boundedByQueueConfigurationList)
             {
                 if(boundedByQueueConfiguration.getLdapFilter() == null)
                 {
@@ -88,7 +88,7 @@ public class ServiceContainer
                 {
                     continue;
                 }
-                ServiceFilterObjects controllerFilterObjects = new ServiceFilterObjects();
+                final ServiceFilterObjects controllerFilterObjects = new ServiceFilterObjects();
                 controllerFilterObjects.bound = boundedByQueueConfiguration;
                 controllerFilterObjects.filterExpression = boundedByQueueConfiguration.getLdapFilter();
 
@@ -96,7 +96,7 @@ public class ServiceContainer
                 {
                     controllerFilterObjects.filter = FrameworkUtil.createFilter(controllerFilterObjects.filterExpression);
 
-                    LinkedList<IFilterItem> discoverLDAPItem = new LinkedList<IFilterItem>();
+                    final LinkedList<IFilterItem> discoverLDAPItem = new LinkedList<IFilterItem>();
                     IFilterItem filter = LDAPFilterDecodingHandler.getInstance().decodeFromString(controllerFilterObjects.filterExpression);
 
                     discoverLDAPItem.addLast(filter);
@@ -117,19 +117,19 @@ public class ServiceContainer
 
                     list.add(controllerFilterObjects);
                 }
-                catch (Exception e)
+                catch (final Exception e)
                 {
-                    dispatcher.log(LogService.LOG_ERROR, "parse bounded queue configuration " + boundedByQueueConfiguration.getLdapFilter(), e);
+                    this.dispatcher.log(LogService.LOG_ERROR, "parse bounded queue configuration " + boundedByQueueConfiguration.getLdapFilter(), e);
                 }
             }
         }
         this.filterObjectList = list;
         this.filterAttributes = new HashSet<String>();
-        for (ServiceFilterObjects controllerFilterObjects : this.filterObjectList)
+        for (final ServiceFilterObjects controllerFilterObjects : this.filterObjectList)
         {
             if(controllerFilterObjects.attributes != null)
             {
-                for (String attribute : controllerFilterObjects.attributes)
+                for (final String attribute : controllerFilterObjects.attributes)
                 {
                     this.filterAttributes.add(attribute);
                 }
@@ -139,35 +139,35 @@ public class ServiceContainer
 
     public Map<String, ?> getProperties()
     {
-        return properties;
+        return this.properties;
     }
 
-    public void setProperties(Map<String, ?> properties)
+    public void setProperties(final Map<String, ?> properties)
     {
         this.properties = properties;
     }
 
     public IQueueService getQueueService()
     {
-        return queueService;
+        return this.queueService;
     }
 
-    public void setQueueService(IQueueService queueService)
+    public void setQueueService(final IQueueService queueService)
     {
         this.queueService = queueService;
     }
 
     public boolean isRegistered()
     {
-        return registered;
+        return this.registered;
     }
 
-    public void setRegistered(boolean registered)
+    public void setRegistered(final boolean registered)
     {
         this.registered = registered;
     }
 
-    public String getNonEmptyStringProperty(String key, String defaultValue)
+    public String getNonEmptyStringProperty(final String key, final String defaultValue)
     {
         String stringValue = defaultValue;
         Object current = this.properties.get(key);
@@ -207,7 +207,7 @@ public class ServiceContainer
         int countPreferNoMetrics = 0;
         if(this.boundByIdList != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueId boundedById : this.boundByIdList)
+            for (final QueueComponentConfiguration.BoundedByQueueId boundedById : this.boundByIdList)
             {
                 if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
                 {
@@ -225,7 +225,7 @@ public class ServiceContainer
         }
         if(this.boundedByQueueConfigurationList != null)
         {
-            for (QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : this.boundedByQueueConfigurationList)
+            for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : this.boundedByQueueConfigurationList)
             {
                 if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
                 {
@@ -246,42 +246,42 @@ public class ServiceContainer
 
     public boolean isDisableTaskMetrics()
     {
-        return serviceConfiguration.getTaskMetricsRequirement() == MetricsRequirement.PreferNoMetrics;
+        return this.serviceConfiguration.getTaskMetricsRequirement() == MetricsRequirement.PreferNoMetrics;
     }
 
     public List<ServiceFilterObjects> getFilterObjectList()
     {
-        return filterObjectList;
+        return this.filterObjectList;
     }
 
     public List<QueueComponentConfiguration.BoundedByQueueId> getBoundByIdList()
     {
-        return boundByIdList;
+        return this.boundByIdList;
     }
 
     public List<QueueComponentConfiguration.BoundedByQueueConfiguration> getBoundedByQueueConfigurationList()
     {
-        return boundedByQueueConfigurationList;
+        return this.boundedByQueueConfigurationList;
     }
 
     public QueueComponentConfiguration.QueueServiceConfiguration getServiceConfiguration()
     {
-        return serviceConfiguration;
+        return this.serviceConfiguration;
     }
 
     public Set<String> getFilterAttributeSet()
     {
-        return filterAttributes;
+        return this.filterAttributes;
     }
 
     public List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> getChainDispatcherRuleConfigurationList()
     {
-        return chainDispatcherRuleConfigurationList;
+        return this.chainDispatcherRuleConfigurationList;
     }
 
     public List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> getRunTaskOnQueuedInChainRuleConfigurationList()
     {
-        return runTaskOnQueuedInChainRuleConfigurationList;
+        return this.runTaskOnQueuedInChainRuleConfigurationList;
     }
 
     public class ServiceFilterObjects

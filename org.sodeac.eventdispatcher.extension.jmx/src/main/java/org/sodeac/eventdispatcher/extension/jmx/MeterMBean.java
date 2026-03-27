@@ -12,17 +12,17 @@ package org.sodeac.eventdispatcher.extension.jmx;
 
 public interface MeterMBean
 {
-    public String getName();
+    String getName();
 
-    public String getKey();
+    String getKey();
 
-    public long getCount();
+    long getCount();
 
-    public double getMeanRate();
+    double getMeanRate();
 
-    public double getOneMinuteRate();
+    double getOneMinuteRate();
 
-    public double getFiveMinuteRate();
+    double getFiveMinuteRate();
 
-    public double getFifteenMinuteRate();
+    double getFifteenMinuteRate();
 }

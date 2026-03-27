@@ -14,9 +14,9 @@ import org.sodeac.eventdispatcher.api.ICounter;
 
 public interface IExtensibleCounter extends ICounter
 {
-    public String getKey();
+    String getKey();
 
-    public String getName();
+    String getName();
 
-    public IExtensibleMetrics getMetrics();
+    IExtensibleMetrics getMetrics();
 }

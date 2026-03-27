@@ -12,32 +12,32 @@ package org.sodeac.eventdispatcher.extension.jmx;
 
 public interface HistogramMBean
 {
-    public String getName();
+    String getName();
 
-    public String getKey();
+    String getKey();
 
-    public long getCount();
+    long getCount();
 
-    public double getValue(double quantile);
+    double getValue(double quantile);
 
     // TODO ??? public long[] getValues();
-    public int size();
+    int size();
 
-    public double getMedian();
+    double getMedian();
 
-    public double get75thPercentile();
+    double get75thPercentile();
 
-    public double get95thPercentile();
+    double get95thPercentile();
 
-    public double get98thPercentile();
+    double get98thPercentile();
 
-    public double get99thPercentile();
+    double get99thPercentile();
 
-    public double get999thPercentile();
+    double get999thPercentile();
 
-    public long getMax();
+    long getMax();
 
-    public double getMean();
+    double getMean();
 
-    public long getMin();
+    long getMin();
 }

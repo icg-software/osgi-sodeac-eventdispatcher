@@ -25,33 +25,33 @@ public interface IQueueTaskContext
      *
      * @return queue
      */
-    public IQueue getQueue();
+    IQueue getQueue();
 
     /**
      * getter for task metrics
      *
      * @return task metrics
      */
-    public IMetrics getTaskMetrics();
+    IMetrics getTaskMetrics();
 
     /**
      * getter for task property block
      *
      * @return task property block
      */
-    public IPropertyBlock getTaskPropertyBlock();
+    IPropertyBlock getTaskPropertyBlock();
 
     /**
      * getter for task control
      *
      * @return task control
      */
-    public ITaskControl getTaskControl();
+    ITaskControl getTaskControl();
 
     /**
      * getter for current processing task list
      *
      * @return current processing task list
      */
-    public List<IQueueTask> currentProcessedTaskList();
+    List<IQueueTask> currentProcessedTaskList();
 }

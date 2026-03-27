@@ -27,19 +27,19 @@ public interface IQueuedEvent
      *
      * @return wrapped {@link org.osgi.service.event.Event}
      */
-    public Event getEvent();
+    Event getEvent();
 
     /**
      *
      * @return unique id generated for this event
      */
-    public String getUUID();
+    String getUUID();
 
     /**
      *
      * @return parent queue
      */
-    public IQueue getQueue();
+    IQueue getQueue();
 
     /**
      * insert or update property for {@link IQueuedEvent}
@@ -49,7 +49,7 @@ public interface IQueuedEvent
      *
      * @return overwritten property or null
      */
-    public Object setProperty(String key, Object value);
+    Object setProperty(String key, Object value);
 
     /**
      * get property for {@link IQueuedEvent} registered with {@code key}
@@ -58,35 +58,35 @@ public interface IQueuedEvent
      *
      * @return property for {@link IQueuedEvent} registered with {@code key} or null, if absent
      */
-    public Object getProperty(String key);
+    Object getProperty(String key);
 
     /**
      * get aset of all property-keys for {@link IQueuedEvent}
      *
      * @return set of all property-keys for {@link IQueuedEvent}
      */
-    public Set<String> getPropertyKeySet();
+    Set<String> getPropertyKeySet();
 
     /**
      * get immutable deep copy of property-keys {@link IQueuedEvent}
      *
      * @return immutable deep copy of property-keys {@link IQueuedEvent}
      */
-    public Map<String, Object> getProperties();
+    Map<String, Object> getProperties();
 
     /**
      * get properties of wrapped {@link org.osgi.service.event.Event}
      *
      * @return properties of wrapped {@link org.osgi.service.event.Event}
      */
-    public Map<String, Object> getNativeEventProperties();
+    Map<String, Object> getNativeEventProperties();
 
     /**
      * getter for {@link IQueueEventResult} to inform schedule invoker about result
      *
      * @return schedule result object
      */
-    public IQueueEventResult getScheduleResultObject();
+    IQueueEventResult getScheduleResultObject();
 
     /**
      * get registered adapter
@@ -96,7 +96,7 @@ public interface IQueuedEvent
      * @return registered adapter with specified adapterClass
      */
     @SuppressWarnings("unchecked")
-    public default <T> T getAdapter(Class<T> adapterClass)
+    default <T> T getAdapter(final Class<T> adapterClass)
     {
         return (T) getProperty(adapterClass.getCanonicalName());
     }
@@ -104,13 +104,13 @@ public interface IQueuedEvent
     /**
      * remove event from parent queue
      */
-    public void removeFromQueue();
+    void removeFromQueue();
 
     /**
      * get create-timestamp
      *
      * @return create-timestamp
      */
-    public long getCreateTimeStamp();
+    long getCreateTimeStamp();
 
 }

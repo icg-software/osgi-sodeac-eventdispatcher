@@ -46,7 +46,7 @@ public class BaseEventRegistrationTestController extends AbstractBaseTestControl
     public static final String EVENT = "org/sodeac/eventdispatcher/itest/baseeventregistrationtest/jobevent";
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
         super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));

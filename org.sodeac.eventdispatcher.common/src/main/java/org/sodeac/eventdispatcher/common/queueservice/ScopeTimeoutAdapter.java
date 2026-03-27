@@ -9,18 +9,18 @@ import org.sodeac.eventdispatcher.api.ITaskControl;
 
 public class ScopeTimeoutAdapter extends TimeOutServiceAdapter
 {
-    public ScopeTimeoutAdapter(long timeOut)
+    public ScopeTimeoutAdapter(final long timeOut)
     {
         super(timeOut);
     }
 
-    public ScopeTimeoutAdapter(long timeOut, TimeUnit unit)
+    public ScopeTimeoutAdapter(final long timeOut, final TimeUnit unit)
     {
         super(timeOut, unit);
     }
 
     @Override
-    public void onTimeout(IQueue queue, IPropertyBlock propertyBlock, ITaskControl taskControl)
+    public void onTimeout(final IQueue queue, final IPropertyBlock propertyBlock, final ITaskControl taskControl)
     {
         ((IQueueChildScope) queue).dispose();
     }

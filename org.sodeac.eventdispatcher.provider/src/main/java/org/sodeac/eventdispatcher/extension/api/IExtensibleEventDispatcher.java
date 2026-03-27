@@ -21,15 +21,15 @@ import org.sodeac.eventdispatcher.api.QueueComponentConfiguration;
 
 public interface IExtensibleEventDispatcher extends IEventDispatcher
 {
-    public String getBundleId();
+    String getBundleId();
 
-    public String getBundleVersion();
+    String getBundleVersion();
 
-    public void registerQueueController(IQueueController queueController, Collection<QueueComponentConfiguration> controllerConfigurationList, Bundle bundle, Map<String, ?> properties);
+    void registerQueueController(IQueueController queueController, Collection<QueueComponentConfiguration> controllerConfigurationList, Bundle bundle, Map<String, ?> properties);
 
-    public void registerQueueService(IQueueService queueService, Collection<QueueComponentConfiguration> serviceConfigurationList, Bundle bundle, Map<String, ?> properties);
+    void registerQueueService(IQueueService queueService, Collection<QueueComponentConfiguration> serviceConfigurationList, Bundle bundle, Map<String, ?> properties);
 
-    public void unregisterQueueController(IQueueController eventController);
+    void unregisterQueueController(IQueueController eventController);
 
-    public void unregisterQueueService(IQueueService queueService);
+    void unregisterQueueService(IQueueService queueService);
 }

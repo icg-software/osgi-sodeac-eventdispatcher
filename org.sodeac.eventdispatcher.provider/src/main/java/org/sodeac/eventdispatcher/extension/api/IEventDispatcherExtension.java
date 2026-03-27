@@ -16,43 +16,43 @@ import org.sodeac.eventdispatcher.api.IQueueController;
 
 public interface IEventDispatcherExtension
 {
-    public void registerEventDispatcher(IExtensibleEventDispatcher dispatcher);
+    void registerEventDispatcher(IExtensibleEventDispatcher dispatcher);
 
-    public void unregisterEventDispatcher(IExtensibleEventDispatcher dispatcher);
+    void unregisterEventDispatcher(IExtensibleEventDispatcher dispatcher);
 
-    public void registerEventController(IExtensibleEventDispatcher dispatcher, IQueueController eventController, Map<String, ?> properties);
+    void registerEventController(IExtensibleEventDispatcher dispatcher, IQueueController eventController, Map<String, ?> properties);
 
-    public void unregisterEventController(IExtensibleEventDispatcher dispatcher, IQueueController eventController);
+    void unregisterEventController(IExtensibleEventDispatcher dispatcher, IQueueController eventController);
 
-    public void registerEventQueue(IExtensibleEventDispatcher dispatcher, IExtensibleQueue extensibleQueue);
+    void registerEventQueue(IExtensibleEventDispatcher dispatcher, IExtensibleQueue extensibleQueue);
 
-    public void unregisterEventQueue(IExtensibleEventDispatcher dispatcher, IExtensibleQueue extensibleQueue);
+    void unregisterEventQueue(IExtensibleEventDispatcher dispatcher, IExtensibleQueue extensibleQueue);
 
-    public void registerCounter(IExtensibleEventDispatcher dispatcher, IExtensibleCounter counter);
+    void registerCounter(IExtensibleEventDispatcher dispatcher, IExtensibleCounter counter);
 
-    public void updateCounter(IExtensibleEventDispatcher dispatcher, IExtensibleCounter counter);
+    void updateCounter(IExtensibleEventDispatcher dispatcher, IExtensibleCounter counter);
 
-    public void unregisterCounter(IExtensibleEventDispatcher dispatcher, IExtensibleCounter counter);
+    void unregisterCounter(IExtensibleEventDispatcher dispatcher, IExtensibleCounter counter);
 
-    public void registerMeter(IExtensibleEventDispatcher dispatcher, IExtensibleMeter meter);
+    void registerMeter(IExtensibleEventDispatcher dispatcher, IExtensibleMeter meter);
 
-    public void updateMeter(IExtensibleEventDispatcher dispatcher, IExtensibleMeter meter);
+    void updateMeter(IExtensibleEventDispatcher dispatcher, IExtensibleMeter meter);
 
-    public void unregisterMeter(IExtensibleEventDispatcher dispatcher, IExtensibleMeter meter);
+    void unregisterMeter(IExtensibleEventDispatcher dispatcher, IExtensibleMeter meter);
 
-    public void registerHistogram(IExtensibleEventDispatcher dispatcher, IExtensibleHistogram histrogram);
+    void registerHistogram(IExtensibleEventDispatcher dispatcher, IExtensibleHistogram histrogram);
 
-    public void updateHistogram(IExtensibleEventDispatcher dispatcher, IExtensibleHistogram histrogram);
+    void updateHistogram(IExtensibleEventDispatcher dispatcher, IExtensibleHistogram histrogram);
 
-    public void unregisterHistogram(IExtensibleEventDispatcher dispatcher, IExtensibleHistogram histrogram);
+    void unregisterHistogram(IExtensibleEventDispatcher dispatcher, IExtensibleHistogram histrogram);
 
-    public void registerTimer(IExtensibleEventDispatcher dispatcher, IExtensibleTimer timer);
+    void registerTimer(IExtensibleEventDispatcher dispatcher, IExtensibleTimer timer);
 
-    public void updateTimer(IExtensibleEventDispatcher dispatcher, IExtensibleTimer timer);
+    void updateTimer(IExtensibleEventDispatcher dispatcher, IExtensibleTimer timer);
 
-    public void unregisterTimer(IExtensibleEventDispatcher dispatcher, IExtensibleTimer timer);
+    void unregisterTimer(IExtensibleEventDispatcher dispatcher, IExtensibleTimer timer);
 
-    public void registerGauge(IExtensibleEventDispatcher dispatcher, IExtensibleGauge<?> gauge);
+    void registerGauge(IExtensibleEventDispatcher dispatcher, IExtensibleGauge<?> gauge);
 
-    public void unregisterGauge(IExtensibleEventDispatcher dispatcher, IExtensibleGauge<?> gauge);
+    void unregisterGauge(IExtensibleEventDispatcher dispatcher, IExtensibleGauge<?> gauge);
 }

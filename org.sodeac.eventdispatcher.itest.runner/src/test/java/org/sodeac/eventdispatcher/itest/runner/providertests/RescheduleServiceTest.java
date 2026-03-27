@@ -59,7 +59,7 @@ public class RescheduleServiceTest extends AbstractTest
     @Inject
     private EventAdmin eventAdmin;
 
-    @Configuration
+    @Override @Configuration
     public Option[] config()
     {
         return super.config();
@@ -71,18 +71,18 @@ public class RescheduleServiceTest extends AbstractTest
     @Test
     public void test00ComponentInstance()
     {
-        super.waitQueueIsUp(eventDispatcher, ScopeTestSimpleManagementController.QUEUE_ID, 3000);
-        assertNotNull("bundleContext should not be null", bundleContext);
+        super.waitQueueIsUp(this.eventDispatcher, ScopeTestSimpleManagementController.QUEUE_ID, 3000);
+        assertNotNull("bundleContext should not be null", this.bundleContext);
         System.out.println("\n\n");
-        Bundle[] bundles = bundleContext.getBundles();
-        for (Bundle bundle : bundles)
+        final Bundle[] bundles = this.bundleContext.getBundles();
+        for (final Bundle bundle : bundles)
         {
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
 
-        assertNotNull("EventAdmin should not be null", eventAdmin);
-        assertNotNull("eventDispatcher should not be null", eventDispatcher);
+        assertNotNull("EventAdmin should not be null", this.eventAdmin);
+        assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
 
     // Start RescheduleJobByOnEventScheduledTestService
@@ -91,17 +91,17 @@ public class RescheduleServiceTest extends AbstractTest
     public void test01RescheduleJobByOnEventScheduledTestService()
     {
         System.out.println("\nTests for RescheduleJobByOnEventScheduledTestService");
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -112,7 +112,7 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
             event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
         }
 
@@ -120,24 +120,24 @@ public class RescheduleServiceTest extends AbstractTest
         {
             Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         assertEquals("dataobject should equals index", index, dataObject.get());
     }
 
     @Test(timeout = 20000)
     public void test02RescheduleJobByOnEventScheduledTestService()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -150,7 +150,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
                 event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
 
             }
 
@@ -158,7 +158,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -166,17 +166,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test03RescheduleJobByOnEventScheduledTestService()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -189,7 +189,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
                 event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(RescheduleJobByOnEventScheduledTestService.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(RescheduleJobByOnEventScheduledTestService.QUEUE_ID, event);
 
             }
 
@@ -197,7 +197,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -205,17 +205,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test04RescheduleJobByOnEventScheduledTestService()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -228,14 +228,14 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
                 event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
             }
 
             try
             {
                 Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -243,17 +243,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test05RescheduleJobByOnEventScheduledTestService()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -266,7 +266,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
                 event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(RescheduleJobByOnEventScheduledTestService.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(RescheduleJobByOnEventScheduledTestService.QUEUE_ID, event);
 
             }
 
@@ -274,7 +274,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -282,17 +282,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test06RescheduleJobByOnEventScheduledTestService()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -303,13 +303,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
             event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
             try
             {
                 Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -317,17 +317,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test07RescheduleJobByOnEventScheduledTestService()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(RescheduleJobByOnEventScheduledTestService.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -338,13 +338,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(RescheduleJobByOnEventScheduledTestService.PROPERTY_DATA_VALUE, index);
             event = new Event(RescheduleJobByOnEventScheduledTestService.DATA_VALUE_EVENT, eventProperties);
-            eventDispatcher.queueEvent(RescheduleJobByOnEventScheduledTestService.QUEUE_ID, event);
+            this.eventDispatcher.queueEvent(RescheduleJobByOnEventScheduledTestService.QUEUE_ID, event);
 
             try
             {
                 Thread.sleep(RescheduleJobByOnEventScheduledTestService.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -357,17 +357,17 @@ public class RescheduleServiceTest extends AbstractTest
     public void test11ReReScheduleJobInWorkTestService1()
     {
         System.out.println("Tests for ReScheduleJobInWorkTestService1");
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -378,7 +378,7 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
         }
 
@@ -386,24 +386,24 @@ public class RescheduleServiceTest extends AbstractTest
         {
             Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         assertEquals("dataobject should equals index", index, dataObject.get());
     }
 
     @Test(timeout = 20000)
     public void test12ReReScheduleJobInWorkTestService1()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -416,7 +416,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
 
             }
 
@@ -424,7 +424,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -432,17 +432,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test13ReReScheduleJobInWorkTestService1()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -455,7 +455,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService1.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService1.QUEUE_ID, event);
 
             }
 
@@ -463,7 +463,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -471,17 +471,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test14ReReScheduleJobInWorkTestService1()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -494,14 +494,14 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
             }
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -509,17 +509,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test15ReReScheduleJobInWorkTestService1()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -532,7 +532,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService1.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService1.QUEUE_ID, event);
 
             }
 
@@ -540,7 +540,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -548,17 +548,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test16ReReScheduleJobInWorkTestService1()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -569,13 +569,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -583,17 +583,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test17ReReScheduleJobInWorkTestService1()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -604,13 +604,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService1.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT, eventProperties);
-            eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService1.QUEUE_ID, event);
+            this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService1.QUEUE_ID, event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService1.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -623,17 +623,17 @@ public class RescheduleServiceTest extends AbstractTest
     public void test21ReReScheduleJobInWorkTestService2()
     {
         System.out.println("Tests for ReScheduleJobInWorkTestService2");
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -644,7 +644,7 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
         }
 
@@ -652,24 +652,24 @@ public class RescheduleServiceTest extends AbstractTest
         {
             Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         assertEquals("dataobject should equals index", index, dataObject.get());
     }
 
     @Test(timeout = 20000)
     public void test22ReReScheduleJobInWorkTestService2()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -682,7 +682,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
 
             }
 
@@ -690,7 +690,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -698,17 +698,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test23ReReScheduleJobInWorkTestService2()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -721,7 +721,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService2.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService2.QUEUE_ID, event);
 
             }
 
@@ -729,7 +729,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -737,17 +737,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test24ReReScheduleJobInWorkTestService2()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -760,14 +760,14 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
             }
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -775,17 +775,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test25ReReScheduleJobInWorkTestService2()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -798,7 +798,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService2.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService2.QUEUE_ID, event);
 
             }
 
@@ -806,7 +806,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -814,17 +814,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test26ReReScheduleJobInWorkTestService2()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -835,13 +835,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -849,17 +849,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test27ReReScheduleJobInWorkTestService2()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService2.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -870,13 +870,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService2.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService2.DATA_VALUE_EVENT, eventProperties);
-            eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService2.QUEUE_ID, event);
+            this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService2.QUEUE_ID, event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService2.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -889,17 +889,17 @@ public class RescheduleServiceTest extends AbstractTest
     public void test31ReReScheduleJobInWorkTestService3()
     {
         System.out.println("Tests for ReScheduleJobInWorkTestService3");
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -910,7 +910,7 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
         }
 
@@ -918,24 +918,24 @@ public class RescheduleServiceTest extends AbstractTest
         {
             Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         assertEquals("dataobject should equals index", index, dataObject.get());
     }
 
     @Test(timeout = 20000)
     public void test32ReReScheduleJobInWorkTestService3()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -948,7 +948,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
 
             }
 
@@ -956,7 +956,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -964,17 +964,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test33ReReScheduleJobInWorkTestService3()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -987,7 +987,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService3.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService3.QUEUE_ID, event);
 
             }
 
@@ -995,7 +995,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1003,17 +1003,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test34ReReScheduleJobInWorkTestService3()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1026,14 +1026,14 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
             }
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1041,17 +1041,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test35ReReScheduleJobInWorkTestService3()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1064,7 +1064,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService3.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService3.QUEUE_ID, event);
 
             }
 
@@ -1072,7 +1072,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1080,17 +1080,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test36ReReScheduleJobInWorkTestService3()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1101,13 +1101,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1115,17 +1115,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test37ReReScheduleJobInWorkTestService3()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService3.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1136,13 +1136,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService3.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService3.DATA_VALUE_EVENT, eventProperties);
-            eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService3.QUEUE_ID, event);
+            this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService3.QUEUE_ID, event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService3.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1155,17 +1155,17 @@ public class RescheduleServiceTest extends AbstractTest
     public void test41ReReScheduleJobInWorkTestService4()
     {
         System.out.println("Tests for ReScheduleJobInWorkTestService4");
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1176,7 +1176,7 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
         }
 
@@ -1184,24 +1184,24 @@ public class RescheduleServiceTest extends AbstractTest
         {
             Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         assertEquals("dataobject should equals index", index, dataObject.get());
     }
 
     @Test(timeout = 20000)
     public void test42ReReScheduleJobInWorkTestService4()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1214,7 +1214,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
 
             }
 
@@ -1222,7 +1222,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1230,17 +1230,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test43ReReScheduleJobInWorkTestService4()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1253,7 +1253,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService4.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService4.QUEUE_ID, event);
 
             }
 
@@ -1261,7 +1261,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1269,17 +1269,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test44ReReScheduleJobInWorkTestService4()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1292,14 +1292,14 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
             }
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1307,17 +1307,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test45ReReScheduleJobInWorkTestService4()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1330,7 +1330,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService4.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService4.QUEUE_ID, event);
 
             }
 
@@ -1338,7 +1338,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1346,17 +1346,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test46ReReScheduleJobInWorkTestService4()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1367,13 +1367,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1381,17 +1381,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test47ReReScheduleJobInWorkTestService4()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService4.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1402,13 +1402,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService4.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService4.DATA_VALUE_EVENT, eventProperties);
-            eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService4.QUEUE_ID, event);
+            this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService4.QUEUE_ID, event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService4.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1421,17 +1421,17 @@ public class RescheduleServiceTest extends AbstractTest
     public void test51ReReScheduleJobInWorkTestService5()
     {
         System.out.println("Tests for ReScheduleJobInWorkTestService5");
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1442,7 +1442,7 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
         }
 
@@ -1450,24 +1450,24 @@ public class RescheduleServiceTest extends AbstractTest
         {
             Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
         assertEquals("dataobject should equals index", index, dataObject.get());
     }
 
     @Test(timeout = 20000)
     public void test52ReReScheduleJobInWorkTestService5()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1480,7 +1480,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
 
             }
 
@@ -1488,7 +1488,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1496,17 +1496,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test53ReReScheduleJobInWorkTestService5()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1519,7 +1519,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService5.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService5.QUEUE_ID, event);
 
             }
 
@@ -1527,7 +1527,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1535,17 +1535,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test54ReReScheduleJobInWorkTestService5()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1558,14 +1558,14 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-                eventAdmin.sendEvent(event);
+                this.eventAdmin.sendEvent(event);
             }
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1573,17 +1573,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test55ReReScheduleJobInWorkTestService5()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1596,7 +1596,7 @@ public class RescheduleServiceTest extends AbstractTest
                 eventProperties = new HashMap<String, Object>();
                 eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
                 event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-                eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService5.QUEUE_ID, event);
+                this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService5.QUEUE_ID, event);
 
             }
 
@@ -1604,7 +1604,7 @@ public class RescheduleServiceTest extends AbstractTest
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1612,17 +1612,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test56ReReScheduleJobInWorkTestService5()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1633,13 +1633,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-            eventAdmin.sendEvent(event);
+            this.eventAdmin.sendEvent(event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }
@@ -1647,17 +1647,17 @@ public class RescheduleServiceTest extends AbstractTest
     @Test(timeout = 20000)
     public void test57ReReScheduleJobInWorkTestService5()
     {
-        AtomicLong dataObject = new AtomicLong();
+        final AtomicLong dataObject = new AtomicLong();
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_OBJECT, dataObject);
         Event event = new Event(ReReScheduleJobInWorkTestService5.SHARED_OBJECT_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         long index = 0;
 
@@ -1668,13 +1668,13 @@ public class RescheduleServiceTest extends AbstractTest
             eventProperties = new HashMap<String, Object>();
             eventProperties.put(ReReScheduleJobInWorkTestService5.PROPERTY_DATA_VALUE, index);
             event = new Event(ReReScheduleJobInWorkTestService5.DATA_VALUE_EVENT, eventProperties);
-            eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService5.QUEUE_ID, event);
+            this.eventDispatcher.queueEvent(ReReScheduleJobInWorkTestService5.QUEUE_ID, event);
 
             try
             {
                 Thread.sleep(ReReScheduleJobInWorkTestService5.TOLERANCE);
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
             assertEquals("dataobject should equals index", index, dataObject.get());
         }
     }

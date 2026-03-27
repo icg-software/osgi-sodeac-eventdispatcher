@@ -61,25 +61,25 @@ public class BaseGetJobTestController extends AbstractBaseTestController impleme
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BaseGetJobTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BaseGetJobTestController.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         if(event.getEvent().getTopic().equals(SCHEDULE_EVENT))
         {
             super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
-            IQueueTask job = new FireSyncEvent(event, JOB_EVENT, event.getNativeEventProperties());
+            final IQueueTask job = new FireSyncEvent(event, JOB_EVENT, event.getNativeEventProperties());
             super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));
             event.getQueue().scheduleTask(JOB_ID, job, null, System.currentTimeMillis() + DELAY, -1, -1);
 
         }
         if(event.getEvent().getTopic().equals(GETJOB_EVENT))
         {
-            IQueueTask job = event.getQueue().getTask(JOB_ID);
+            final IQueueTask job = event.getQueue().getTask(JOB_ID);
             if(job == null)
             {
                 super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_QUEUE_SIGNAL, event.getQueue(), "JOB_NOT_FOUND"));

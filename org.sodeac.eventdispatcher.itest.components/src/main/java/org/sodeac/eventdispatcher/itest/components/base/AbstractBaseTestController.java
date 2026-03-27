@@ -27,57 +27,57 @@ public class AbstractBaseTestController
     protected TracingObject tracingObject = new TracingObject();
     protected CountDownLatch latch = null;
 
-    public void onQueueDetach(IQueue queue)
+    public void onQueueDetach(final IQueue queue)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_QUEUE_DETACH, queue));
     }
 
-    public void onQueueAttach(IQueue queue)
+    public void onQueueAttach(final IQueue queue)
     {
         queue.getStatePropertyBlock().setProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT, this.tracingObject);
 
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_QUEUE_ATTACH, queue));
     }
 
-    public void onRemovedEvent(IQueuedEvent event)
+    public void onRemovedEvent(final IQueuedEvent event)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_REMOVE_EVENT, event));
         event.getQueue().signal(SIGNAL_REMOVE_EVENT);
     }
 
-    public void onFiredEvent(Event event, IQueue queue)
+    public void onFiredEvent(final Event event, final IQueue queue)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_FIRE_EVENT, queue));
     }
 
-    public void onTaskDone(IQueue queue, IQueueTask job)
+    public void onTaskDone(final IQueue queue, final IQueueTask job)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_JOB_DONE, job));
         if(this.latch != null)
         {
-            latch.countDown();
+            this.latch.countDown();
         }
     }
 
-    public void onTaskTimeout(IQueue queue, IQueueTask job)
+    public void onTaskTimeout(final IQueue queue, final IQueueTask job)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_JOB_TIMEOUT, job));
         if(this.latch != null)
         {
-            latch.countDown();
+            this.latch.countDown();
         }
     }
 
-    public void onTaskError(IQueue queue, IQueueTask job, Throwable exception)
+    public void onTaskError(final IQueue queue, final IQueueTask job, final Throwable exception)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_JOB_ERROR, job, (Exception) exception));
         if(this.latch != null)
         {
-            latch.countDown();
+            this.latch.countDown();
         }
     }
 
-    public void onQueueSignal(IQueue queue, String signal)
+    public void onQueueSignal(final IQueue queue, final String signal)
     {
         this.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_QUEUE_SIGNAL, queue, signal));
     }

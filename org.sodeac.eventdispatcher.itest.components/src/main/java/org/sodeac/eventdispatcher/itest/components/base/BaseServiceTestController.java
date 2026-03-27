@@ -76,44 +76,44 @@ public class BaseServiceTestController extends AbstractBaseTestController implem
     private CountDownLatch latch = null;
 
     @Activate
-    private void activate(ComponentContext context, Map<String, ?> properties)
+    private void activate(final ComponentContext context, final Map<String, ?> properties)
     {
         this.latch = new CountDownLatch(1);
         this.context = context;
     }
 
     @Deactivate
-    private void deactivate(ComponentContext context)
+    private void deactivate(final ComponentContext context)
     {
         this.context = null;
     }
 
-    public void onQueueAttach(IQueue queue)
+    @Override public void onQueueAttach(final IQueue queue)
     {
         super.onQueueAttach(queue);
         queue.getStatePropertyBlock().setProperty(EVENT_PROPERTY_LATCH, this.latch);
     }
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
-        dispatcher.queueEvent(BaseServiceTestController.QUEUE_ID, event);
+        this.dispatcher.queueEvent(BaseServiceTestController.QUEUE_ID, event);
     }
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         super.tracingObject.getTracingEventList().add(new TracingEvent(TracingEvent.ON_EVENT_SCHEDULED, event));
         event.getQueue().rescheduleTask(SERVICE_ID, System.currentTimeMillis(), -1, -1);
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
+        final IQueue queue = taskContext.getQueue();
 
-        List<IQueuedEvent> queueEventList = queue.getEventList(null, null, null);
-        for (IQueuedEvent event : queueEventList)
+        final List<IQueuedEvent> queueEventList = queue.getEventList(null, null, null);
+        for (final IQueuedEvent event : queueEventList)
         {
             queue.signal(event.getEvent().getTopic());
             queue.removeEvent(event.getUUID());

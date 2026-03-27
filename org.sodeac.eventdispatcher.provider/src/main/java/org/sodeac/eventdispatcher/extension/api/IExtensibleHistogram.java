@@ -14,9 +14,9 @@ import org.sodeac.eventdispatcher.api.IHistogram;
 
 public interface IExtensibleHistogram extends IHistogram
 {
-    public String getKey();
+    String getKey();
 
-    public String getName();
+    String getName();
 
-    public IExtensibleMetrics getMetrics();
+    IExtensibleMetrics getMetrics();
 }

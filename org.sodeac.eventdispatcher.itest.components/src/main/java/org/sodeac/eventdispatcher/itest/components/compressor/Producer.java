@@ -35,7 +35,7 @@ public class Producer implements EventHandler
     protected volatile EventAdmin eventAdmin;
 
     @Override
-    public void handleEvent(Event event)
+    public void handleEvent(final Event event)
     {
         if(event.getTopic().equals(CompressorStatics.TOPIC_START_TEST))
         {
@@ -43,10 +43,10 @@ public class Producer implements EventHandler
             {
                 try
                 {
-                    Map<String, Object> properties = new HashMap<String, Object>();
+                    final Map<String, Object> properties = new HashMap<String, Object>();
                     properties.put(CompressorStatics.PROPERTY_COUNT, i);
-                    Event rawEvent = new Event(CompressorStatics.TOPIC_RAW_EVENT, properties);
-                    eventAdmin.sendEvent(rawEvent);
+                    final Event rawEvent = new Event(CompressorStatics.TOPIC_RAW_EVENT, properties);
+                    this.eventAdmin.sendEvent(rawEvent);
                     if((i == 30) || (i == 70))
                     {
                         Thread.sleep(1600);
@@ -56,7 +56,7 @@ public class Producer implements EventHandler
                         Thread.sleep(100);
                     }
                 }
-                catch (Exception e) { }
+                catch (final Exception e) { }
             }
         }
     }

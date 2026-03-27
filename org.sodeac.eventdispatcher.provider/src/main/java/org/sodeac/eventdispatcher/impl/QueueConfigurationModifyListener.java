@@ -17,22 +17,22 @@ import org.sodeac.eventdispatcher.api.PropertyBlockModifyItem;
 
 public class QueueConfigurationModifyListener implements IPropertyBlockModifyListener
 {
-    private QueueImpl queue;
+    private final QueueImpl queue;
 
-    public QueueConfigurationModifyListener(QueueImpl queue)
+    public QueueConfigurationModifyListener(final QueueImpl queue)
     {
         super();
         this.queue = queue;
     }
 
     @Override
-    public void onModify(ModifyType type, String key, Object valueOld, Object valueNew)
+    public void onModify(final ModifyType type, final String key, final Object valueOld, final Object valueNew)
     {
-        ((EventDispatcherImpl) queue.getDispatcher()).onConfigurationModify(this.queue, key);
+        ((EventDispatcherImpl) this.queue.getDispatcher()).onConfigurationModify(this.queue, key);
     }
 
     @Override
-    public void onModifySet(List<PropertyBlockModifyItem> modifySet)
+    public void onModifySet(final List<PropertyBlockModifyItem> modifySet)
     {
         if(modifySet == null)
         {
@@ -42,13 +42,13 @@ public class QueueConfigurationModifyListener implements IPropertyBlockModifyLis
         {
             return;
         }
-        String[] attributes = new String[modifySet.size()];
+        final String[] attributes = new String[modifySet.size()];
         int index = 0;
-        for (PropertyBlockModifyItem item : modifySet)
+        for (final PropertyBlockModifyItem item : modifySet)
         {
             attributes[index++] = item.getKey();
         }
-        ((EventDispatcherImpl) queue.getDispatcher()).onConfigurationModify(this.queue, attributes);
+        ((EventDispatcherImpl) this.queue.getDispatcher()).onConfigurationModify(this.queue, attributes);
     }
 
 }

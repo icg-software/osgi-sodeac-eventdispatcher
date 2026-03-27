@@ -69,23 +69,23 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
     private volatile LogService logService = null;
 
     @Activate
-    public void activate(ComponentContext context)
+    public void activate(final ComponentContext context)
     {
         this.context = context;
     }
 
     @Deactivate
-    public void deactivate(ComponentContext context)
+    public void deactivate(final ComponentContext context)
     {
         this.context = null;
     }
 
     @Override
-    public void onQueueDetach(IQueue queue)
+    public void onQueueDetach(final IQueue queue)
     {
         queue.getConfigurationPropertyBlock().setProperty(SERVICE_ID + ".run", false);
 
-        WatchService watchService = queue.getStatePropertyBlock().getAdapter(WatchService.class);
+        final WatchService watchService = queue.getStatePropertyBlock().getAdapter(WatchService.class);
         if(watchService != null)
         {
             try
@@ -93,23 +93,23 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
                 queue.getStatePropertyBlock().removeAdapter(WatchService.class);
                 watchService.close();
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
         }
     }
 
     @Override
-    public void onQueueAttach(IQueue queue)
+    public void onQueueAttach(final IQueue queue)
     {
-        File dir = queue.getConfigurationPropertyBlock().getProperty("directory", File.class);
+        final File dir = queue.getConfigurationPropertyBlock().getProperty("directory", File.class);
         if(dir == null)
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
             return;
         }
-        String topic = queue.getConfigurationPropertyBlock().getProperty("eventtopic", String.class);
+        final String topic = queue.getConfigurationPropertyBlock().getProperty("eventtopic", String.class);
         if((topic == null) || topic.isEmpty())
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "topic to fire on directory modified not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "topic to fire on directory modified not defined", null);
             return;
         }
 
@@ -117,10 +117,10 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
     }
 
     @Override
-    public void run(IQueueTaskContext taskContext)
+    public void run(final IQueueTaskContext taskContext)
     {
-        IQueue queue = taskContext.getQueue();
-        ITaskControl taskControl = taskContext.getTaskControl();
+        final IQueue queue = taskContext.getQueue();
+        final ITaskControl taskControl = taskContext.getTaskControl();
 
         if(!queue.getConfigurationPropertyBlock().getPropertyOrDefault(SERVICE_ID + ".run", Boolean.class, false))
         {
@@ -128,17 +128,17 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
             return;
         }
 
-        File dir = queue.getConfigurationPropertyBlock().getProperty("directory", File.class);
+        final File dir = queue.getConfigurationPropertyBlock().getProperty("directory", File.class);
         if(dir == null)
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "directory to monitored not defined", null);
             taskControl.setExecutionTimestamp(System.currentTimeMillis() + (1080L * 3600L), true);
             return;
         }
-        String topic = queue.getConfigurationPropertyBlock().getProperty("eventtopic", String.class);
+        final String topic = queue.getConfigurationPropertyBlock().getProperty("eventtopic", String.class);
         if((topic == null) || topic.isEmpty())
         {
-            CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "topic to fire on directory modified not defined", null);
+            CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "topic to fire on directory modified not defined", null);
             taskControl.setExecutionTimestamp(System.currentTimeMillis() + (1080L * 3600L), true);
             return;
         }
@@ -147,22 +147,22 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
 
         try
         {
-            Path path = Paths.get(dir.getCanonicalPath());
+            final Path path = Paths.get(dir.getCanonicalPath());
 
-            boolean filterFile = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "filetypefilter", "file");
-            boolean filterDirectory = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "filetypefilter", "directory");
+            final boolean filterFile = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "filetypefilter", "file");
+            final boolean filterDirectory = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "filetypefilter", "directory");
 
-            boolean filterCreate = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "eventtypefilter", "create");
-            boolean filterDelete = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "eventtypefilter", "delete");
-            boolean filterModify = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "eventtypefilter", "modify");
+            final boolean filterCreate = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "eventtypefilter", "create");
+            final boolean filterDelete = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "eventtypefilter", "delete");
+            final boolean filterModify = CommonEventDispatcherHelper.getSwitchFromPropertyBlock(queue.getConfigurationPropertyBlock(), "eventtypefilter", "modify");
 
-            String fileNameFilter = queue.getConfigurationPropertyBlock().getPropertyOrDefault("filefilter", String.class, "");
-            IQueue notifyQueue = queue.getConfigurationPropertyBlock().getProperty("notifyqueue", IQueue.class);
+            final String fileNameFilter = queue.getConfigurationPropertyBlock().getPropertyOrDefault("filefilter", String.class, "");
+            final IQueue notifyQueue = queue.getConfigurationPropertyBlock().getProperty("notifyqueue", IQueue.class);
 
             watchService = FileSystems.getDefault().newWatchService();
             queue.getStatePropertyBlock().setAdapter(WatchService.class, watchService);
             path.register(watchService, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY); // if path not exists: java.nio.file.NoSuchFileException
-            List<Event> list = new ArrayList<Event>();
+            final List<Event> list = new ArrayList<Event>();
             while (queue.getConfigurationPropertyBlock().getPropertyOrDefault(SERVICE_ID + ".run", Boolean.class, false))
             {
                 try
@@ -171,32 +171,32 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
 
                     while ((key = watchService.take()) != null)
                     {
-                        for (WatchEvent<?> event : key.pollEvents())
+                        for (final WatchEvent<?> event : key.pollEvents())
                         {
-                            WatchEvent.Kind<?> kind = event.kind();
+                            final WatchEvent.Kind<?> kind = event.kind();
 
                             if(kind == StandardWatchEventKinds.OVERFLOW)
                             {
                                 continue;
                             }
 
-                            File file = new File(path.toFile(), event.context().toString());
+                            final File file = new File(path.toFile(), event.context().toString());
 
-                            Map<String, Object> properties = new HashMap<String, Object>();
+                            final Map<String, Object> properties = new HashMap<String, Object>();
                             properties.put("kind", event.kind().toString());
                             properties.put("filename", event.context().toString());
                             properties.put("count", event.count());
                             properties.put("file", file);
-                            Event updateEvent = new Event(topic, properties);
+                            final Event updateEvent = new Event(topic, properties);
                             list.add(updateEvent);
                         }
                         key.reset();
 
-                        for (Event event : list)
+                        for (final Event event : list)
                         {
                             boolean fileFilterOk = false;
 
-                            File file = (File) event.getProperty("file");
+                            final File file = (File) event.getProperty("file");
                             if(filterDirectory && file.isDirectory())
                             {
                                 fileFilterOk = true;
@@ -236,7 +236,7 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
 
                             if((fileNameFilter != null) && (!fileNameFilter.isEmpty()))
                             {
-                                String fileName = ((File) event.getProperty("file")).getName();
+                                final String fileName = ((File) event.getProperty("file")).getName();
                                 if(!fileName.matches(fileNameFilter))
                                 {
                                     continue;
@@ -252,8 +252,8 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
                         list.clear();
                     }
                 }
-                catch (InterruptedException e) { }
-                catch (Exception e)
+                catch (final InterruptedException e) { }
+                catch (final Exception e)
                 {
                     if(e instanceof ClosedWatchServiceException)
                     {
@@ -268,16 +268,15 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
             if(!queue.getConfigurationPropertyBlock().getPropertyOrDefault(SERVICE_ID + ".run", Boolean.class, false))
             {
                 taskControl.setExecutionTimestamp(System.currentTimeMillis() + (1080L * 3600L), true);
-                return;
             }
 
         }
-        catch (NoSuchFileException e)
+        catch (final NoSuchFileException e)
         {
             taskControl.setExecutionTimestamp(System.currentTimeMillis() + (1080L * 3600L), true);
             CommonEventDispatcherHelper.log(DirectoryWatcherServiceController.this.context, DirectoryWatcherServiceController.this.logService, LogService.LOG_ERROR, "directory for modification not exists", e);
         }
-        catch (IOException e)
+        catch (final IOException e)
         {
             taskControl.setExecutionTimestamp(System.currentTimeMillis() + (1080L * 3600L), true);
             CommonEventDispatcherHelper.log(DirectoryWatcherServiceController.this.context, DirectoryWatcherServiceController.this.logService, LogService.LOG_ERROR, "error watching directory for modification", e);
@@ -289,14 +288,14 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
                 queue.getStatePropertyBlock().removeAdapter(WatchService.class);
                 if(watchService != null) { watchService.close(); }
             }
-            catch (Exception e) { }
+            catch (final Exception e) { }
         }
 
     }
 
     @Override
-    public void onTaskError(IQueue queue, IQueueTask task, Throwable exception)
+    public void onTaskError(final IQueue queue, final IQueueTask task, final Throwable exception)
     {
-        CommonEventDispatcherHelper.log(context, logService, LogService.LOG_ERROR, "error watching directory for modification", exception);
+        CommonEventDispatcherHelper.log(this.context, this.logService, LogService.LOG_ERROR, "error watching directory for modification", exception);
     }
 }

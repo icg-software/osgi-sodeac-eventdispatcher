@@ -22,13 +22,13 @@ import com.codahale.metrics.Timer;
 
 public class TimerImpl implements ITimer, IExtensibleTimer
 {
-    private Timer timer;
+    private final Timer timer;
 
-    private String key;
-    private String name;
-    private MetricImpl metrics;
+    private final String key;
+    private final String name;
+    private final MetricImpl metrics;
 
-    public TimerImpl(Timer timer, String key, String name, MetricImpl metric)
+    public TimerImpl(final Timer timer, final String key, final String name, final MetricImpl metric)
     {
         super();
         this.timer = timer;
@@ -39,7 +39,7 @@ public class TimerImpl implements ITimer, IExtensibleTimer
     }
 
     @Override
-    public void update(long duration, TimeUnit unit)
+    public void update(final long duration, final TimeUnit unit)
     {
         if(this.timer != null)
         {
@@ -110,10 +110,10 @@ public class TimerImpl implements ITimer, IExtensibleTimer
 
     private static final class Context implements ITimer.Context
     {
-        private Timer.Context ctx;
-        private TimerImpl timer;
+        private final Timer.Context ctx;
+        private final TimerImpl timer;
 
-        private Context(Timer.Context ctx, TimerImpl timer)
+        private Context(final Timer.Context ctx, final TimerImpl timer)
         {
             super();
             this.ctx = ctx;
@@ -123,18 +123,18 @@ public class TimerImpl implements ITimer, IExtensibleTimer
         @Override
         public void close() throws IOException
         {
-            if(ctx != null)
+            if(this.ctx != null)
             {
-                ctx.close();
+                this.ctx.close();
             }
         }
 
         @Override
         public long stop()
         {
-            if(ctx != null)
+            if(this.ctx != null)
             {
-                long time = ctx.stop();
+                final long time = this.ctx.stop();
                 this.timer.metrics.updateTimer(this.timer);
                 return time;
             }

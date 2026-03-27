@@ -80,18 +80,15 @@ public class BaseContainerTest extends AbstractTest
     @Inject
     private EventAdmin eventAdmin;
 
-    @Configuration
+    @Override @Configuration
     public Option[] config()
     {
-        Option[] optionsSuper = super.config();
-        Option[] options = new Option[optionsSuper.length + 1];
+        final Option[] optionsSuper = super.config();
+        final Option[] options = new Option[optionsSuper.length + 1];
 
-        for (int i = 0; i < optionsSuper.length; i++)
-        {
-            options[i] = optionsSuper[i];
-        }
+        System.arraycopy(optionsSuper, 0, options, 0, optionsSuper.length);
 
-        ConfigurationOption configProps = ConfigurationAdminOptions.newConfiguration("org.sodeac.eventdispatcher.common.controller.queuefactory");
+        final ConfigurationOption configProps = ConfigurationAdminOptions.newConfiguration("org.sodeac.eventdispatcher.common.controller.queuefactory");
         configProps.put("queueid", BaseTestTypeMatchingController.QUEUE_ID);
         configProps.put("queuetype", BaseTestTypeMatchingController.QUEUE_TYPE);
         options[optionsSuper.length] = configProps.asOption();
@@ -105,42 +102,42 @@ public class BaseContainerTest extends AbstractTest
     @Test
     public void test00ComponentInstance()
     {
-        super.waitQueueIsUp(eventDispatcher, BaseTestController.QUEUE_ID, 3000);
-        assertNotNull("bundleContext should not be null", bundleContext);
+        super.waitQueueIsUp(this.eventDispatcher, BaseTestController.QUEUE_ID, 3000);
+        assertNotNull("bundleContext should not be null", this.bundleContext);
         System.out.println("\n\n");
-        Bundle[] bundles = bundleContext.getBundles();
-        for (Bundle bundle : bundles)
+        final Bundle[] bundles = this.bundleContext.getBundles();
+        for (final Bundle bundle : bundles)
         {
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
 
-        assertNotNull("EventAdmin should not be null", eventAdmin);
-        assertNotNull("eventDispatcher should not be null", eventDispatcher);
+        assertNotNull("EventAdmin should not be null", this.eventAdmin);
+        assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
 
     @Test(timeout = 5000)
     public void test01SimplestDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -183,38 +180,38 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 20000)
     public void test02ScheduleEventListDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseTestScheduleEventList.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseTestScheduleEventList.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseTestScheduleEventList.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseTestScheduleEventList.BUSY_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseTestScheduleEventList.BUSY_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(BaseTestScheduleEventList.BUSY_TIME / 2);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
 
-        eventAdmin.sendEvent(new Event(BaseTestScheduleEventList.SCHEDULE_EVENT, eventProperties));
-        eventAdmin.sendEvent(new Event(BaseTestScheduleEventList.SCHEDULE_EVENT, eventProperties));
-        eventAdmin.sendEvent(new Event(BaseTestScheduleEventList.SCHEDULE_EVENT, eventProperties));
+        this.eventAdmin.sendEvent(new Event(BaseTestScheduleEventList.SCHEDULE_EVENT, eventProperties));
+        this.eventAdmin.sendEvent(new Event(BaseTestScheduleEventList.SCHEDULE_EVENT, eventProperties));
+        this.eventAdmin.sendEvent(new Event(BaseTestScheduleEventList.SCHEDULE_EVENT, eventProperties));
 
         try
         {
             Thread.sleep(BaseTestScheduleEventList.BUSY_TIME);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
@@ -261,25 +258,25 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 5000 + BaseDelayedTestController.DELAY)
     public void test03SimpleDelayedDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseDelayedTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseDelayedTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseDelayedTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseDelayedTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseDelayedTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5 + (BaseDelayedTestController.DELAY / 1000), TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -291,14 +288,14 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         // 3. Fire Event
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Fire Event", TracingEvent.ON_FIRE_EVENT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long fireEventTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long fireEventTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         // 4. Remove Event
@@ -319,7 +316,7 @@ public class BaseContainerTest extends AbstractTest
         assertEquals("Expect Job Done", TracingEvent.ON_JOB_DONE, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
         tracingEventPosition++;
 
-        long timeDiff = fireEventTimeStamp - schedulingTimeStamp;
+        final long timeDiff = fireEventTimeStamp - schedulingTimeStamp;
         assertTrue("Time between Scheduling Event and Refire Event should be  " + BaseDelayedTestController.DELAY + " (+/- 50 ms). Actual: " + timeDiff, super.checkTimeMeasure(BaseDelayedTestController.DELAY, timeDiff, 50, -1));
 
         System.out.println("[INFO] Definied delay for simpleDelayTest: " + BaseDelayedTestController.DELAY + " ms / measured delay on runtime: " + timeDiff + " ms");
@@ -328,25 +325,25 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 5000 + BaseTimeoutTestController.SLEEP_VALUE)
     public void test04SimpleTimeoutDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseTimeoutTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseTimeoutTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseTimeoutTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseTimeoutTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseTimeoutTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5 + (BaseTimeoutTestController.SLEEP_VALUE / 1000), TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -358,14 +355,14 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         //  3. Job TimeOut
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Job TimeOut", TracingEvent.ON_JOB_TIMEOUT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         assertTrue("Timeout Handling should be invoked after  " + BaseTimeoutTestController.TIMEOUT_VALUE + " (+/- 100 ms). Actual: " + (timeoutTimeStamp - schedulingTimeStamp),
@@ -377,31 +374,31 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 7000 + BaseTimeoutAndStop1TestController.SLEEP_VALUE)
     public void test05TimeoutWithStopDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseTimeoutAndStop1TestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseTimeoutAndStop1TestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseTimeoutAndStop1TestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseTimeoutAndStop1TestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseTimeoutAndStop1TestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5 + (BaseTimeoutAndStop1TestController.SLEEP_VALUE / 1000), TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         try
         {
             Thread.sleep(2000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -413,14 +410,14 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         //  3. Job TimeOut
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Job TimeOut", TracingEvent.ON_JOB_TIMEOUT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         //  4. Signal Interrupt
@@ -450,31 +447,31 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 7000 + BaseTimeoutAndStop2TestController.SLEEP_VALUE)
     public void test06TimeoutTimeoutWithStopAndMoreLifetimeDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseTimeoutAndStop2TestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseTimeoutAndStop2TestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseTimeoutAndStop2TestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseTimeoutAndStop2TestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseTimeoutAndStop2TestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5 + (BaseTimeoutAndStop2TestController.SLEEP_VALUE / 1000), TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         try
         {
             Thread.sleep(2000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -486,14 +483,14 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         //  3. Job TimeOut
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Job TimeOut", TracingEvent.ON_JOB_TIMEOUT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         //  4. Signal More Time 0
@@ -547,25 +544,25 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 60000)
     public void test07SimpleHearbeatTimeoutDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseHeartbeatTimeoutTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseHeartbeatTimeoutTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseHeartbeatTimeoutTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseHeartbeatTimeoutTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseHeartbeatTimeoutTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(20, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -577,18 +574,18 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         //  3. Job TimeOut
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Job TimeOut", TracingEvent.ON_JOB_TIMEOUT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long timeoutTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
-        long idealValue = BaseHeartbeatTimeoutTestController.HEARTBEAT_TIMEOUT + BaseHeartBeatTimeOutJob.HEARTBEATS_IN_TIME;
-        long timeDiff = timeoutTimeStamp - schedulingTimeStamp;
+        final long idealValue = BaseHeartbeatTimeoutTestController.HEARTBEAT_TIMEOUT + BaseHeartBeatTimeOutJob.HEARTBEATS_IN_TIME;
+        final long timeDiff = timeoutTimeStamp - schedulingTimeStamp;
 
         assertTrue("HeartbeitTimeout Handling should be invoked after  " + idealValue + " (+/- 100 ms). Actual: " + timeDiff, super.checkTimeMeasure(idealValue, timeDiff, 100, -1));
         System.out.println("[INFO] Definied heartbeattimeout for target timeoutDelayTest: " + idealValue + " ms / measured timeouthandling on runtime: " + timeDiff + " ms");
@@ -598,10 +595,10 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 25000)
     public void test08RecreateWorkerDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseReCreateWorkerTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseReCreateWorkerTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
@@ -611,13 +608,13 @@ public class BaseContainerTest extends AbstractTest
         eventProperties.put(BaseReCreateWorkerTestController.EVENT_PROPERTY_LATCH, latch);
         eventProperties.put(BaseReCreateWorkerTestController.EVENT_PROPERTY_SIGNAL, "FIRST_WORKER");
         Event event = new Event(BaseReCreateWorkerTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(BaseReCreateWorkerTestController.TIMEOUT_VALUE + 1500);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         latch = new CountDownLatch(1);
 
@@ -625,13 +622,13 @@ public class BaseContainerTest extends AbstractTest
         eventProperties.put(BaseReCreateWorkerTestController.EVENT_PROPERTY_LATCH, latch);
         eventProperties.put(BaseReCreateWorkerTestController.EVENT_PROPERTY_SIGNAL, "SECOND_WORKER");
         event = new Event(BaseReCreateWorkerTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(BaseReCreateWorkerTestController.SLEEP_VALUE + 3000);
         }
-        catch (Exception e)
+        catch (final Exception e)
         {
             e.printStackTrace();
         }
@@ -733,25 +730,25 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 5000)
     public void test09SimpleExceptionDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseExceptionTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseExceptionTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseExceptionTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseExceptionTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseExceptionTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -775,34 +772,34 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 12000)
     public void test10SimpleReScheduleDispatcherWorkflow1()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseReScheduleTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseReScheduleTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseReScheduleTestController.EVENT_PROPERTY_LATCH, latch);
         Event event = new Event(BaseReScheduleTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(BaseReScheduleTestController.RESCHEDULE_DELAY);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         event = new Event(BaseReScheduleTestController.RESCHEDULE_EVENT1, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5 + (BaseReScheduleTestController.DELAY / 1000), TimeUnit.SECONDS);        // TODO Timeout??
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -814,14 +811,14 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         // 3. Fire Event
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Fire Event", TracingEvent.ON_FIRE_EVENT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long fireEventTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long fireEventTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         // 4. Remove Event
@@ -842,13 +839,13 @@ public class BaseContainerTest extends AbstractTest
         assertEquals("Expect Job Done", TracingEvent.ON_JOB_DONE, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
         tracingEventPosition++;
 
-        long idealTimeDiff = BaseReScheduleTestController.DELAY + BaseReScheduleTestController.RESCHEDULE_DELAY;
-        long timeDiff = fireEventTimeStamp - schedulingTimeStamp;
+        final long idealTimeDiff = BaseReScheduleTestController.DELAY + BaseReScheduleTestController.RESCHEDULE_DELAY;
+        final long timeDiff = fireEventTimeStamp - schedulingTimeStamp;
         assertTrue("Time between Scheduling Event and Refire Event after rescheduling1 should be >= " + idealTimeDiff + " (+/- 150ms) . Actual: " + timeDiff, super.checkTimeMeasure(idealTimeDiff, timeDiff, 150, -1));
         System.out.println("[INFO] Definied delay for reschedulingDelayTest1: " + idealTimeDiff + " ms / measured delay on runtime: " + (fireEventTimeStamp - schedulingTimeStamp) + " ms");
 
         // Clear Tracing for Reschedule 2 Test
-        TracingEvent queueObserve = tracingObject.getTracingEventList().get(0);
+        final TracingEvent queueObserve = tracingObject.getTracingEventList().get(0);
         tracingObject.getTracingEventList().clear();
         tracingObject.getTracingEventList().add(queueObserve);
     }
@@ -856,34 +853,34 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 10000)
     public void test11SimpleReScheduleDispatcherWorkflow2()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseReScheduleTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseReScheduleTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseReScheduleTestController.EVENT_PROPERTY_LATCH, latch);
         Event event = new Event(BaseReScheduleTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(BaseReScheduleTestController.RESCHEDULE_DELAY);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         event = new Event(BaseReScheduleTestController.RESCHEDULE_EVENT2, eventProperties);
-        eventAdmin.sendEvent(event);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -895,14 +892,14 @@ public class BaseContainerTest extends AbstractTest
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_EVENT_SCHEDULED, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long schedulingTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         // 3. Fire Event
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Fire Event", TracingEvent.ON_FIRE_EVENT, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        long fireEventTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
+        final long fireEventTimeStamp = tracingObject.getTracingEventList().get(tracingEventPosition).getTimestamp();
         tracingEventPosition++;
 
         // 4. Remove Event
@@ -923,8 +920,8 @@ public class BaseContainerTest extends AbstractTest
         assertEquals("Expect Job Done", TracingEvent.ON_JOB_DONE, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
         tracingEventPosition++;
 
-        long idealTimeDiff = BaseReScheduleTestController.RESCHEDULE_DELAY;
-        long timeDiff = fireEventTimeStamp - schedulingTimeStamp;
+        final long idealTimeDiff = BaseReScheduleTestController.RESCHEDULE_DELAY;
+        final long timeDiff = fireEventTimeStamp - schedulingTimeStamp;
         assertTrue("Time between Scheduling Event and Refire Event after rescheduling2 should be >= " + idealTimeDiff + " (+/- 150ms) . Actual: " + timeDiff, super.checkTimeMeasure(idealTimeDiff, timeDiff, 150, -1));
         System.out.println("[INFO] Definied delay for reschedulingDelayTest2: " + idealTimeDiff + " ms / measured delay on runtime: " + (fireEventTimeStamp - schedulingTimeStamp) + " ms");
     }
@@ -932,33 +929,33 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 12000)
     public void test12GetJobDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseGetJobTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseGetJobTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseGetJobTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseGetJobTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseGetJobTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
-        eventAdmin.sendEvent(new Event(BaseGetJobTestController.GETJOB_EVENT, new HashMap<String, Object>()));
+        this.eventAdmin.sendEvent(new Event(BaseGetJobTestController.GETJOB_EVENT, new HashMap<String, Object>()));
 
         try
         {
             latch.await(5 + (BaseGetJobTestController.DELAY / 1000), TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -1004,13 +1001,13 @@ public class BaseContainerTest extends AbstractTest
         assertEquals("Expect Job Done", TracingEvent.ON_JOB_DONE, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
         tracingEventPosition++;
 
-        eventAdmin.sendEvent(new Event(BaseGetJobTestController.GETJOB_EVENT, new HashMap<String, Object>()));
+        this.eventAdmin.sendEvent(new Event(BaseGetJobTestController.GETJOB_EVENT, new HashMap<String, Object>()));
 
         try
         {
             Thread.sleep(3000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 8. Signal 2 Event
 
@@ -1024,7 +1021,7 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 10000)
     public void test13PropertyBlockDispatcherWorkflow()
     {
-        IPropertyBlock propertyBlock = this.eventDispatcher.createPropertyBlock();
+        final IPropertyBlock propertyBlock = this.eventDispatcher.createPropertyBlock();
 
         assertEquals("size of propertyBlockItems should be empty", 0, propertyBlock.getProperties().size());
         assertEquals("size of propertyBlockItems should be empty", 0, propertyBlock.getPropertyKeySet().size());
@@ -1038,7 +1035,7 @@ public class BaseContainerTest extends AbstractTest
         boolean foundKey1 = false;
         boolean foundKey2 = false;
 
-        for (String key : propertyBlock.getPropertyKeySet())
+        for (final String key : propertyBlock.getPropertyKeySet())
         {
             if(key.equals("key1"))
             {
@@ -1064,9 +1061,9 @@ public class BaseContainerTest extends AbstractTest
 
         foundKey2 = false;
 
-        for (String key : propertyBlock.getPropertyKeySet())
+        for (final String key : propertyBlock.getPropertyKeySet())
         {
-            assertFalse("key1 should not be found", key.equals("key1"));
+            assertNotEquals("key1 should not be found", "key1", key);
             if(key.equals("key2"))
             {
                 assertFalse("key should be found only one time", foundKey2);
@@ -1084,10 +1081,10 @@ public class BaseContainerTest extends AbstractTest
         assertEquals("size of propertyBlockItems should have correct size", 0, propertyBlock.getProperties().size());
         assertEquals("size of propertyBlockItemsKeys should have correct size", 0, propertyBlock.getPropertyKeySet().size());
 
-        for (String key : propertyBlock.getPropertyKeySet())
+        for (final String key : propertyBlock.getPropertyKeySet())
         {
-            assertFalse("key1 should not be found", key.equals("key1"));
-            assertFalse("key2 should not be found", key.equals("key2"));
+            assertNotEquals("key1 should not be found", "key1", key);
+            assertNotEquals("key2 should not be found", "key2", key);
         }
 
         assertNull("value should be correct", propertyBlock.getProperty("key1"));
@@ -1098,29 +1095,29 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 13000)
     public void test14FilterDispatcherWorkflow() throws InvalidSyntaxException
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseFilterTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseFilterTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        String keyEventTopic = "EVENT_TOPIC";
+        final String keyEventTopic = "EVENT_TOPIC";
 
-        String stringValue1 = "STRVAL1";
-        String stringValue2 = "STRVAL2";
-        String stringValue3 = "STRVAL3";
+        final String stringValue1 = "STRVAL1";
+        final String stringValue2 = "STRVAL2";
+        final String stringValue3 = "STRVAL3";
 
-        String intValue1 = "INTVAL1";
-        String intValue2 = "INTVAL2";
-        String intValue3 = "INTVAL3";
+        final String intValue1 = "INTVAL1";
+        final String intValue2 = "INTVAL2";
+        final String intValue3 = "INTVAL3";
 
-        String boolValue1 = "BOOLVAL1";
-        String boolValue2 = "BOOLVAL2";
+        final String boolValue1 = "BOOLVAL1";
+        final String boolValue2 = "BOOLVAL2";
 
-        String queueEventPrefix = "Q";
-        String jobPrefex = "J";
+        final String queueEventPrefix = "Q";
+        final String jobPrefex = "J";
 
         Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseFilterTestController.EVENT_PROPERTY_LATCH, latch);
@@ -1136,21 +1133,21 @@ public class BaseContainerTest extends AbstractTest
         eventProperties.put(boolValue2, false);
 
         Map<String, Object> queuedEventProps = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : eventProperties.entrySet())
+        for (final Entry<String, Object> entry : eventProperties.entrySet())
         {
             queuedEventProps.put(queueEventPrefix + entry.getKey(), entry.getValue());
         }
         eventProperties.put(BaseFilterTestController.PROPERTY_QE_PROPS, queuedEventProps);
 
         Map<String, Object> jobProps = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : eventProperties.entrySet())
+        for (final Entry<String, Object> entry : eventProperties.entrySet())
         {
             jobProps.put(jobPrefex + entry.getKey(), entry.getValue());
         }
         eventProperties.put(BaseFilterTestController.PROPERTY_JOB_PROPS, jobProps);
 
-        Event event1 = new Event(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1, eventProperties);
-        eventAdmin.sendEvent(event1);
+        final Event event1 = new Event(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1, eventProperties);
+        this.eventAdmin.sendEvent(event1);
 
         eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseFilterTestController.EVENT_PROPERTY_LATCH, latch);
@@ -1166,21 +1163,21 @@ public class BaseContainerTest extends AbstractTest
         eventProperties.put(boolValue2, null);
 
         queuedEventProps = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : eventProperties.entrySet())
+        for (final Entry<String, Object> entry : eventProperties.entrySet())
         {
             queuedEventProps.put(queueEventPrefix + entry.getKey(), entry.getValue());
         }
         eventProperties.put(BaseFilterTestController.PROPERTY_QE_PROPS, queuedEventProps);
 
         jobProps = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : eventProperties.entrySet())
+        for (final Entry<String, Object> entry : eventProperties.entrySet())
         {
             jobProps.put(jobPrefex + entry.getKey(), entry.getValue());
         }
         eventProperties.put(BaseFilterTestController.PROPERTY_JOB_PROPS, jobProps);
 
-        Event event2 = new Event(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT2, eventProperties);
-        eventAdmin.sendEvent(event2);
+        final Event event2 = new Event(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT2, eventProperties);
+        this.eventAdmin.sendEvent(event2);
 
         eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseFilterTestController.EVENT_PROPERTY_LATCH, latch);
@@ -1196,47 +1193,47 @@ public class BaseContainerTest extends AbstractTest
         eventProperties.put(boolValue2, true);
 
         queuedEventProps = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : eventProperties.entrySet())
+        for (final Entry<String, Object> entry : eventProperties.entrySet())
         {
             queuedEventProps.put(queueEventPrefix + entry.getKey(), entry.getValue());
         }
         eventProperties.put(BaseFilterTestController.PROPERTY_QE_PROPS, queuedEventProps);
 
         jobProps = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : eventProperties.entrySet())
+        for (final Entry<String, Object> entry : eventProperties.entrySet())
         {
             jobProps.put(jobPrefex + entry.getKey(), entry.getValue());
         }
         eventProperties.put(BaseFilterTestController.PROPERTY_JOB_PROPS, jobProps);
 
-        Event event3 = new Event(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT3, eventProperties);
-        eventAdmin.sendEvent(event3);
+        final Event event3 = new Event(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT3, eventProperties);
+        this.eventAdmin.sendEvent(event3);
 
         try
         {
             Thread.sleep(3000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
-        IQueuedEvent queuedEvent1 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1);
+        final IQueuedEvent queuedEvent1 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1);
         assertNotNull("queuedEvent1  should not be null", queuedEvent1);
         assertEquals("queuedEvent1.event should be event1", event1.getProperty(keyEventTopic), queuedEvent1.getEvent().getProperty(keyEventTopic));
 
-        IQueuedEvent queuedEvent2 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT2);
+        final IQueuedEvent queuedEvent2 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT2);
         assertNotNull("queuedEvent2  should not be null", queuedEvent2);
         assertEquals("queuedEvent2.event should be event2", event2.getProperty(keyEventTopic), queuedEvent2.getEvent().getProperty(keyEventTopic));
 
-        IQueuedEvent queuedEvent3 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT3);
+        final IQueuedEvent queuedEvent3 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT3);
         assertNotNull("queuedEvent3  should not be null", queuedEvent3);
         assertEquals("queuedEvent3.event should be event3", event3.getProperty(keyEventTopic), queuedEvent3.getEvent().getProperty(keyEventTopic));
 
-        IQueueTask job1 = (IQueueTask) queuedEvent1.getProperty(BaseFilterTestController.PROPERTY_JOB);
+        final IQueueTask job1 = (IQueueTask) queuedEvent1.getProperty(BaseFilterTestController.PROPERTY_JOB);
         assertNotNull("job1  should not be null", job1);
 
-        IQueueTask job2 = (IQueueTask) queuedEvent2.getProperty(BaseFilterTestController.PROPERTY_JOB);
+        final IQueueTask job2 = (IQueueTask) queuedEvent2.getProperty(BaseFilterTestController.PROPERTY_JOB);
         assertNotNull("job2  should not be null", job2);
 
-        IQueueTask job3 = (IQueueTask) queuedEvent3.getProperty(BaseFilterTestController.PROPERTY_JOB);
+        final IQueueTask job3 = (IQueueTask) queuedEvent3.getProperty(BaseFilterTestController.PROPERTY_JOB);
         assertNotNull("job3  should not be null", job3);
 
         // test queueevent filter
@@ -1244,7 +1241,7 @@ public class BaseContainerTest extends AbstractTest
         assertTrue("queue.getEventList  1 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1 },
-                        queue.getEventList(null, bundleContext.createFilter("(QSTRVAL1=value1)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=value1)"), null)
                 ));
 
         // test some filter expressions
@@ -1252,57 +1249,57 @@ public class BaseContainerTest extends AbstractTest
         assertTrue("queue.getEventList  2 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent2 },
-                        queue.getEventList(null, bundleContext.createFilter("(QINTVAL2=-200)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2=-200)"), null)
                 ));
         assertTrue("queue.getEventList  3 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1, queuedEvent2, queuedEvent3 },
-                        queue.getEventList(null, bundleContext.createFilter("(QINTVAL2>=-300)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2>=-300)"), null)
                 ));
         assertTrue("queue.getEventList  4 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1, queuedEvent3 },
-                        queue.getEventList(null, bundleContext.createFilter("(QINTVAL2>=0)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2>=0)"), null)
                 ));
         assertTrue("queue.getEventList  5 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent2 },
-                        queue.getEventList(null, bundleContext.createFilter("(!(QINTVAL2>=0))"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(!(QINTVAL2>=0))"), null)
                 ));
         assertTrue("queue.getEventList  6 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1, queuedEvent2, queuedEvent3 },
-                        queue.getEventList(null, bundleContext.createFilter("(QINTVAL3=*)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL3=*)"), null)
                 ));
         assertTrue("queue.getEventList  7 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1 },
-                        queue.getEventList(null, bundleContext.createFilter("(QSTRVAL1=*ue1)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=*ue1)"), null)
                 ));
         assertTrue("queue.getEventList  8 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1, queuedEvent2 },
-                        queue.getEventList(null, bundleContext.createFilter("(QSTRVAL1=value*)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=value*)"), null)
                 ));
         assertTrue("queue.getEventList  9 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1, queuedEvent2, queuedEvent3 },
-                        queue.getEventList(null, bundleContext.createFilter("(|(QSTRVAL1=value*)(QSTRVAL1=abc))"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(|(QSTRVAL1=value*)(QSTRVAL1=abc))"), null)
                 ));
         assertTrue("queue.getEventList 10 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1 },
-                        queue.getEventList(null, bundleContext.createFilter("(QBOOLVAL1=true)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QBOOLVAL1=true)"), null)
                 ));
         assertTrue("queue.getEventList 11 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent2, queuedEvent3 },
-                        queue.getEventList(null, bundleContext.createFilter("(QBOOLVAL1=false)"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(QBOOLVAL1=false)"), null)
                 ));
         assertTrue("queue.getEventList 12 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent2 },
-                        queue.getEventList(null, bundleContext.createFilter("(!(|(QBOOLVAL2=true)(QBOOLVAL2=false)))"), null)
+                        queue.getEventList(null, this.bundleContext.createFilter("(!(|(QBOOLVAL2=true)(QBOOLVAL2=false)))"), null)
                 ));
 
         // test event filter
@@ -1310,7 +1307,7 @@ public class BaseContainerTest extends AbstractTest
         assertTrue("queue.getEventList nativ  1 should returns correct list", listContentEqueals
                 (
                         new Object[] { queuedEvent1 },
-                        queue.getEventList(null, null, bundleContext.createFilter("(STRVAL1=value1)"))
+                        queue.getEventList(null, null, this.bundleContext.createFilter("(STRVAL1=value1)"))
                 ));
 
         // test job filter
@@ -1318,7 +1315,7 @@ public class BaseContainerTest extends AbstractTest
         assertTrue("queue.getJobList  1 should returns correct list", listContentEqueals
                 (
                         new Object[] { job2 },
-                        queue.getTaskList(bundleContext.createFilter("(JSTRVAL2=valueb)"))
+                        queue.getTaskList(this.bundleContext.createFilter("(JSTRVAL2=valueb)"))
                 ));
 
         // test topic
@@ -1350,26 +1347,26 @@ public class BaseContainerTest extends AbstractTest
                 ));
     }
 
-    private boolean listContentEqueals(Object[] expect, List<?> actual)
+    private boolean listContentEqueals(final Object[] expect, final List<?> actual)
     {
         if(expect.length != actual.size())
         {
             return false;
         }
-        Map<Object, Object> expectIndex = new HashMap<Object, Object>();
-        Map<Object, Object> actualIndex = new HashMap<Object, Object>();
+        final Map<Object, Object> expectIndex = new HashMap<Object, Object>();
+        final Map<Object, Object> actualIndex = new HashMap<Object, Object>();
 
-        for (Object e : expect)
+        for (final Object e : expect)
         {
             expectIndex.put(e, e);
         }
 
-        for (Object a : actual)
+        for (final Object a : actual)
         {
             actualIndex.put(a, a);
         }
 
-        for (Object key : expectIndex.keySet())
+        for (final Object key : expectIndex.keySet())
         {
             if(actualIndex.get(key) == null)
             {
@@ -1377,7 +1374,7 @@ public class BaseContainerTest extends AbstractTest
             }
         }
 
-        for (Object key : actualIndex.keySet())
+        for (final Object key : actualIndex.keySet())
         {
             if(expectIndex.get(key) == null)
             {
@@ -1391,25 +1388,25 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 13000)
     public void test15PeriodicJob() throws Exception
     {
-        IQueue queue = this.eventDispatcher.getQueue(BasePeriodicJobTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BasePeriodicJobTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BasePeriodicJobTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BasePeriodicJobTestController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BasePeriodicJobTestController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(10, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -1455,41 +1452,41 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 25000)
     public void test16GetJobDispatcherWorkflow() throws InterruptedException
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseServiceTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseServiceTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = (CountDownLatch) queue.getStatePropertyBlock().getProperty(BaseServiceTestController.EVENT_PROPERTY_LATCH);
+        final CountDownLatch latch = (CountDownLatch) queue.getStatePropertyBlock().getProperty(BaseServiceTestController.EVENT_PROPERTY_LATCH);
 
-        Event event1 = new Event(BaseServiceTestController.RESCHEDULE_EVENT1, new HashMap<String, Object>());
-        eventAdmin.sendEvent(event1);
-
-        try
-        {
-            Thread.sleep(1000);
-        }
-        catch (Exception e) { }
-
-        Event event2 = new Event(BaseServiceTestController.RESCHEDULE_EVENT2, new HashMap<String, Object>());
-        eventAdmin.sendEvent(event2);
+        final Event event1 = new Event(BaseServiceTestController.RESCHEDULE_EVENT1, new HashMap<String, Object>());
+        this.eventAdmin.sendEvent(event1);
 
         try
         {
             Thread.sleep(1000);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
-        Event event3 = new Event(BaseServiceTestController.RESCHEDULE_EVENT3, new HashMap<String, Object>());
-        eventAdmin.sendEvent(event3);
+        final Event event2 = new Event(BaseServiceTestController.RESCHEDULE_EVENT2, new HashMap<String, Object>());
+        this.eventAdmin.sendEvent(event2);
+
+        try
+        {
+            Thread.sleep(1000);
+        }
+        catch (final Exception e) { }
+
+        final Event event3 = new Event(BaseServiceTestController.RESCHEDULE_EVENT3, new HashMap<String, Object>());
+        this.eventAdmin.sendEvent(event3);
 
         try
         {
             latch.await(10, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         Thread.sleep(3000);
 
@@ -1540,25 +1537,25 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 7000)
     public void test17SimpleRegistrationForEventDispatcherWorkflow()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseEventRegistrationTestController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseEventRegistrationTestController.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseEventRegistrationTestController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseEventRegistrationTestController.EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseEventRegistrationTestController.EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 
@@ -1601,7 +1598,7 @@ public class BaseContainerTest extends AbstractTest
     @Test(timeout = 5000)
     public void test18TypedControllerBinding()
     {
-        IQueue queue = this.eventDispatcher.getQueue(BaseTestTypeMatchingController.QUEUE_ID);
+        final IQueue queue = this.eventDispatcher.getQueue(BaseTestTypeMatchingController.QUEUE_ID);
 
         if(queue == null)
         {
@@ -1611,22 +1608,22 @@ public class BaseContainerTest extends AbstractTest
         }
         assertNotNull("queue should not be null", queue);
 
-        TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
+        final TracingObject tracingObject = (TracingObject) queue.getStatePropertyBlock().getProperty(TracingObject.PROPERTY_KEY_TRACING_OBJECT);
         assertNotNull("tracingObject should not be null", tracingObject);
 
         int tracingEventPosition = 0;
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(BaseTestTypeMatchingController.EVENT_PROPERTY_LATCH, latch);
-        Event event = new Event(BaseTestTypeMatchingController.SCHEDULE_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(BaseTestTypeMatchingController.SCHEDULE_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(5, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         // 1. Queue Observe
 

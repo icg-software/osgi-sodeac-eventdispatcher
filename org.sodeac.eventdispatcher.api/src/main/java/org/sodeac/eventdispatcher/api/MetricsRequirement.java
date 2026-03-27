@@ -125,14 +125,14 @@ public enum MetricsRequirement
      */
     RequireMetrics(4);
 
-    private MetricsRequirement(int intValue)
+    MetricsRequirement(final int intValue)
     {
         this.intValue = intValue;
     }
 
     private static volatile Set<MetricsRequirement> ALL = null;
 
-    private int intValue;
+    private final int intValue;
 
     /**
      * getter for all metrics
@@ -143,7 +143,7 @@ public enum MetricsRequirement
     {
         if(MetricsRequirement.ALL == null)
         {
-            EnumSet<MetricsRequirement> all = EnumSet.allOf(MetricsRequirement.class);
+            final EnumSet<MetricsRequirement> all = EnumSet.allOf(MetricsRequirement.class);
             MetricsRequirement.ALL = Collections.unmodifiableSet(all);
         }
         return MetricsRequirement.ALL;
@@ -156,9 +156,9 @@ public enum MetricsRequirement
      *
      * @return metrics enum represents by {@code value}
      */
-    public static MetricsRequirement findByInteger(int value)
+    public static MetricsRequirement findByInteger(final int value)
     {
-        for (MetricsRequirement metrics : getAll())
+        for (final MetricsRequirement metrics : getAll())
         {
             if(metrics.intValue == value)
             {
@@ -175,9 +175,9 @@ public enum MetricsRequirement
      *
      * @return enum represents by {@code name}
      */
-    public static MetricsRequirement findByName(String name)
+    public static MetricsRequirement findByName(final String name)
     {
-        for (MetricsRequirement metrics : getAll())
+        for (final MetricsRequirement metrics : getAll())
         {
             if(metrics.name().equalsIgnoreCase(name))
             {

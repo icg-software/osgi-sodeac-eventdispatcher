@@ -12,11 +12,11 @@ package org.sodeac.eventdispatcher.extension.jmx;
 
 public interface EventQueueMBean
 {
-    public String getName();
+    String getName();
 
-    public String getCategory();
+    String getCategory();
 
-    public String showStateInfo();
+    String showStateInfo();
 
-    public String showDescription();
+    String showDescription();
 }

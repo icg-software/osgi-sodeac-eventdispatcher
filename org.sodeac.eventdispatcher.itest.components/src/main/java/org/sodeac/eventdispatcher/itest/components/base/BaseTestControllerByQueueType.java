@@ -18,7 +18,7 @@ public class BaseTestControllerByQueueType implements IQueueController, IOnQueue
 {
 
     @Override
-    public void onQueueAttach(IQueue queue)
+    public void onQueueAttach(final IQueue queue)
     {
         // TODO Auto-generated method stub
 

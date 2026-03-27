@@ -19,7 +19,7 @@ public class Meter implements MeterMBean
     protected ObjectName meterObjectName = null;
     private IExtensibleMeter meter = null;
 
-    public Meter(ObjectName meterObjectName, IExtensibleMeter meter)
+    public Meter(final ObjectName meterObjectName, final IExtensibleMeter meter)
     {
         super();
         this.meterObjectName = meterObjectName;

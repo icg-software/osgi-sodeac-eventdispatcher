@@ -16,14 +16,14 @@ public class MetricSnapshotImpl implements IMetricSnapshot
 {
     private com.codahale.metrics.Snapshot snapshot = null;
 
-    public MetricSnapshotImpl(com.codahale.metrics.Snapshot snapshot)
+    public MetricSnapshotImpl(final com.codahale.metrics.Snapshot snapshot)
     {
         super();
         this.snapshot = snapshot;
     }
 
     @Override
-    public double getValue(double quantile)
+    public double getValue(final double quantile)
     {
         if(this.snapshot == null)
         {

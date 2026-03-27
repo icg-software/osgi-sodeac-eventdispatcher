@@ -27,5 +27,5 @@ public interface IOnQueueSignal extends IQueueController
      * @param queue  parent queue
      * @param signal fired signal
      */
-    public void onQueueSignal(IQueue queue, String signal);
+    void onQueueSignal(IQueue queue, String signal);
 }

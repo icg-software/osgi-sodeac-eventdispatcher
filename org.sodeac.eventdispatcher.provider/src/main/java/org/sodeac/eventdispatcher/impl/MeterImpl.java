@@ -20,11 +20,11 @@ public class MeterImpl implements IMeter, IExtensibleMeter
 {
 
     private Meter meter = null;
-    private String key;
-    private String name;
-    private MetricImpl metrics;
+    private final String key;
+    private final String name;
+    private final MetricImpl metrics;
 
-    public MeterImpl(Meter meter, String key, String name, MetricImpl metric)
+    public MeterImpl(final Meter meter, final String key, final String name, final MetricImpl metric)
     {
         super();
         this.meter = meter;
@@ -45,7 +45,7 @@ public class MeterImpl implements IMeter, IExtensibleMeter
     }
 
     @Override
-    public void mark(long n)
+    public void mark(final long n)
     {
         if(this.meter != null)
         {

@@ -32,7 +32,7 @@ import org.sodeac.eventdispatcher.extension.api.IExtensibleTimer;
 public class EventQueue implements EventQueueMBean
 {
     protected EventDispatcherJavaManagementExtension eventDispatcherExtension;
-    private IExtensibleQueue queue;
+    private final IExtensibleQueue queue;
     protected ObjectName queueObjectName;
     protected String objectNamePrefix;
 
@@ -42,7 +42,7 @@ public class EventQueue implements EventQueueMBean
     private ReadLock readLock = null;
     private WriteLock writeLock = null;
 
-    public EventQueue(EventDispatcherJavaManagementExtension eventDispatcherExtension, IExtensibleQueue queue, ObjectName name, String objectNamePrefix)
+    public EventQueue(final EventDispatcherJavaManagementExtension eventDispatcherExtension, final IExtensibleQueue queue, final ObjectName name, final String objectNamePrefix)
     {
         super();
         this.queue = queue;
@@ -62,62 +62,62 @@ public class EventQueue implements EventQueueMBean
         this.metricContainer.dispose();
     }
 
-    public String getName()
+    @Override public String getName()
     {
         return this.queue.getName();
     }
 
-    public String getCategory()
+    @Override public String getCategory()
     {
         return this.queue.getCategory();
     }
 
-    public void registerCounter(IExtensibleCounter counter)
+    public void registerCounter(final IExtensibleCounter counter)
     {
         this.metricContainer.registerCounter(counter);
     }
 
-    public void unregisterCounter(IExtensibleCounter counter)
+    public void unregisterCounter(final IExtensibleCounter counter)
     {
         this.metricContainer.unregisterCounter(counter);
     }
 
-    public void registerMeter(IExtensibleMeter meter)
+    public void registerMeter(final IExtensibleMeter meter)
     {
         this.metricContainer.registerMeter(meter);
     }
 
-    public void unregisterMeter(IExtensibleMeter meter)
+    public void unregisterMeter(final IExtensibleMeter meter)
     {
         this.metricContainer.unregisterMeter(meter);
     }
 
-    public void registerHistogram(IExtensibleHistogram histogram)
+    public void registerHistogram(final IExtensibleHistogram histogram)
     {
         this.metricContainer.registerHistogram(histogram);
     }
 
-    public void unregisterHistogram(IExtensibleHistogram histogram)
+    public void unregisterHistogram(final IExtensibleHistogram histogram)
     {
         this.metricContainer.unregisterHistogram(histogram);
     }
 
-    public void registerTimer(IExtensibleTimer timer)
+    public void registerTimer(final IExtensibleTimer timer)
     {
         this.metricContainer.registerTimer(timer);
     }
 
-    public void unregisterTimer(IExtensibleTimer timer)
+    public void unregisterTimer(final IExtensibleTimer timer)
     {
         this.metricContainer.unregisterTimer(timer);
     }
 
-    public void registerGauge(IExtensibleGauge<?> gauge)
+    public void registerGauge(final IExtensibleGauge<?> gauge)
     {
         this.metricContainer.registerGauge(gauge);
     }
 
-    public void unregisterGauge(IExtensibleGauge<?> gauge)
+    public void unregisterGauge(final IExtensibleGauge<?> gauge)
     {
         this.metricContainer.unregisterGauge(gauge);
     }
@@ -125,29 +125,29 @@ public class EventQueue implements EventQueueMBean
     @Override
     public String showStateInfo()
     {
-        StringBuilder info = new StringBuilder();
+        final StringBuilder info = new StringBuilder();
 
-        IPropertyBlock properties = this.queue.getConfigurationPropertyBlock();
+        final IPropertyBlock properties = this.queue.getConfigurationPropertyBlock();
         info.append("Properties:\n");
         {
-            for (String key : properties.getPropertyKeySet())
+            for (final String key : properties.getPropertyKeySet())
             {
                 info.append("\t" + key + " :: " + properties.getProperty(key) + "\n");
             }
         }
         info.append("\n");
 
-        List<IQueuedEvent> eventList = this.queue.getEventList(null, null, null);
+        final List<IQueuedEvent> eventList = this.queue.getEventList(null, null, null);
         info.append("Scheduled Events (" + eventList.size() + "):\n");
-        for (IQueuedEvent event : eventList)
+        for (final IQueuedEvent event : eventList)
         {
             info.append("\t" + event.getUUID() + " :: " + event.getEvent().getTopic() + "\n");
         }
         info.append("\n");
 
-        Map<String, IQueueTask> taskIndex = this.queue.getTaskIndex(null);
+        final Map<String, IQueueTask> taskIndex = this.queue.getTaskIndex(null);
         info.append("Scheduled tasks (" + taskIndex.size() + "):\n");
-        for (Entry<String, IQueueTask> entry : taskIndex.entrySet())
+        for (final Entry<String, IQueueTask> entry : taskIndex.entrySet())
         {
             info.append("\t" + entry.getKey() + " :: " + entry.getValue() + "\n");
         }
@@ -158,6 +158,6 @@ public class EventQueue implements EventQueueMBean
     @Override
     public String showDescription()
     {
-        return new String();
+        return "";
     }
 }

@@ -74,7 +74,7 @@ public class MetricTest extends AbstractTest
     @Inject
     private MetricInstances metricInstances;
 
-    @Inject
+    @Override @Inject
 
     @Configuration
     public Option[] config()
@@ -88,51 +88,51 @@ public class MetricTest extends AbstractTest
     @Test
     public void test00ComponentInstance()
     {
-        super.waitQueueIsUp(eventDispatcher, BaseTestController.QUEUE_ID, 3000);
-        assertNotNull("bundleContext should not be null", bundleContext);
+        super.waitQueueIsUp(this.eventDispatcher, BaseTestController.QUEUE_ID, 3000);
+        assertNotNull("bundleContext should not be null", this.bundleContext);
         System.out.println("\n\n");
-        Bundle[] bundles = bundleContext.getBundles();
-        for (Bundle bundle : bundles)
+        final Bundle[] bundles = this.bundleContext.getBundles();
+        for (final Bundle bundle : bundles)
         {
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
 
-        assertNotNull("EventAdmin should not be null", eventAdmin);
-        assertNotNull("eventDispatcher should not be null", eventDispatcher);
+        assertNotNull("EventAdmin should not be null", this.eventAdmin);
+        assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
 
     @Test
     public void test01EventControllerCounter()
     {
-        assertNotNull("metricInstances should not be null", metricInstances);
-        MetricRegistry metricRegistry = metricInstances.getMetricRegistry();
+        assertNotNull("metricInstances should not be null", this.metricInstances);
+        final MetricRegistry metricRegistry = this.metricInstances.getMetricRegistry();
         assertNotNull("metricRegistry should not be null", metricRegistry);
 
-        SortedMap<String, Counter> countersControllerRegistration = metricRegistry.getCounters
-                                                                                          (
-                                                                                                  new MetricFilterByName(IMetrics.metricName("default", null, null, IMetrics.POSTFIX_COUNTER, IMetrics.METRICS_EVENT_CONTROLLER)
-                                                                                                  ));
-        Counter counterControllerRegistration = countersControllerRegistration.get(countersControllerRegistration.firstKey());
+        final SortedMap<String, Counter> countersControllerRegistration = metricRegistry.getCounters
+                                                                                                (
+                                                                                                        new MetricFilterByName(IMetrics.metricName("default", null, null, IMetrics.POSTFIX_COUNTER, IMetrics.METRICS_EVENT_CONTROLLER)
+                                                                                                        ));
+        final Counter counterControllerRegistration = countersControllerRegistration.get(countersControllerRegistration.firstKey());
         assertNotNull("counterControllerRegistration should not be null", counterControllerRegistration);
 
-        long counterBefore = counterControllerRegistration.getCount();
+        final long counterBefore = counterControllerRegistration.getCount();
         assertNotEquals("controllerlist should not be empty, because auf component regs", 0L, counterControllerRegistration.getCount());
 
         // register new controller
 
-        Dictionary<String, Object> properties = new Hashtable<String, Object>();
+        final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "test123");
-        ServiceRegistration<IQueueController> reg = bundleContext.registerService(IQueueController.class, new IQueueController() { }, properties);
+        final ServiceRegistration<IQueueController> reg = this.bundleContext.registerService(IQueueController.class, new IQueueController() { }, properties);
 
-        long counterWhile = counterControllerRegistration.getCount();
+        final long counterWhile = counterControllerRegistration.getCount();
         assertEquals("size of controllerlist should increment after add registration", counterBefore + 1, counterWhile);
 
         // unregister controller
 
         reg.unregister();
 
-        long counterAfter = counterControllerRegistration.getCount();
+        final long counterAfter = counterControllerRegistration.getCount();
         assertEquals("sizeof controllerlist should decrement after remove registration", counterWhile - 1, counterAfter);
 
     }
@@ -140,34 +140,34 @@ public class MetricTest extends AbstractTest
     @Test
     public void test02QueueCounter()
     {
-        assertNotNull("metricInstances should not be null", metricInstances);
-        MetricRegistry metricRegistry = metricInstances.getMetricRegistry();
+        assertNotNull("metricInstances should not be null", this.metricInstances);
+        final MetricRegistry metricRegistry = this.metricInstances.getMetricRegistry();
         assertNotNull("metricRegistry should not be null", metricRegistry);
 
-        SortedMap<String, Counter> countersQueues = metricRegistry.getCounters
-                                                                          (
-                                                                                  new MetricFilterByName(IMetrics.metricName("default", null, null, IMetrics.POSTFIX_COUNTER, IMetrics.METRICS_QUEUE)
-                                                                                  ));
-        Counter counterQueues = countersQueues.get(countersQueues.firstKey());
+        final SortedMap<String, Counter> countersQueues = metricRegistry.getCounters
+                                                                                (
+                                                                                        new MetricFilterByName(IMetrics.metricName("default", null, null, IMetrics.POSTFIX_COUNTER, IMetrics.METRICS_QUEUE)
+                                                                                        ));
+        final Counter counterQueues = countersQueues.get(countersQueues.firstKey());
         assertNotNull("counterQueues should not be null", counterQueues);
 
-        long counterBefore = counterQueues.getCount();
+        final long counterBefore = counterQueues.getCount();
         assertNotEquals("queuelist should not be empty, because auf component regs", 0L, counterQueues.getCount());
 
         // register new controller
 
-        Dictionary<String, Object> properties = new Hashtable<String, Object>();
+        final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "test123");
-        ServiceRegistration<IQueueController> reg = bundleContext.registerService(IQueueController.class, new IQueueController() { }, properties);
+        final ServiceRegistration<IQueueController> reg = this.bundleContext.registerService(IQueueController.class, new IQueueController() { }, properties);
 
-        long counterWhile = counterQueues.getCount();
+        final long counterWhile = counterQueues.getCount();
         assertEquals("size of queuelist size should increment after add registration", counterBefore + 1, counterWhile);
 
         // unregister controller
 
         reg.unregister();
 
-        long counterAfter = counterQueues.getCount();
+        final long counterAfter = counterQueues.getCount();
         assertEquals("size of  queuelist size should decrement after remove registration", counterWhile - 1, counterAfter);
 
     }
@@ -176,59 +176,59 @@ public class MetricTest extends AbstractTest
     @Test
     public void test03JobMetrics()
     {
-        assertNotNull("metricInstances should not be null", metricInstances);
-        MetricRegistry metricRegistry = metricInstances.getMetricRegistry();
+        assertNotNull("metricInstances should not be null", this.metricInstances);
+        final MetricRegistry metricRegistry = this.metricInstances.getMetricRegistry();
         assertNotNull("metricRegistry should not be null", metricRegistry);
 
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        int repeat = 21;
-        int sleeptime = 800;
-        int worktime = 200;
-        String jobId = "job" + repeat + "_" + sleeptime + "_" + worktime;
-        int tolerance = 50 + (30 * repeat);
+        final int repeat = 21;
+        final int sleeptime = 800;
+        final int worktime = 200;
+        final String jobId = "job" + repeat + "_" + sleeptime + "_" + worktime;
+        final int tolerance = 50 + (30 * repeat);
 
         String key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_LAST_SEND_EVENT);
-        Gauge<Long> queueLastSendEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> queueLastSendEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNotNull("queueLastSendEventGauge should not be null", queueLastSendEventGauge);
         assertNull("queueLastSendEventGauge should be NULL ", queueLastSendEventGauge.getValue());
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_LAST_POST_EVENT);
-        Gauge<Long> queueLastPostEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> queueLastPostEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNotNull("queueLastPostEventGauge should not be null", queueLastPostEventGauge);
         assertNull("queueLastPostEventGauge should be NULL ", queueLastPostEventGauge.getValue());
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SCHEDULE_EVENT);
-        long scheduleCountBefore = metricRegistry.meter(key).getCount();
+        final long scheduleCountBefore = metricRegistry.meter(key).getCount();
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(JobMetricTestController.EVENT_PROPERTY_LATCH, latch);
         eventProperties.put(JobMetricTestController.EVENT_PROPERTY_JOB_ID, jobId);
         eventProperties.put(JobMetricTestController.EVENT_PROPERTY_REPEAT, repeat);
         eventProperties.put(JobMetricTestController.EVENT_PROPERTY_SLEEP_TIME, sleeptime);
         eventProperties.put(JobMetricTestController.EVENT_PROPERTY_WORK_TIME, worktime);
-        Event event = new Event(JobMetricTestController.RUN_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(JobMetricTestController.RUN_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
-        long startTS = System.currentTimeMillis();
+        final long startTS = System.currentTimeMillis();
 
         try
         {
             latch.await(108, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
-        long stopTS = System.currentTimeMillis();
+        final long stopTS = System.currentTimeMillis();
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SCHEDULE_EVENT);
-        long scheduleCountAfter = metricRegistry.meter(key).getCount();
+        final long scheduleCountAfter = metricRegistry.meter(key).getCount();
 
         assertEquals("scheduled events should be 1", 1, scheduleCountAfter - scheduleCountBefore);
 
         // Job Created
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_CREATED);
-        Gauge<Long> jobCreatedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobCreatedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNotNull("jobCreatedGauge should not be null", jobCreatedGauge);
         long diff = jobCreatedGauge.getValue() - startTS;
         assertTrue("diff job-created-gauge should be 0 (+/- 50): " + diff, super.checkTimeMeasure(0, diff, 50, -1));
@@ -236,7 +236,7 @@ public class MetricTest extends AbstractTest
         // Job Started
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_STARTED);
-        Gauge<Long> jobStartedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobStartedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNotNull("jobStartedGauge should not be null", jobStartedGauge);
         diff = jobStartedGauge.getValue() - (startTS + ((repeat - 1) * sleeptime) + ((repeat - 1) * worktime));
         assertTrue("diff job-started-gauge should be 0 (+/- " + tolerance + "): " + diff, super.checkTimeMeasure(0, diff, tolerance, -1));
@@ -244,7 +244,7 @@ public class MetricTest extends AbstractTest
         // Last Heartbeat
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_LAST_HEARTBEAT);
-        Gauge<Long> jobLastHeartbeatGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobLastHeartbeatGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNotNull("jobLastHeartbeatGauge should not be null", jobLastHeartbeatGauge);
         diff = jobLastHeartbeatGauge.getValue() - (startTS + ((repeat - 1) * sleeptime) + ((repeat - 1) * worktime));
         assertTrue("diff job-lastheartbeat-gauge should be 0 (+/- " + tolerance + "): " + diff, super.checkTimeMeasure(0, diff, tolerance, -1));
@@ -262,7 +262,7 @@ public class MetricTest extends AbstractTest
         // Job Finished
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_FINISHED);
-        Gauge<Long> jobFinishedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobFinishedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNotNull("jobFinishedGauge should not be null", jobFinishedGauge);
         diff = jobFinishedGauge.getValue() - stopTS;
         assertTrue("diff job-finished-gauge should be 0 (+/- 50) ", super.checkTimeMeasure(0, diff, 50, -1));
@@ -270,19 +270,19 @@ public class MetricTest extends AbstractTest
         // Counter/Meter/Timer Run Job
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, jobId, IMetrics.POSTFIX_TIMER, IMetrics.METRICS_RUN_TASK);
-        Timer runMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
+        final Timer runMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
         assertNotNull("jobRunTimer should not be null", runMeter);
         assertEquals("jobRunTimer.count should equals repeat", repeat, (int) runMeter.getCount());
 
         assertTrue("statistic runtime. (event / second) should be 1.0 (+/- 0.3): " + runMeter.getMeanRate(), super.checkMetric(1.0, runMeter.getMeanRate(), 0.3, -1));
-        Snapshot sn = runMeter.getSnapshot();
-        double runtimeAVG = sn.getMedian() / 1000000.0;
+        final Snapshot sn = runMeter.getSnapshot();
+        final double runtimeAVG = sn.getMedian() / 1000000.0;
         assertTrue("runtime.avg should equals 200 (+/- 20) " + runtimeAVG, super.checkMetric(200.0, runtimeAVG, 20, -1));
 
         // Counter/Meter SendEvent
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_TIMER, IMetrics.METRICS_SEND_EVENT);
-        Timer sendEventMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
+        final Timer sendEventMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
         assertNotNull("sendEventMeter should not be null", sendEventMeter);
         assertEquals("sendEventMeter.count should equals repeat", repeat, (int) sendEventMeter.getCount());
 
@@ -291,7 +291,7 @@ public class MetricTest extends AbstractTest
         // Counter/Meter SendEvent
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_POST_EVENT);
-        Meter postEventMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
+        final Meter postEventMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
         assertNotNull("postEventMeter should not be null", postEventMeter);
         assertEquals("postEventMeter.count should equals repeat", repeat, (int) postEventMeter.getCount());
 
@@ -300,7 +300,7 @@ public class MetricTest extends AbstractTest
         // Counter/Meter Signal
 
         key = IMetrics.metricName("default", JobMetricTestController.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SIGNAL);
-        Meter signalMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
+        final Meter signalMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
         assertNotNull("signalMeter should not be null", signalMeter);
         assertEquals("signalMeter.count should equals repeat", repeat, (int) signalMeter.getCount());
 
@@ -312,94 +312,94 @@ public class MetricTest extends AbstractTest
     @Test
     public void test04DisableJobMetrics1()
     {
-        assertNotNull("metricInstances should not be null", metricInstances);
-        MetricRegistry metricRegistry = metricInstances.getMetricRegistry();
+        assertNotNull("metricInstances should not be null", this.metricInstances);
+        final MetricRegistry metricRegistry = this.metricInstances.getMetricRegistry();
         assertNotNull("metricRegistry should not be null", metricRegistry);
 
-        CountDownLatch latch = new CountDownLatch(1);
+        final CountDownLatch latch = new CountDownLatch(1);
 
-        int repeat = 3;
-        int sleeptime = 100;
-        int worktime = 500;
-        String jobId = "job1" + repeat + "_" + sleeptime + "_" + worktime;
+        final int repeat = 3;
+        final int sleeptime = 100;
+        final int worktime = 500;
+        final String jobId = "job1" + repeat + "_" + sleeptime + "_" + worktime;
 
         String key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_LAST_SEND_EVENT);
-        Gauge<Long> queueLastSendEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> queueLastSendEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNull("queueLastSendEventGauge  of disabled metric should not be null", queueLastSendEventGauge);
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_LAST_POST_EVENT);
-        Gauge<Long> queueLastPostEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> queueLastPostEventGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNull("queueLastPostEventGauge of disabled metric should be null", queueLastPostEventGauge);
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SCHEDULE_EVENT);
-        Meter scheduleCountBeforeMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
+        final Meter scheduleCountBeforeMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
         assertNull("scheduleCountBeforeMeter of disabled metric should be null", scheduleCountBeforeMeter);
 
-        Map<String, Object> eventProperties = new HashMap<String, Object>();
+        final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(JobDisableMetricTestController1.EVENT_PROPERTY_LATCH, latch);
         eventProperties.put(JobDisableMetricTestController1.EVENT_PROPERTY_JOB_ID, jobId);
         eventProperties.put(JobDisableMetricTestController1.EVENT_PROPERTY_REPEAT, repeat);
         eventProperties.put(JobDisableMetricTestController1.EVENT_PROPERTY_SLEEP_TIME, sleeptime);
         eventProperties.put(JobDisableMetricTestController1.EVENT_PROPERTY_WORK_TIME, worktime);
-        Event event = new Event(JobDisableMetricTestController1.RUN_EVENT, eventProperties);
-        eventAdmin.sendEvent(event);
+        final Event event = new Event(JobDisableMetricTestController1.RUN_EVENT, eventProperties);
+        this.eventAdmin.sendEvent(event);
 
         try
         {
             latch.await(108, TimeUnit.SECONDS);
         }
-        catch (Exception e) { }
+        catch (final Exception e) { }
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SCHEDULE_EVENT);
-        Meter scheduleCountAfterMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
+        final Meter scheduleCountAfterMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
         assertNull("scheduleCountAfterMeter of disabled metric should be null", scheduleCountAfterMeter);
 
         // Job Created
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_CREATED);
-        Gauge<Long> jobCreatedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobCreatedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNull("jobCreatedGauge of disabled metric should be null", jobCreatedGauge);
 
         // Job Started
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_STARTED);
-        Gauge<Long> jobStartedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobStartedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNull("jobStartedGauge of disabled metric should be null", jobStartedGauge);
 
         // Last Heartbeat
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_LAST_HEARTBEAT);
-        Gauge<Long> jobLastHeartbeatGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobLastHeartbeatGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNull("jobLastHeartbeatGauge of disabled metric should be null", jobLastHeartbeatGauge);
 
         // Job Finished
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, jobId, IMetrics.POSTFIX_GAUGE, IMetrics.GAUGE_TASK_FINISHED);
-        Gauge<Long> jobFinishedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
+        final Gauge<Long> jobFinishedGauge = metricRegistry.getGauges(new MetricFilterByName(key)).get(key);
         assertNull("jobFinishedGauge of disabled metric should be null", jobFinishedGauge);
 
         // Counter/Meter/Timer Run Job
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, jobId, IMetrics.POSTFIX_TIMER, IMetrics.METRICS_RUN_TASK);
-        Timer runMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
+        final Timer runMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
         assertNull("disabled jobRunTimer should be null", runMeter);
 
         // Counter/Meter SendEvent
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_TIMER, IMetrics.METRICS_SEND_EVENT);
-        Timer sendEventMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
+        final Timer sendEventMeter = metricRegistry.getTimers(new MetricFilterByName(key)).get(key);
         assertNull("sendEventMeter should be null", sendEventMeter);
 
         // Counter/Meter SendEvent
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_POST_EVENT);
-        Meter postEventMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
+        final Meter postEventMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
         assertNull("postEventMeter should be null", postEventMeter);
 
         // Counter/Meter Signal
 
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SIGNAL);
-        Meter signalMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
+        final Meter signalMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);
         assertNull("signalMeter should be null", signalMeter);
 
     }

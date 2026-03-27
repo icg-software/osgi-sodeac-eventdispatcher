@@ -26,5 +26,5 @@ public interface IOnQueueDetach extends IQueueController
      *
      * @param queue is detach from {@link IQueueController}
      */
-    public void onQueueDetach(IQueue queue);
+    void onQueueDetach(IQueue queue);
 }

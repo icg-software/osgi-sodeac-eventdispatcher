@@ -49,7 +49,7 @@ public class ScopeTestSimpleScopeController extends AbstractBaseTestController i
     protected volatile IEventDispatcher dispatcher;
 
     @Override
-    public void onQueuedEvent(IQueuedEvent event)
+    public void onQueuedEvent(final IQueuedEvent event)
     {
         if(event.getEvent().getTopic().equals(ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_REQUEST1))
         {
@@ -62,7 +62,6 @@ public class ScopeTestSimpleScopeController extends AbstractBaseTestController i
         {
             ((IQueueChildScope) event.getQueue()).dispose();
             ((CountDownLatch) event.getNativeEventProperties().get(ScopeTestSimpleManagementController.EVENT_PROPERTY_WORKLATCH)).countDown();
-            return;
         }
 
     }
