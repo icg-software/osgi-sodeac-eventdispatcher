@@ -1,109 +1,56 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.icg-software</groupId>
+        <artifactId>bsx-osgi-super-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+    </parent>
+
     <groupId>org.sodeac</groupId>
     <artifactId>sodeac-eventdispatcher-parent</artifactId>
-    <version>0.9.0-SNAPSHOT</version>
+    <version>2.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Sodeac Eventdispatcher Parent</name>
     <description>Parent pom for Sodeac Eventdispatcher modules</description>
 
+
+    <modules>
+        <module>org.sodeac.eventdispatcher.api</module>
+        <module>org.sodeac.eventdispatcher.provider</module>
+        <module>org.sodeac.eventdispatcher.extension.jmx</module>
+        <module>org.sodeac.eventdispatcher.common</module>
+        <module>org.sodeac.eventdispatcher.itest.components</module>
+        <module>org.sodeac.eventdispatcher.itest.runner</module>
+    </modules>
+
+    <licenses>
+        <license>
+            <name>Eclipse Public License v2.0</name>
+            <url>http://www.eclipse.org/legal/epl-v20.html</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>sebastian.palarus</id>
+            <name>Sebastian Palarus</name>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</connection>
+        <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</url>
+    </scm>
+
+    <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher</url>
+
     <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jdk.version>1.8</jdk.version>
+        <sodeac.common.version>2.0.0-SNAPSHOT</sodeac.common.version>
     </properties>
 
-    <repositories>
-        <repository>
-            <id>oss.sonatype.org-snapshot</id>
-            <name>OSS Sonatype Snapshot Repository</name>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-    </repositories>
-
     <dependencies>
-        <dependency>
-            <groupId>org.osgi</groupId>
-            <artifactId>osgi.core</artifactId>
-            <version>6.0.0</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.osgi</groupId>
-            <artifactId>osgi.cmpn</artifactId>
-            <version>6.0.0</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.osgi</groupId>
-            <artifactId>osgi.annotation</artifactId>
-            <version>6.0.1</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.osgi</groupId>
-            <artifactId>org.osgi.service.metatype.annotations</artifactId>
-            <version>1.3.0</version>
-        </dependency>
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.12</version>
-        </dependency>
-        <dependency>
-            <groupId>org.ops4j.pax.exam</groupId>
-            <artifactId>pax-exam-container-karaf</artifactId>
-            <version>4.13.1</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.ops4j.pax.exam</groupId>
-            <artifactId>pax-exam-junit4</artifactId>
-            <version>4.13.1</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.ops4j.pax.exam</groupId>
-            <artifactId>pax-exam-link-mvn</artifactId>
-            <!-- artifactId>pax-exam-link-assembly</artifactId -->
-            <version>4.13.1</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.ops4j.pax.exam</groupId>
-            <artifactId>pax-exam-cm</artifactId>
-            <version>4.13.1</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.ops4j.pax.url</groupId>
-            <artifactId>pax-url-aether</artifactId>
-            <version>2.5.4</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>javax.inject</groupId>
-            <artifactId>javax.inject</artifactId>
-            <version>1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.karaf</groupId>
-            <artifactId>apache-karaf</artifactId>
-            <version>4.2.2</version>
-            <type>tar.gz</type>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.easymock</groupId>
-            <artifactId>easymock</artifactId>
-            <version>3.5.1</version>
-            <scope>test</scope>
-        </dependency>
+        <!-- FIXME: auch hochziehen??? -->
         <dependency>
             <groupId>org.sodeac</groupId>
             <artifactId>org.sodeac.multichainlist</artifactId>
@@ -114,47 +61,20 @@
             <artifactId>org.sodeac.xuri</artifactId>
             <version>1.0.0</version>
         </dependency>
-    </dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-source-plugin</artifactId>
-                <version>3.0.1</version>
-                <executions>
-                    <execution>
-                        <id>attach-sources</id>
-                        <goals>
-                            <goal>jar-no-fork</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.0.1</version>
-                <executions>
-                    <execution>
-                        <id>attach-javadocs</id>
-                        <goals>
-                            <goal>jar</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.7.0</version>
-                <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>org.osgi.service.event</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- TODO: Remove: Transfer UNIT tests to junit 5 -->
+        <dependency>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
     <profiles>
         <profile>
@@ -209,34 +129,17 @@
         </profile>
     </profiles>
 
-    <licenses>
-        <license>
-            <name>Eclipse Public License v2.0</name>
-            <url>http://www.eclipse.org/legal/epl-v20.html</url>
-        </license>
-    </licenses>
-
-    <developers>
-        <developer>
-            <id>sebastian.palarus</id>
-            <name>Sebastian Palarus</name>
-        </developer>
-    </developers>
-
-    <scm>
-        <connection>scm:git:https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</connection>
-        <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher.git</url>
-    </scm>
-
-    <url>https://github.com/spalarus/osgi-sodeac-eventdispatcher</url>
-
-    <modules>
-        <module>org.sodeac.eventdispatcher.api</module>
-        <module>org.sodeac.eventdispatcher.provider</module>
-        <module>org.sodeac.eventdispatcher.extension.jmx</module>
-        <module>org.sodeac.eventdispatcher.common</module>
-        <module>org.sodeac.eventdispatcher.itest.components</module>
-        <module>org.sodeac.eventdispatcher.itest.runner</module>
-    </modules>
-
+    <repositories>
+        <repository>
+            <id>oss.sonatype.org-snapshot</id>
+            <name>OSS Sonatype Snapshot Repository</name>
+            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
 </project>

@@ -1,22 +1,51 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>org.sodeac.eventdispatcher.provider</artifactId>
-    <version>0.9.14-SNAPSHOT</version>
-    <packaging>bundle</packaging>
-    <name>Sodeac Event Dispatcher Provider</name>
 
     <parent>
         <groupId>org.sodeac</groupId>
         <artifactId>sodeac-eventdispatcher-parent</artifactId>
-        <version>0.9.0-SNAPSHOT</version>
+        <version>2.0.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <properties>
-        <!-- bundle.version>${project.version}</bundle.version-->
-        <bundle.version>0.9.14</bundle.version>
-        <bundle.api.version>0.9.14</bundle.api.version>
-    </properties>
+    <artifactId>org.sodeac.eventdispatcher.provider</artifactId>
+    <packaging>bundle</packaging>
+    <name>Sodeac Event Dispatcher Provider</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.sodeac</groupId>
+            <artifactId>org.sodeac.eventdispatcher.api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard.metrics</groupId>
+            <artifactId>metrics-core</artifactId>
+            <version>3.2.6</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <configuration>
+                    <instructions>
+                        <Bundle-SymbolicName>${project.artifactId};singleton:=true</Bundle-SymbolicName>
+                        <Import-Package>
+                            <!-- next minor version: ie [1.0,1.1) -->
+                            org.sodeac.eventdispatcher.api;version="${range;[==,=+)}",
+                            org.sodeac.multichainlist;version="1.0.1",
+                            *
+                        </Import-Package>
+                        <Private-Package>org.sodeac.eventdispatcher.impl</Private-Package>
+                        <Export-Package>org.sodeac.eventdispatcher.extension.api;version="${project.version}"</Export-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 
     <repositories>
         <repository>
@@ -31,45 +60,4 @@
             </snapshots>
         </repository>
     </repositories>
-
-    <dependencies>
-        <dependency>
-            <groupId>org.sodeac</groupId>
-            <artifactId>org.sodeac.eventdispatcher.api</artifactId>
-            <version>0.9.14-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>io.dropwizard.metrics</groupId>
-            <artifactId>metrics-core</artifactId>
-            <version>3.2.6</version>
-        </dependency>
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.felix</groupId>
-                <artifactId>maven-bundle-plugin</artifactId>
-                <extensions>true</extensions>
-                <version>3.5.1</version>
-                <configuration>
-                    <instructions>
-                        <Bundle-SymbolicName>${project.artifactId};singleton:=true</Bundle-SymbolicName>
-                        <Bundle-Version>${bundle.version}</Bundle-Version>
-                        <Bundle-RequiredExecutionEnvironment>JavaSE-1.8</Bundle-RequiredExecutionEnvironment>
-                        <Bundle-ActivationPolicy>lazy</Bundle-ActivationPolicy>
-                        <Import-Package>
-                            org.sodeac.eventdispatcher.api;version="0.9.14",
-                            org.sodeac.multichainlist;version="1.0.1",
-                            *
-                        </Import-Package>
-                        <Private-Package>org.sodeac.eventdispatcher.impl</Private-Package>
-                        <Export-Package>org.sodeac.eventdispatcher.extension.api;version="${bundle.api.version}"</Export-Package>
-                    </instructions>
-                    <source>1.8</source>
-                    <target>1.8</target>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>
