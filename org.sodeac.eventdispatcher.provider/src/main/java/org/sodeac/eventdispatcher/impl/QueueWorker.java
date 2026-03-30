@@ -687,8 +687,10 @@ public class QueueWorker extends Thread
                                 this.currentTimeOutTimeStamp = null;
                                 this.currentRunningTask = null;
 
-                                final Exception exc = new Exception(e.getMessage(), e);
-                                runningTask.getPropertyBlock().setProperty(EventDispatcherConstants.PROPERTY_KEY_THROWED_EXCEPTION, exc);
+                                if(runningTask != null)
+                                {
+                                    runningTask.getPropertyBlock().setProperty(EventDispatcherConstants.PROPERTY_KEY_THROWED_EXCEPTION, new Exception(e.getMessage(), e));
+                                }
                                 log(LogService.LOG_ERROR, "Error while process task " + dueTask.getTask(), e);
                                 if(timerContextTask != null)
                                 {
@@ -728,17 +730,6 @@ public class QueueWorker extends Thread
                                     dueTask.getTaskControl().setDone();
                                 }
 
-                                if(e instanceof ThreadDeath)
-                                {
-                                    this.go = false;
-                                }
-
-                                if(!this.go)
-                                {
-                                    this.eventQueue.closeWorkerSnapshots();
-                                    return;
-                                }
-
                                 try
                                 {
                                     for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
@@ -747,7 +738,7 @@ public class QueueWorker extends Thread
                                         {
                                             try
                                             {
-                                                ((IOnTaskError) conf.getQueueController()).onTaskError(this.eventQueue, dueTask.getTask(), exc);
+                                                ((IOnTaskError) conf.getQueueController()).onTaskError(this.eventQueue, dueTask.getTask(), e);
                                             }
                                             catch (final Exception ie)
                                             {
@@ -761,6 +752,7 @@ public class QueueWorker extends Thread
                                     log(LogService.LOG_ERROR, "Error while process onTaskError " + dueTask, ie);
                                 }
 
+                                throw e;
                             }
 
                             this.currentTimeOutTimeStamp = null;
@@ -1231,50 +1223,37 @@ public class QueueWorker extends Thread
     }
 
     public void notifySoftUpdate()
-    {
+    { // FIXME: also synchronized(this.waitMonitor) ???
         this.isUpdateNotified = true;
         this.isSoftUpdated = true;
     }
 
     public void notifyUpdate(final long newRuntimeStamp)
     {
-        try
+        synchronized (this.waitMonitor)
         {
-            synchronized (this.waitMonitor)
+            this.isUpdateNotified = true;
+            this.isSoftUpdated = false;
+            if(this.wakeUpTimeStamp > 0) // waits for new run
             {
-                this.isUpdateNotified = true;
-                this.isSoftUpdated = false;
-                if(this.wakeUpTimeStamp > 0) // waits for new run
+                if(newRuntimeStamp <= System.currentTimeMillis()
+                   || this.wakeUpTimeStamp >= newRuntimeStamp)
                 {
-                    if(newRuntimeStamp <= System.currentTimeMillis())
-                    {
-                        this.waitMonitor.notify();
-                    }
-                    else if(this.wakeUpTimeStamp >= newRuntimeStamp)
-                    {
-                        this.waitMonitor.notify();
-                    }
+                    this.waitMonitor.notifyAll();
                 }
             }
         }
-        catch (final Exception e) { }
-        catch (final Error e) { }
     }
 
     public void notifyUpdate()
     {
-        try
+        synchronized (this.waitMonitor)
         {
-            synchronized (this.waitMonitor)
-            {
-                this.isUpdateNotified = true;
-                this.isSoftUpdated = false;
+            this.isUpdateNotified = true;
+            this.isSoftUpdated = false;
 
-                this.waitMonitor.notify();
-            }
+            this.waitMonitor.notifyAll();
         }
-        catch (final Exception e) { }
-        catch (final Error e) { }
     }
 
     public void softStopWorker()
@@ -1285,21 +1264,9 @@ public class QueueWorker extends Thread
     public void stopWorker()
     {
         this.go = false;
-        synchronized (this.waitMonitor)
-        {
-            try
-            {
-                this.waitMonitor.notify();
-            }
-            catch (final Exception e)
-            {
-                log(LogService.LOG_ERROR, "Exception while stop QueueWorker", e);
-            }
-            catch (final Error e)
-            {
-                log(LogService.LOG_ERROR, "Error while stop QueueWorker", e);
-            }
-        }
+        // interrupt this Thread
+        this.interrupt();
+        synchronized (this.waitMonitor) { this.waitMonitor.notifyAll(); }
     }
 
     public QueueImpl getEventQueue()

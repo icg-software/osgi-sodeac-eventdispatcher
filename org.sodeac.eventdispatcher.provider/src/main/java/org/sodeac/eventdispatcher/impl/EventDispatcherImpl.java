@@ -864,9 +864,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
 
                 if(properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC) != null)
                 {
-                    if(properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC) instanceof String)
+                    if(properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC) instanceof final String topic)
                     {
-                        final String topic = (String) properties.get(EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC);
                         if(!topic.isEmpty())
                         {
                             controllerConfigurationList.add(new QueueComponentConfiguration.SubscribeEvent(topic, null, EventType.PublishedByEventAdmin));
@@ -883,11 +882,10 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                 {
                                     continue;
                                 }
-                                if(!(item instanceof String))
+                                if(!(item instanceof final String topic))
                                 {
                                     continue;
                                 }
-                                final String topic = (String) item;
                                 if(topic.isEmpty())
                                 {
                                     continue;
@@ -904,11 +902,10 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                 {
                                     continue;
                                 }
-                                if(!(item instanceof String))
+                                if(!(item instanceof final String topic))
                                 {
                                     continue;
                                 }
-                                final String topic = (String) item;
                                 if(topic.isEmpty())
                                 {
                                     continue;
@@ -2238,60 +2235,32 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
         this.executorService.execute(new Runnable()
         {
             @Override
-            @SuppressWarnings("deprecation")
             public void run()
             {
-                if(worker.isAlive())
+                if(worker.isAlive() && (task instanceof final IOnTaskStop taskStop))
+
                 {
-                    if(task instanceof IOnTaskStop)
+                    long number = 0L;
+                    long moreTimeUntilNow = 0L;
+                    long moreTime;
+
+                    while (worker.isAlive() && ((moreTime = taskStop.requestForMoreLifeTime(number, moreTimeUntilNow, worker.getWorkerWrapper())) > 0))
                     {
-                        long number = 0L;
-                        long moreTimeUntilNow = 0L;
-                        long moreTime;
-
-                        while (worker.isAlive() && ((moreTime = ((IOnTaskStop) task).requestForMoreLifeTime(number, moreTimeUntilNow, worker.getWorkerWrapper())) > 0))
-                        {
-                            try
-                            {
-                                Thread.sleep(moreTime);
-                            }
-                            catch (final Exception e) { }
-                            catch (final Error e) { }
-                            number++;
-                            moreTimeUntilNow += moreTime;
-                        }
-                    }
-
-                }
-
-                if(worker.isAlive())
-                {
-                    try
-                    {
-                        worker.interrupt();
-                    }
-                    catch (final Exception e) { }
-                    catch (final Error e) { }
-
-                    try
-                    {
-                        Thread.sleep(13);
-                    }
-                    catch (final Exception e) { }
-                    catch (final Error e) { }
-
-                    if(worker.isAlive())
-                    {
-
                         try
                         {
-                            log(LogService.LOG_WARNING, "stop worker " + worker.getName(), null);
-                            worker.stop();
+                            Thread.sleep(moreTime);
                         }
-                        catch (final Exception e) { log(LogService.LOG_WARNING, "stop worker " + worker.getName(), e); }
-                        catch (final Error e) { log(LogService.LOG_WARNING, "stop worker " + worker.getName(), e); }
+                        catch (final InterruptedException ex)
+                        {
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+                        number++;
+                        moreTimeUntilNow += moreTime;
                     }
                 }
+                // interrupt if still alive
+                if(worker.isAlive()) { worker.interrupt(); }
             }
         });
     }
