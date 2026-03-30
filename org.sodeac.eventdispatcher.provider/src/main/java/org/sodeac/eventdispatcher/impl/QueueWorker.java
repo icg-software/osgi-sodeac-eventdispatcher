@@ -1006,11 +1006,18 @@ public class QueueWorker extends Thread
                             {
                                 this.wakeUpTimeStamp = System.currentTimeMillis() + DEFAULT_WAIT_TIME;
                                 this.waitMonitor.wait(DEFAULT_WAIT_TIME);
+                            }
+                            catch (final InterruptedException e)
+                            {
+                                this.go = false;
+                                // InterruptedException clears the interrupt flag; re-set it so callers can see the interrupt
+                                Thread.currentThread().interrupt();
+                                break;
+                            }
+                            finally
+                            {
                                 this.wakeUpTimeStamp = -1;
                             }
-                            catch (final Exception e) { }
-                            catch (final ThreadDeath e) { this.go = false; }
-                            catch (final Error e) { }
                         }
 
                         this.inFreeingArea = false;
@@ -1078,11 +1085,18 @@ public class QueueWorker extends Thread
                                     {
                                         this.wakeUpTimeStamp = System.currentTimeMillis() + DEFAULT_WAIT_TIME;
                                         this.waitMonitor.wait(DEFAULT_WAIT_TIME);
+                                    }
+                                    catch (final InterruptedException e)
+                                    {
+                                        this.go = false;
+                                        // InterruptedException clears the interrupt flag; re-set it so callers can see the interrupt
+                                        Thread.currentThread().interrupt();
+                                        break;
+                                    }
+                                    finally
+                                    {
                                         this.wakeUpTimeStamp = -1;
                                     }
-                                    catch (final Exception e) { }
-                                    catch (final ThreadDeath e) { this.go = false; }
-                                    catch (final Error e) { }
                                 }
 
                                 this.inFreeingArea = false;
@@ -1091,27 +1105,35 @@ public class QueueWorker extends Thread
                             else
                             {
                                 this.inFreeingArea = false;
-                                this.wakeUpTimeStamp = System.currentTimeMillis() + waitTime;
-                                this.waitMonitor.wait(waitTime);
-                                this.wakeUpTimeStamp = -1;
+                                try
+                                {
+                                    this.wakeUpTimeStamp = System.currentTimeMillis() + waitTime;
+                                    this.waitMonitor.wait(waitTime);
+
+                                }
+                                catch (final InterruptedException e)
+                                {
+                                    this.go = false;
+                                    // InterruptedException clears the interrupt flag; re-set it so callers can see the interrupt
+                                    Thread.currentThread().interrupt();
+                                }
+                                finally
+                                {
+                                    this.wakeUpTimeStamp = -1;
+                                }
                             }
                         }
                     }
                 }
             }
-
-            catch (final InterruptedException e) { }
             catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run QueueWorker", e);
             }
-            catch (final ThreadDeath e)
-            {
-                this.go = false;
-            }
             catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while run QueueWorker", e);
+                throw e;
             }
         }
     }
