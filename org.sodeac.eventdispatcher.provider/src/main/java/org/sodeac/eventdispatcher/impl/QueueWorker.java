@@ -98,10 +98,6 @@ public class QueueWorker extends Thread
                     {
                         log(LogService.LOG_ERROR, "Exception on on-create() event controller", e);
                     }
-                    catch (final Error e)
-                    {
-                        log(LogService.LOG_ERROR, "Exception on on-create() event controller", e);
-                    }
                 }
             }
             finally
@@ -110,10 +106,6 @@ public class QueueWorker extends Thread
             }
         }
         catch (final Exception e)
-        {
-            log(LogService.LOG_ERROR, "Exception while check queueAttach", e);
-        }
-        catch (final Error e)
         {
             log(LogService.LOG_ERROR, "Exception while check queueAttach", e);
         }
@@ -129,34 +121,24 @@ public class QueueWorker extends Thread
         org.sodeac.multichainlist.Snapshot<Event> firedEventsSnapshot;
         while (this.go)
         {
+            checkQueueAttach();
 
-            try
+            synchronized (this.waitMonitor)
             {
-                checkQueueAttach();
+                this.isUpdateNotified = false;
+                this.isSoftUpdated = false;
             }
-            catch (final Exception ex) { }
-            catch (final Error ex) { }
+
+            this.eventQueue.closeWorkerSnapshots();
 
             try
             {
-                synchronized (this.waitMonitor)
-                {
-                    this.isUpdateNotified = false;
-                    this.isSoftUpdated = false;
-                }
-
-                this.eventQueue.closeWorkerSnapshots();
                 newEventsSnapshot = this.eventQueue.getNewScheduledEventsSnaphot();
                 try
                 {
                     if((newEventsSnapshot != null) && (!newEventsSnapshot.isEmpty()))
                     {
-                        try
-                        {
-                            checkQueueAttach();
-                        }
-                        catch (final Exception ex) { }
-                        catch (final Error ex) { }
+                        checkQueueAttach();
 
                         boolean singleProcess = false;
                         boolean listProcess = false;
@@ -281,6 +263,7 @@ public class QueueWorker extends Thread
             catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process newScheduledList", e);
+                throw e;
             }
 
             try
@@ -290,13 +273,7 @@ public class QueueWorker extends Thread
                 {
                     if((firedEventsSnapshot != null) && (!firedEventsSnapshot.isEmpty()))
                     {
-
-                        try
-                        {
-                            checkQueueAttach();
-                        }
-                        catch (final Exception ex) { }
-                        catch (final Error ex) { }
+                        checkQueueAttach();
 
                         for (final Event event : firedEventsSnapshot)
                         {
@@ -340,6 +317,7 @@ public class QueueWorker extends Thread
             catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process firedEventList", e);
+                throw e;
             }
 
             try
@@ -349,13 +327,7 @@ public class QueueWorker extends Thread
                 {
                     if((removedEventsSnapshot != null) && (!removedEventsSnapshot.isEmpty()))
                     {
-
-                        try
-                        {
-                            checkQueueAttach();
-                        }
-                        catch (final Exception ex) { }
-                        catch (final Error ex) { }
+                        checkQueueAttach();
 
                         for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) removedEventsSnapshot)
                         {
@@ -399,83 +371,19 @@ public class QueueWorker extends Thread
             catch (final Error e)
             {
                 log(LogService.LOG_ERROR, "Error while process removedEventList", e);
+                throw e;
             }
 
-            try
-            {
-                final Snapshot<String> signalSnapshot = this.eventQueue.getSignalsSnapshot();
-                try
-                {
-                    if((signalSnapshot != null) && (!signalSnapshot.isEmpty()))
-                    {
-
-                        try
-                        {
-                            checkQueueAttach();
-                        }
-                        catch (final Exception ex) { }
-                        catch (final Error ex) { }
-
-                        for (final String signal : signalSnapshot)
-                        {
-                            this.eventQueue.touchLastWorkerAction();
-                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
-                            {
-                                try
-                                {
-                                    if(this.go)
-                                    {
-                                        if(conf.isImplementingIOnQueueSignal())
-                                        {
-                                            ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(this.eventQueue, signal);
-                                        }
-                                    }
-                                }
-                                catch (final Exception e)
-                                {
-                                    log(LogService.LOG_ERROR, "Exception while process signal", e);
-                                }
-                                catch (final Error e)
-                                {
-                                    log(LogService.LOG_ERROR, "Error while process signal", e);
-                                }
-                            }
-                        }
-                    }
-                }
-                finally
-                {
-                    if(signalSnapshot != null)
-                    {
-                        try
-                        {
-                            signalSnapshot.close();
-                        }
-                        catch (final Exception e) { }
-                    }
-                }
-            }
-            catch (final Exception e)
-            {
-                log(LogService.LOG_ERROR, "Exception while process signalList", e);
-            }
-            catch (final Error e)
-            {
-                log(LogService.LOG_ERROR, "Error while process signalList", e);
-            }
+            // #####################################
+            executeSignalSnapshot();
+            // #####################################
 
             this.dueTaskList.clear();
             this.eventQueue.getDueTasks(this.dueTaskList);
 
             if(!this.dueTaskList.isEmpty())
             {
-
-                try
-                {
-                    checkQueueAttach();
-                }
-                catch (final Exception ex) { }
-                catch (final Error ex) { }
+                checkQueueAttach();
 
                 this.eventQueue.touchLastWorkerAction();
                 boolean taskTimeOut = false;
@@ -771,13 +679,7 @@ public class QueueWorker extends Thread
                                 {
                                     if((firedEventsSnapshot != null) && (!firedEventsSnapshot.isEmpty()))
                                     {
-
-                                        try
-                                        {
-                                            checkQueueAttach();
-                                        }
-                                        catch (final Exception ex) { }
-                                        catch (final Error ex) { }
+                                        checkQueueAttach();
 
                                         for (final Event event : firedEventsSnapshot)
                                         {
@@ -821,6 +723,7 @@ public class QueueWorker extends Thread
                             catch (final Error e)
                             {
                                 log(LogService.LOG_ERROR, "Error while process firedEventList", e);
+                                throw e;
                             }
 
                             try
@@ -830,13 +733,7 @@ public class QueueWorker extends Thread
                                 {
                                     if((removedEventsSnapshot != null) && (!removedEventsSnapshot.isEmpty()))
                                     {
-
-                                        try
-                                        {
-                                            checkQueueAttach();
-                                        }
-                                        catch (final Exception ex) { }
-                                        catch (final Error ex) { }
+                                        checkQueueAttach();
 
                                         for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) removedEventsSnapshot)
                                         {
@@ -880,70 +777,12 @@ public class QueueWorker extends Thread
                             catch (final Error e)
                             {
                                 log(LogService.LOG_ERROR, "Error while process removedEventList", e);
+                                throw e;
                             }
 
-                            try
-                            {
-                                final Snapshot<String> signalSnapshot = this.eventQueue.getSignalsSnapshot();
-                                try
-                                {
-                                    if((signalSnapshot != null) && (!signalSnapshot.isEmpty()))
-                                    {
-
-                                        try
-                                        {
-                                            checkQueueAttach();
-                                        }
-                                        catch (final Exception ex) { }
-                                        catch (final Error ex) { }
-
-                                        for (final String signal : signalSnapshot)
-                                        {
-                                            this.eventQueue.touchLastWorkerAction();
-                                            for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
-                                            {
-                                                try
-                                                {
-                                                    if(this.go)
-                                                    {
-                                                        if(conf.isImplementingIOnQueueSignal())
-                                                        {
-                                                            ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(this.eventQueue, signal);
-                                                        }
-                                                    }
-                                                }
-                                                catch (final Exception e)
-                                                {
-                                                    log(LogService.LOG_ERROR, "Exception while process signal", e);
-                                                }
-                                                catch (final Error e)
-                                                {
-                                                    log(LogService.LOG_ERROR, "Error while process signal", e);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                finally
-                                {
-                                    if(signalSnapshot != null)
-                                    {
-                                        try
-                                        {
-                                            signalSnapshot.close();
-                                        }
-                                        catch (final Exception e) { }
-                                    }
-                                }
-                            }
-                            catch (final Exception e)
-                            {
-                                log(LogService.LOG_ERROR, "Exception while process signalList", e);
-                            }
-                            catch (final Error e)
-                            {
-                                log(LogService.LOG_ERROR, "Error while process signalList", e);
-                            }
+                            // #################################
+                            executeSignalSnapshot();
+                            // #################################
 
                             if(dueTask.getTaskControl().isDone())
                             {
@@ -1033,13 +872,7 @@ public class QueueWorker extends Thread
                     }
                 }
 
-                try
-                {
-                    checkQueueAttach();
-                }
-                catch (final Exception ex) { }
-                catch (final Error ex) { }
-
+                checkQueueAttach();
                 synchronized (this.waitMonitor)
                 {
                     if(this.go)
@@ -1135,6 +968,63 @@ public class QueueWorker extends Thread
                 log(LogService.LOG_ERROR, "Error while run QueueWorker", e);
                 throw e;
             }
+        }
+    }
+
+    private void executeSignalSnapshot()
+    {
+        try
+        {
+            final Snapshot<String> signalSnapshot = this.eventQueue.getSignalsSnapshot();
+            try
+            {
+                if((signalSnapshot != null) && (!signalSnapshot.isEmpty()))
+                {
+                    checkQueueAttach();
+
+                    for (final String signal : signalSnapshot)
+                    {
+                        this.eventQueue.touchLastWorkerAction();
+                        for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
+                        {
+                            try
+                            {
+                                if(this.go)
+                                {
+                                    if(conf.isImplementingIOnQueueSignal())
+                                    {
+                                        ((IOnQueueSignal) conf.getQueueController()).onQueueSignal(this.eventQueue, signal);
+                                    }
+                                }
+                            }
+                            catch (final Exception e)
+                            {
+                                log(LogService.LOG_ERROR, "Exception while process signal", e);
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                if(signalSnapshot != null)
+                {
+                    try
+                    {
+                        signalSnapshot.close();
+                    }
+                    catch (final Exception e) { }
+                }
+            }
+        }
+        catch (final Exception e)
+        {
+            log(LogService.LOG_ERROR, "Exception while process signalList", e);
+        }
+        catch (final Error e)
+        {
+            log(LogService.LOG_ERROR, "Error while process signalList", e);
+            throw e;
         }
     }
 
