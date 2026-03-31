@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2017, 2018 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2017, 2018 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.runner.providertests;
 
@@ -38,21 +35,22 @@ import org.sodeac.eventdispatcher.itest.components.compressor.CompressorStatics;
 import org.sodeac.eventdispatcher.itest.runner.AbstractIT;
 
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
-//@Ignore
+// @Ignore
 public class CompressorIT extends AbstractIT
 {
     @Inject
     private BundleContext bundleContext;
-
+    
     @Inject
     private IEventDispatcher eventDispatcher;
-
+    
     @Inject
     private EventAdmin eventAdmin;
-
+    
     @Before
-    public void setUp() { }
-
+    public void setUp()
+    {}
+    
     @Test
     public void test00ComponentInstance()
     {
@@ -65,67 +63,70 @@ public class CompressorIT extends AbstractIT
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
-
+        
         assertNotNull("EventAdmin should not be null", this.eventAdmin);
         assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
-
+    
     @Test(timeout = 20000)
     public void test01SimplestDispatcherWorkflow()
     {
         final IQueue queue = this.eventDispatcher.getQueue(CompressorStatics.QUEUE_ID);
         assertNotNull("queue should not be null", queue);
-
+        
         final TracingObject tracingObject = new TracingObject();
-
+        
         final Map<String, Object> eventProperties = new HashMap<String, Object>();
         eventProperties.put(TracingObject.class.getCanonicalName(), tracingObject);
         Event event = new Event(CompressorStatics.TOPIC_PUBLISH_TRACING_OBJECT, eventProperties);
         this.eventAdmin.sendEvent(event);
-
+        
         long previewsTimestamp = System.currentTimeMillis();
         this.eventAdmin.sendEvent(new Event(CompressorStatics.TOPIC_START_COMPRESSOR, new HashMap<>()));
-
+        
         try
         {
             Thread.sleep(1000);
         }
-        catch (final Exception e) { }
-
+        catch (final Exception e)
+        {}
+        
         this.eventAdmin.sendEvent(new Event(CompressorStatics.TOPIC_START_TEST, new HashMap<>()));
-
+        
         try
         {
             Thread.sleep(2000);
         }
-        catch (final Exception e) { }
-
+        catch (final Exception e)
+        {}
+        
         this.eventAdmin.sendEvent(new Event(CompressorStatics.TOPIC_STOP_COMPRESSOR, new HashMap<>()));
-
+        
         try
         {
             Thread.sleep(1000);
         }
-        catch (final Exception e) { }
-
+        catch (final Exception e)
+        {}
+        
         boolean firstSignal = true;
         boolean firstHeartBeat = true;
-
+        
         final List<Integer> values = new ArrayList<Integer>();
         for (int i = 0; i < tracingObject.getTracingEventList().size(); i++)
         {
             final TracingEvent te = tracingObject.getTracingEventList().get(i);
-            if(te.getMethode() != TracingEvent.SEND_EVENT)
+            if (te.getMethode() != TracingEvent.SEND_EVENT)
             {
                 continue;
             }
             event = te.getRawEvent();
             final long currentTimeStanp = te.getTimestamp();
             final long diff = (currentTimeStanp - previewsTimestamp);
-
-            if(((Integer) event.getProperty(CompressorStatics.PROPERTY_COUNT_SIZE)).intValue() == 0)
+            
+            if (((Integer) event.getProperty(CompressorStatics.PROPERTY_COUNT_SIZE)).intValue() == 0)
             {
-                if(firstHeartBeat)
+                if (firstHeartBeat)
                 {
                     firstHeartBeat = false;
                 }
@@ -140,13 +141,13 @@ public class CompressorIT extends AbstractIT
                 final int min = ((Integer) event.getProperty(CompressorStatics.PROPERTY_COUNT_MIN)).intValue();
                 final int max = ((Integer) event.getProperty(CompressorStatics.PROPERTY_COUNT_MAX)).intValue();
                 System.out.println(diff + " ms  " + min + " - " + max);
-
+                
                 for (int j = min; j <= max; j++)
                 {
                     values.add(j);
                 }
-
-                if(firstSignal)
+                
+                if (firstSignal)
                 {
                     firstSignal = false;
                 }
@@ -157,17 +158,17 @@ public class CompressorIT extends AbstractIT
             }
             previewsTimestamp = currentTimeStanp;
         }
-
+        
         assertEquals("100 signals should be fired", 100, values.size());
-
+        
         int nextSignal = 0;
-
+        
         for (final int signal : values)
         {
             assertEquals("signal should be ordered and complete", nextSignal, signal);
             nextSignal++;
         }
-
+        
         System.out.println();
     }
 }

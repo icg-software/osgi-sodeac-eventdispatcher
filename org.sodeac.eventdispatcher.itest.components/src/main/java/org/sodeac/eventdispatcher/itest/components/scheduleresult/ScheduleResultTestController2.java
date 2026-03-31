@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2018, 2019 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2018, 2019 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.components.scheduleresult;
 
@@ -30,16 +27,10 @@ import org.sodeac.eventdispatcher.api.IQueueEventResult;
 import org.sodeac.eventdispatcher.api.IQueuedEvent;
 import org.sodeac.multichainlist.Snapshot;
 
-@Component
-        (
-                immediate = true,
-                service = { IQueueController.class, EventHandler.class },
-                property =
-                        {
-                                EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController2.QUEUE_ID,
-                                EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController2.SCHEDULE_EVENT
-                        }
-        )
+@Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
+    EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController2.QUEUE_ID,
+    EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController2.SCHEDULE_EVENT
+})
 public class ScheduleResultTestController2 implements EventHandler, IQueueController, IOnQueuedEventList
 {
     public static final String QUEUE_ID = "scheduleresulttest2";
@@ -51,10 +42,10 @@ public class ScheduleResultTestController2 implements EventHandler, IQueueContro
     public static final String PROPERTY_SCHEDULE_DONE = "SCHEDULE_DONE";
     public static final String PROPERTY_MANUAL_ADD_EXCEPTION = "MANUAL_ADD_EXCEPTION";
     public static final String PROPERTY_THROWS_EXCEPTION = "THROWS_EXCEPTION";
-
+    
     @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)
     protected volatile IEventDispatcher dispatcher;
-
+    
     @Override
     public void handleEvent(final Event event)
     {
@@ -63,19 +54,19 @@ public class ScheduleResultTestController2 implements EventHandler, IQueueContro
             final Map<String, Object> bridge = (Map<String, Object>) event.getProperty(PROPERTY_BRIDGE);
             final Future<IQueueEventResult> resultFuture = this.dispatcher.getQueue(QUEUE_ID).queueEventWithResult(event);
             bridge.put(PROPERTY_FUTURE, resultFuture);
-
+            
         }
         catch (final Exception e)
         {
             e.printStackTrace();
         }
     }
-
+    
     @Override
     public void onQueuedEventList(final IQueue queue, final Snapshot<IQueuedEvent> newEvents)
     {
         final Iterator<IQueuedEvent> eventList = newEvents.iterator();
-        if(!eventList.hasNext())
+        if (!eventList.hasNext())
         {
             return;
         }
@@ -87,35 +78,35 @@ public class ScheduleResultTestController2 implements EventHandler, IQueueContro
         try
         {
             Thread.sleep(scheduleTime);
-            if(manualAddException != null)
+            if (manualAddException != null)
             {
                 for (final IQueuedEvent evt : newEvents)
                 {
                     evt.getScheduleResultObject().addError(manualAddException);
                 }
             }
-            if((scheduleDone != null) && scheduleDone.booleanValue())
+            if ((scheduleDone != null) && scheduleDone.booleanValue())
             {
                 for (final IQueuedEvent evt : newEvents)
                 {
                     evt.getScheduleResultObject().markQueued();
                 }
             }
-
+            
         }
         catch (final Exception e)
         {
             e.printStackTrace();
         }
-        if(throwsException != null)
+        if (throwsException != null)
         {
-            if(throwsException instanceof RuntimeException)
+            if (throwsException instanceof RuntimeException)
             {
                 throw (RuntimeException) throwsException;
             }
             throw new RuntimeException(throwsException);
         }
-
+        
     }
-
+    
 }

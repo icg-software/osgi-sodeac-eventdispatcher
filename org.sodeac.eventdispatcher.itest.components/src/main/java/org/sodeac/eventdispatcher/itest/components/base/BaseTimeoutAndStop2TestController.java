@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2017, 2019 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2017, 2019 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.components.base;
 
@@ -35,34 +32,28 @@ import org.sodeac.eventdispatcher.api.IQueueTask;
 import org.sodeac.eventdispatcher.api.IQueuedEvent;
 import org.sodeac.eventdispatcher.itest.components.TracingEvent;
 
-@Component
-        (
-                immediate = true,
-                service = { IQueueController.class, EventHandler.class },
-                property =
-                        {
-                                EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + BaseTimeoutAndStop2TestController.QUEUE_ID,
-                                EventConstants.EVENT_TOPIC + "=" + BaseTimeoutAndStop2TestController.SCHEDULE_EVENT
-                        }
-        )
+@Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
+    EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + BaseTimeoutAndStop2TestController.QUEUE_ID,
+    EventConstants.EVENT_TOPIC + "=" + BaseTimeoutAndStop2TestController.SCHEDULE_EVENT
+})
 public class BaseTimeoutAndStop2TestController extends AbstractBaseTestController implements EventHandler, IQueueController, IOnQueuedEvent, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent, IOnQueueAttach,
-        IOnQueueDetach, IOnQueueSignal
+    IOnQueueDetach, IOnQueueSignal
 {
     public static final long SLEEP_VALUE = 10800;
     public static final long TIMEOUT_VALUE = SLEEP_VALUE / 2;
     public static final String QUEUE_ID = "basetimeoutandstoptest2queue";
     public static final String JOB_EVENT = "org/sodeac/eventdispatcher/itest/basetimeoutandstop2test/jobevent";
     public static final String SCHEDULE_EVENT = "org/sodeac/eventdispatcher/itest/basetimeoutandstop2test/scheduleevent";
-
+    
     @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)
     protected volatile IEventDispatcher dispatcher;
-
+    
     @Override
     public void handleEvent(final Event event)
     {
         this.dispatcher.queueEvent(BaseTimeoutAndStop2TestController.QUEUE_ID, event);
     }
-
+    
     @Override
     public void onQueuedEvent(final IQueuedEvent event)
     {

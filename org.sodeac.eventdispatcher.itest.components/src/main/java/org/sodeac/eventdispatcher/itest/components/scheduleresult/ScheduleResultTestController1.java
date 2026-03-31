@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2018, 2019 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2018, 2019 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.components.scheduleresult;
 
@@ -27,16 +24,10 @@ import org.sodeac.eventdispatcher.api.IQueueController;
 import org.sodeac.eventdispatcher.api.IQueueEventResult;
 import org.sodeac.eventdispatcher.api.IQueuedEvent;
 
-@Component
-        (
-                immediate = true,
-                service = { IQueueController.class, EventHandler.class },
-                property =
-                        {
-                                EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController1.QUEUE_ID,
-                                EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController1.SCHEDULE_EVENT
-                        }
-        )
+@Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
+    EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController1.QUEUE_ID,
+    EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController1.SCHEDULE_EVENT
+})
 public class ScheduleResultTestController1 implements EventHandler, IQueueController, IOnQueuedEvent
 {
     public static final String QUEUE_ID = "scheduleresulttest1";
@@ -48,10 +39,10 @@ public class ScheduleResultTestController1 implements EventHandler, IQueueContro
     public static final String PROPERTY_SCHEDULE_DONE = "SCHEDULE_DONE";
     public static final String PROPERTY_MANUAL_ADD_EXCEPTION = "MANUAL_ADD_EXCEPTION";
     public static final String PROPERTY_THROWS_EXCEPTION = "THROWS_EXCEPTION";
-
+    
     @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)
     protected volatile IEventDispatcher dispatcher;
-
+    
     @Override
     public void handleEvent(final Event event)
     {
@@ -60,14 +51,14 @@ public class ScheduleResultTestController1 implements EventHandler, IQueueContro
             final Map<String, Object> bridge = (Map<String, Object>) event.getProperty(PROPERTY_BRIDGE);
             final Future<IQueueEventResult> resultFuture = this.dispatcher.getQueue(QUEUE_ID).queueEventWithResult(event);
             bridge.put(PROPERTY_FUTURE, resultFuture);
-
+            
         }
         catch (final Exception e)
         {
             e.printStackTrace();
         }
     }
-
+    
     @Override
     public void onQueuedEvent(final IQueuedEvent event)
     {
@@ -78,28 +69,28 @@ public class ScheduleResultTestController1 implements EventHandler, IQueueContro
         try
         {
             Thread.sleep(scheduleTime);
-            if(manualAddException != null)
+            if (manualAddException != null)
             {
                 event.getScheduleResultObject().addError(manualAddException);
             }
-            if((scheduleDone != null) && scheduleDone.booleanValue())
+            if ((scheduleDone != null) && scheduleDone.booleanValue())
             {
                 event.getScheduleResultObject().markQueued();
             }
-
+            
         }
         catch (final Exception e)
         {
             e.printStackTrace();
         }
-        if(throwsException != null)
+        if (throwsException != null)
         {
-            if(throwsException instanceof RuntimeException)
+            if (throwsException instanceof RuntimeException)
             {
                 throw (RuntimeException) throwsException;
             }
             throw new RuntimeException(throwsException);
         }
     }
-
+    
 }

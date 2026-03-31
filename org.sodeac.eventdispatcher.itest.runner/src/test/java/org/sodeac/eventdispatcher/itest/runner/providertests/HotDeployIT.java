@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2018 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2018 Sebastian Palarus All rights reserved. This program and
+ * the accompanying materials are made available under the terms of the Eclipse
+ * Public License v2.0 which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v20.html Contributors: Sebastian Palarus -
+ * initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.runner.providertests;
 
@@ -35,21 +32,22 @@ import org.sodeac.eventdispatcher.itest.components.scope.ScopeTestSimpleManageme
 import org.sodeac.eventdispatcher.itest.runner.AbstractIT;
 
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
-//@Ignore
+// @Ignore
 public class HotDeployIT extends AbstractIT
 {
     @Inject
     private BundleContext bundleContext;
-
+    
     @Inject
     private IEventDispatcher eventDispatcher;
-
+    
     @Inject
     private EventAdmin eventAdmin;
-
+    
     @Before
-    public void setUp() { }
-
+    public void setUp()
+    {}
+    
     @Test
     public void test00ComponentInstance()
     {
@@ -62,11 +60,11 @@ public class HotDeployIT extends AbstractIT
             System.out.println("[INFO]\t\tbundle " + bundle + ": " + bundle.getHeaders().get(Constants.BUNDLE_VERSION) + " " + getBundleStateName(bundle.getState()));
         }
         System.out.println("\n");
-
+        
         assertNotNull("EventAdmin should not be null", this.eventAdmin);
         assertNotNull("eventDispatcher should not be null", this.eventDispatcher);
     }
-
+    
     @Test(timeout = 60000)
     public void test01RescheduleServiceA()
     {
@@ -78,16 +76,16 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         final HotDeployService service = new HotDeployService();
-
+        
         final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "hotdeployservicetest");
         properties.put(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL, "3000");
         properties.put(EventDispatcherConstants.PROPERTY_SERVICE_ID, "hotdeployservice");
         ServiceRegistration<IQueueController> regController = this.bundleContext.registerService(IQueueController.class, service, properties);
         ServiceRegistration<IQueueService> regService = this.bundleContext.registerService(IQueueService.class, service, properties);
-
+        
         try
         {
             Thread.sleep(13500);
@@ -96,12 +94,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regController.unregister();
         regService.unregister();
-
+        
         assertEquals("service should invoked 5 times", 5, service.getCount());
-
+        
         try
         {
             Thread.sleep(3000);
@@ -110,12 +108,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         service.reset();
-
+        
         regController = this.bundleContext.registerService(IQueueController.class, service, properties);
         regService = this.bundleContext.registerService(IQueueService.class, service, properties);
-
+        
         try
         {
             Thread.sleep(13000);
@@ -124,12 +122,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regController.unregister();
         regService.unregister();
-
+        
     }
-
+    
     @Test(timeout = 60000)
     public void test02RescheduleServiceB()
     {
@@ -141,9 +139,9 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         final HotDeployService service = new HotDeployService();
-
+        
         final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "hotdeployservicetest");
         properties.put(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL, "3000");
@@ -158,12 +156,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regController.unregister();
         regService.unregister();
-
+        
         assertEquals("service should invoked 5 times", 5, service.getCount());
-
+        
         try
         {
             Thread.sleep(3000);
@@ -172,12 +170,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         service.reset();
-
+        
         regService = this.bundleContext.registerService(IQueueService.class, service, properties);
         regController = this.bundleContext.registerService(IQueueController.class, service, properties);
-
+        
         try
         {
             Thread.sleep(13000);
@@ -186,12 +184,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regController.unregister();
         regService.unregister();
-
+        
     }
-
+    
     public void test03RescheduleServiceC()
     {
         try
@@ -202,9 +200,9 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         final HotDeployService service = new HotDeployService();
-
+        
         final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "hotdeployservicetest");
         properties.put(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL, "3000");
@@ -219,12 +217,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regService.unregister();
         regController.unregister();
-
+        
         assertEquals("service should invoked 5 times", 5, service.getCount());
-
+        
         try
         {
             Thread.sleep(3000);
@@ -233,12 +231,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         service.reset();
-
+        
         regService = this.bundleContext.registerService(IQueueService.class, service, properties);
         regController = this.bundleContext.registerService(IQueueController.class, service, properties);
-
+        
         try
         {
             Thread.sleep(13000);
@@ -247,12 +245,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regService.unregister();
         regController.unregister();
-
+        
     }
-
+    
     @Test(timeout = 60000)
     public void test04RescheduleServiceD()
     {
@@ -264,16 +262,16 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         final HotDeployService service = new HotDeployService();
-
+        
         final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "hotdeployservicetest");
         properties.put(EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL, "3000");
         properties.put(EventDispatcherConstants.PROPERTY_SERVICE_ID, "hotdeployservice");
         ServiceRegistration<IQueueController> regController = this.bundleContext.registerService(IQueueController.class, service, properties);
         ServiceRegistration<IQueueService> regService = this.bundleContext.registerService(IQueueService.class, service, properties);
-
+        
         try
         {
             Thread.sleep(13500);
@@ -282,12 +280,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regService.unregister();
         regController.unregister();
-
+        
         assertEquals("service should invoked 5 times", 5, service.getCount());
-
+        
         try
         {
             Thread.sleep(3000);
@@ -296,12 +294,12 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         service.reset();
-
+        
         regController = this.bundleContext.registerService(IQueueController.class, service, properties);
         regService = this.bundleContext.registerService(IQueueService.class, service, properties);
-
+        
         try
         {
             Thread.sleep(13000);
@@ -310,9 +308,9 @@ public class HotDeployIT extends AbstractIT
         {
             e.printStackTrace();
         }
-
+        
         regService.unregister();
         regController.unregister();
-
+        
     }
 }

@@ -12,12 +12,12 @@ import org.sodeac.multichainlist.LinkerBuilder;
 public class ConfigurableQueueController implements IQueueController
 {
     public static final String QUEUE_ID = "configurationtest1";
-
+    
     @Override
     public List<QueueComponentConfiguration> configureQueueController()
     {
         return Arrays.asList(new QueueComponentConfiguration.BoundedByQueueId(QUEUE_ID),
-                new QueueComponentConfiguration.ChainDispatcherRuleConfiguration("chain1rule", (event) -> true).setLinksToAdd(LinkerBuilder.newBuilder().linkIntoChain("chain1")));
+            new QueueComponentConfiguration.ChainDispatcherRuleConfiguration("chain1rule", (event) -> true).setLinksToAdd(LinkerBuilder.newBuilder().linkIntoChain("chain1")));
     }
-
+    
 }

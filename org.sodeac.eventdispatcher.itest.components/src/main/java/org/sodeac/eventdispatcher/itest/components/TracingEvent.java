@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2017, 2018 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2017, 2018 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.itest.components;
 
@@ -25,11 +22,11 @@ public class TracingEvent
     public static final int ON_JOB_TIMEOUT = 6;
     public static final int ON_JOB_ERROR = 7;
     public static final int ON_QUEUE_SIGNAL = 8;
-
+    
     public static final int SEND_EVENT = 30;
-
+    
     public static final int ON_QUEUE_DETACH = 99;
-
+    
     public TracingEvent(final int methode, final IQueue queue)
     {
         super();
@@ -37,7 +34,7 @@ public class TracingEvent
         this.queue = queue;
         this.methode = methode;
     }
-
+    
     public TracingEvent(final int methode, final IQueue queue, final String signal)
     {
         super();
@@ -46,7 +43,7 @@ public class TracingEvent
         this.methode = methode;
         this.signal = signal;
     }
-
+    
     public TracingEvent(final int methode, final IQueue queue, final Event event)
     {
         super();
@@ -55,7 +52,7 @@ public class TracingEvent
         this.methode = methode;
         this.rawEvent = event;
     }
-
+    
     public TracingEvent(final int methode, final IQueuedEvent event)
     {
         super();
@@ -64,7 +61,7 @@ public class TracingEvent
         this.event = event;
         this.methode = methode;
     }
-
+    
     public TracingEvent(final int methode, final IQueueTask job)
     {
         super();
@@ -72,7 +69,7 @@ public class TracingEvent
         this.job = job;
         this.methode = methode;
     }
-
+    
     public TracingEvent(final int methode, final IQueueTask job, final Exception exception)
     {
         super();
@@ -81,7 +78,7 @@ public class TracingEvent
         this.methode = methode;
         this.exception = exception;
     }
-
+    
     private final long timestamp;
     private final int methode;
     private IQueue queue;
@@ -90,42 +87,42 @@ public class TracingEvent
     private Exception exception;
     private String signal;
     private Event rawEvent;
-
+    
     public long getTimestamp()
     {
         return this.timestamp;
     }
-
+    
     public int getMethode()
     {
         return this.methode;
     }
-
+    
     public IQueue getQueue()
     {
         return this.queue;
     }
-
+    
     public IQueuedEvent getEvent()
     {
         return this.event;
     }
-
+    
     public Event getRawEvent()
     {
         return this.rawEvent;
     }
-
+    
     public IQueueTask getJob()
     {
         return this.job;
     }
-
+    
     public Exception getException()
     {
         return this.exception;
     }
-
+    
     public String getSignal()
     {
         return this.signal;
