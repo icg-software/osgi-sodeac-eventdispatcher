@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2018 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2018 Sebastian Palarus All rights reserved. This program and
+ * the accompanying materials are made available under the terms of the Eclipse
+ * Public License v2.0 which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v20.html Contributors: Sebastian Palarus -
+ * initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.extension.jmx;
 
@@ -41,30 +38,30 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
     public EventDispatcherJavaManagementExtension()
     {
         super();
-
+        
         this.eventDispatcherIndex = new HashMap<IExtensibleEventDispatcher, EventDispatcher>();
         this.lock = new ReentrantReadWriteLock(true);
         this.readLock = this.lock.readLock();
         this.writeLock = this.lock.writeLock();
     }
-
+    
     private volatile ComponentContext context = null;
-
+    
     @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)
     protected volatile LogService logService = null;
-
+    
     private Map<IExtensibleEventDispatcher, EventDispatcher> eventDispatcherIndex = null;
-
+    
     private ReentrantReadWriteLock lock = null;
     private ReadLock readLock = null;
     private WriteLock writeLock = null;
-
+    
     @Activate
     private void activate(final ComponentContext context, final Map<String, ?> properties)
     {
         this.context = context;
     }
-
+    
     @Deactivate
     private void deactivate(final ComponentContext context)
     {
@@ -74,7 +71,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         }
         this.context = null;
     }
-
+    
     @Override
     public void registerEventDispatcher(final IExtensibleEventDispatcher dispatcher)
     {
@@ -84,12 +81,12 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             try
             {
                 final EventDispatcher found = this.eventDispatcherIndex.get(dispatcher);
-                if(found != null)
+                if (found != null)
                 {
                     found.setConnected(false);
                     this.eventDispatcherIndex.remove(dispatcher);
                 }
-
+                
                 final EventDispatcher eventDispatcherBean = new EventDispatcher(this, dispatcher);
                 this.eventDispatcherIndex.put(dispatcher, eventDispatcherBean);
                 eventDispatcherBean.setConnected(true);
@@ -104,7 +101,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             this.writeLock.unlock();
         }
     }
-
+    
     @Override
     public void unregisterEventDispatcher(final IExtensibleEventDispatcher dispatcher)
     {
@@ -114,7 +111,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             try
             {
                 final EventDispatcher found = this.eventDispatcherIndex.get(dispatcher);
-                if(found != null)
+                if (found != null)
                 {
                     found.setConnected(false);
                     this.eventDispatcherIndex.remove(dispatcher);
@@ -130,7 +127,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             this.writeLock.unlock();
         }
     }
-
+    
     @Override
     public void registerEventController(final IExtensibleEventDispatcher dispatcher, final IQueueController eventController, final Map<String, ?> properties)
     {
@@ -140,11 +137,11 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             try
             {
                 final EventDispatcher found = this.eventDispatcherIndex.get(dispatcher);
-                if(found == null)
+                if (found == null)
                 {
                     return;
                 }
-
+                
                 found.registerEventController(eventController, properties);
             }
             catch (final Exception e)
@@ -157,7 +154,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             this.readLock.unlock();
         }
     }
-
+    
     @Override
     public void unregisterEventController(final IExtensibleEventDispatcher dispatcher, final IQueueController eventController)
     {
@@ -167,45 +164,45 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             try
             {
                 final EventDispatcher found = this.eventDispatcherIndex.get(dispatcher);
-                if(found == null)
+                if (found == null)
                 {
                     return;
                 }
-
+                
                 found.unregisterEventController(eventController);
             }
             catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "register event controller", e);
             }
-
+            
         }
         finally
         {
             this.readLock.unlock();
         }
-
+        
     }
-
+    
     protected void log(final int logServiceLevel, final String logMessage, final Throwable e)
     {
-
+        
         try
         {
             final LogService logService = this.logService;
             final ComponentContext context = this.context;
-
-            if(logService != null)
+            
+            if (logService != null)
             {
                 logService.log(context == null ? null : context.getServiceReference(), logServiceLevel, logMessage, e);
             }
             else
             {
-                if(logServiceLevel == LogService.LOG_ERROR)
+                if (logServiceLevel == LogService.LOG_ERROR)
                 {
                     System.err.println(logMessage);
                 }
-                if(e != null)
+                if (e != null)
                 {
                     e.printStackTrace();
                 }
@@ -216,7 +213,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             ie.printStackTrace();
         }
     }
-
+    
     @Override
     public void registerEventQueue(final IExtensibleEventDispatcher dispatcher, final IExtensibleQueue extensibleQueue)
     {
@@ -226,11 +223,11 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             try
             {
                 final EventDispatcher found = this.eventDispatcherIndex.get(dispatcher);
-                if(found == null)
+                if (found == null)
                 {
                     return;
                 }
-
+                
                 found.registerEventQueue(extensibleQueue);
             }
             catch (final Exception e)
@@ -243,7 +240,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             this.readLock.unlock();
         }
     }
-
+    
     @Override
     public void unregisterEventQueue(final IExtensibleEventDispatcher dispatcher, final IExtensibleQueue extensibleQueue)
     {
@@ -253,25 +250,25 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
             try
             {
                 final EventDispatcher found = this.eventDispatcherIndex.get(dispatcher);
-                if(found == null)
+                if (found == null)
                 {
                     return;
                 }
-
+                
                 found.unregisterEventQueue(extensibleQueue);
             }
             catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "register event queue", e);
             }
-
+            
         }
         finally
         {
             this.readLock.unlock();
         }
     }
-
+    
     @Override
     public void registerCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
     {
@@ -285,20 +282,21 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.registerCounter(counter);
     }
-
-    @Override public void updateCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
-    {
-    }
-
-    @Override public void unregisterCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
+    
+    @Override
+    public void updateCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
+    {}
+    
+    @Override
+    public void unregisterCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
     {
         EventDispatcher found = null;
         this.readLock.lock();
@@ -310,15 +308,15 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.unregisterCounter(counter);
     }
-
+    
     @Override
     public void registerMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
     {
@@ -332,20 +330,21 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.registerMeter(meter);
     }
-
-    @Override public void updateMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
-    {
-    }
-
-    @Override public void unregisterMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
+    
+    @Override
+    public void updateMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
+    {}
+    
+    @Override
+    public void unregisterMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
     {
         EventDispatcher found = null;
         this.readLock.lock();
@@ -357,15 +356,15 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.unregisterMeter(meter);
     }
-
+    
     @Override
     public void registerHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
     {
@@ -379,20 +378,21 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.registerHistogram(histogram);
     }
-
-    @Override public void updateHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
-    {
-    }
-
-    @Override public void unregisterHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
+    
+    @Override
+    public void updateHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
+    {}
+    
+    @Override
+    public void unregisterHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
     {
         EventDispatcher found = null;
         this.readLock.lock();
@@ -404,15 +404,15 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.unregisterHistogram(histogram);
     }
-
+    
     @Override
     public void registerTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)
     {
@@ -426,20 +426,21 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.registerTimer(timer);
     }
-
-    @Override public void updateTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)
-    {
-    }
-
-    @Override public void unregisterTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)
+    
+    @Override
+    public void updateTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)
+    {}
+    
+    @Override
+    public void unregisterTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)
     {
         EventDispatcher found = null;
         this.readLock.lock();
@@ -451,15 +452,15 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.unregisterTimer(timer);
     }
-
+    
     @Override
     public void registerGauge(final IExtensibleEventDispatcher dispatcher, final IExtensibleGauge<?> gauge)
     {
@@ -473,16 +474,17 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.registerGauge(gauge);
     }
-
-    @Override public void unregisterGauge(final IExtensibleEventDispatcher dispatcher, final IExtensibleGauge<?> gauge)
+    
+    @Override
+    public void unregisterGauge(final IExtensibleEventDispatcher dispatcher, final IExtensibleGauge<?> gauge)
     {
         EventDispatcher found = null;
         this.readLock.lock();
@@ -494,13 +496,13 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
         {
             this.readLock.unlock();
         }
-
-        if(found == null)
+        
+        if (found == null)
         {
             return;
         }
-
+        
         found.unregisterGauge(gauge);
     }
-
+    
 }

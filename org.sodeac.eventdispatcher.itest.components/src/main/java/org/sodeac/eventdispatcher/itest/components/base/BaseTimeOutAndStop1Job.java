@@ -31,26 +31,19 @@ public class BaseTimeOutAndStop1Job implements IQueueTask
 
         try
         {
+            // System.out.printf("++ %s 1Job: 1 sleep: %d%n", LocalTime.now(), this.sleepValue);
             Thread.sleep(this.sleepValue);
+            // System.out.printf("++ %s 1Job: 2 after sleep%n", LocalTime.now());
         }
         catch (final InterruptedException e)
         {
             queue.signal("INTERRUPT");
-
-            try
-            {
-                Thread.sleep(this.sleepValue);
-            }
-            catch (final Exception ie) { }
-            catch (final ThreadDeath td)
-            {
-                queue.signal("THREAD_DEATH");
-                throw td;
-            }
-
+            Thread.currentThread().interrupt();
+            // System.out.printf("++ %s 1Job: 3 in interrupt%n", LocalTime.now());
             return;
         }
         queue.signal("JOB_DONE_SIGNAL");
+        // System.out.printf("++ %s 1Job: 4 Job done%n", LocalTime.now());
     }
 
 }

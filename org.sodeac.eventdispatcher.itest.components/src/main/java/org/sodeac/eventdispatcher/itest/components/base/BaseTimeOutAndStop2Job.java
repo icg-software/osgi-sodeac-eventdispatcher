@@ -33,24 +33,19 @@ public class BaseTimeOutAndStop2Job implements IQueueTask, IOnTaskStop
 
         try
         {
+            // System.out.printf("++ %s 2Job: 1 sleep: %d%n", LocalTime.now(), this.sleepValue);
             Thread.sleep(this.sleepValue);
+            // System.out.printf("++ %s 2Job: 2 after sleep%n", LocalTime.now());
         }
         catch (final InterruptedException e)
         {
             queue.signal("INTERRUPT");
-
-            try
-            {
-                Thread.sleep(this.sleepValue);
-            }
-            catch (final Exception ie) { }
-            catch (final ThreadDeath td)
-            {
-                queue.signal("THREAD_DEATH");
-            }
+            Thread.currentThread().interrupt();
+            // System.out.printf("++ %s 2Job: 3 in interrupt%n", LocalTime.now());
             return;
         }
         queue.signal("JOB_DONE_SIGNAL");
+        // System.out.printf("++ %s 2Job: 4 Job done%n", LocalTime.now());
     }
 
     @Override

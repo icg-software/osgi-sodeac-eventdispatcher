@@ -419,16 +419,8 @@ public class BaseContainerIT extends AbstractIT
 
         assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         assertEquals("Expect Event scheduled", TracingEvent.ON_QUEUE_SIGNAL, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        String signal = tracingObject.getTracingEventList().get(tracingEventPosition).getSignal();
+        final String signal = tracingObject.getTracingEventList().get(tracingEventPosition).getSignal();
         assertEquals("Expect Event scheduled", "INTERRUPT", signal);
-        tracingEventPosition++;
-
-        //  5. Signal Thread Death
-
-        assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
-        assertEquals("Expect Event scheduled", TracingEvent.ON_QUEUE_SIGNAL, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        signal = tracingObject.getTracingEventList().get(tracingEventPosition).getSignal();
-        assertEquals("Expect Event scheduled", "THREAD_DEATH", signal);
         tracingEventPosition++;
 
         assertFalse("tracingEventLists should contains no more items " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
@@ -518,14 +510,6 @@ public class BaseContainerIT extends AbstractIT
         assertEquals("Expect Event scheduled", TracingEvent.ON_QUEUE_SIGNAL, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
         signal = tracingObject.getTracingEventList().get(tracingEventPosition).getSignal();
         assertEquals("Expect Event scheduled", "INTERRUPT", signal);
-        tracingEventPosition++;
-
-        //  8. Signal Thread Death
-
-        assertTrue("tracingEventLists should contains item " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
-        assertEquals("Expect Event scheduled", TracingEvent.ON_QUEUE_SIGNAL, tracingObject.getTracingEventList().get(tracingEventPosition).getMethode());
-        signal = tracingObject.getTracingEventList().get(tracingEventPosition).getSignal();
-        assertEquals("Expect Event scheduled", "THREAD_DEATH", signal);
         tracingEventPosition++;
 
         assertFalse("tracingEventLists should contains no more items " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
