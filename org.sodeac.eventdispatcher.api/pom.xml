@@ -29,8 +29,7 @@
                 <configuration>
                     <instructions>
                         <Import-Package>
-                            <!-- FIXME: bearbeiten bzw. wirklich importiert??? -->
-                            org.sodeac.multichainlist;version="1.0.1",
+                            org.sodeac.multichainlist;version="${sodeac.multichainlist.version}",
                             *
                         </Import-Package>
                         <Export-Package>

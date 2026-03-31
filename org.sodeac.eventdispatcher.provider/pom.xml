@@ -36,7 +36,7 @@
                         <Import-Package>
                             <!-- next minor version: ie [1.0,1.1) -->
                             org.sodeac.eventdispatcher.api;version="${range;[==,=+)}",
-                            org.sodeac.multichainlist;version="1.0.1",
+                            org.sodeac.multichainlist;version="${sodeac.multichainlist.version}",
                             *
                         </Import-Package>
                         <Private-Package>org.sodeac.eventdispatcher.impl</Private-Package>

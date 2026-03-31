@@ -27,6 +27,8 @@
 
     <properties>
         <sodeac.common.version>2.0.0-SNAPSHOT</sodeac.common.version>
+        <sodeac.multichainlist.version>1.0.1</sodeac.multichainlist.version>
+        <sodeac.xuri.version>1.0.0</sodeac.xuri.version>
     </properties>
 
     <dependencies>
@@ -34,21 +36,22 @@
         <dependency>
             <groupId>org.sodeac</groupId>
             <artifactId>org.sodeac.multichainlist</artifactId>
-            <version>1.0.1</version>
+            <version>${sodeac.multichainlist.version}</version>
         </dependency>
         <dependency>
             <groupId>org.sodeac</groupId>
             <artifactId>org.sodeac.xuri</artifactId>
-            <version>1.0.0</version>
+            <version>${sodeac.xuri.version}</version>
         </dependency>
 
+        <!-- FIXME: to Spring Events -->
         <dependency>
             <groupId>org.osgi</groupId>
             <artifactId>org.osgi.service.event</artifactId>
             <scope>provided</scope>
         </dependency>
 
-        <!-- TODO: Remove: Transfer UNIT tests to junit 5 -->
+        <!-- FIXME: Remove: Transfer UNIT tests to junit 5 -->
         <dependency>
             <groupId>org.junit.vintage</groupId>
             <artifactId>junit-vintage-engine</artifactId>

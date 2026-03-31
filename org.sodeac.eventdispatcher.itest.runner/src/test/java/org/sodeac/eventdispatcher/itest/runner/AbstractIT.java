@@ -98,16 +98,16 @@ public abstract class AbstractIT
         val sodeacXuri = mavenBundle("org.sodeac", "org.sodeac.xuri").versionAsInProject();
         
         val sodeacVersion = System.getProperty("sodeac.version");
-        System.out.println("########################################################################################");
-        System.out.println(karafUrl);
-        System.out.println(karafStandardRepo);
-        System.out.println(easymock);
-        System.out.println(jsonSimple);
-        System.out.println(metrics);
-        System.out.println(sodeacCommon);
-        System.out.println(sodeacMultichainlist);
-        System.out.println(sodeacXuri);
-        System.out.println("sodeacVersion=" + sodeacVersion);
+        // System.out.println("########################################################################################");
+        // System.out.println(karafUrl);
+        // System.out.println(karafStandardRepo);
+        // System.out.println(easymock);
+        // System.out.println(jsonSimple);
+        // System.out.println(metrics);
+        // System.out.println(sodeacCommon);
+        // System.out.println(sodeacMultichainlist);
+        // System.out.println(sodeacXuri);
+        // System.out.println("sodeacVersion=" + sodeacVersion);
         
         return new Option[] {
             // debugConfiguration("5005", true),
