@@ -19,7 +19,7 @@ public class QueueTaskContextImpl implements IQueueTaskContext
     private final List<IQueueTask> currentProcessedTaskListWritable;
     private final List<IQueueTask> currentProcessedTaskListReadOnly;
     private final List<TaskContainer> dueTaskList;
-
+    
     public QueueTaskContextImpl(final List<TaskContainer> dueTaskList)
     {
         super();
@@ -27,35 +27,35 @@ public class QueueTaskContextImpl implements IQueueTaskContext
         this.currentProcessedTaskListWritable = new ArrayList<IQueueTask>();
         this.currentProcessedTaskListReadOnly = Collections.unmodifiableList(this.currentProcessedTaskListWritable);
     }
-
+    
     @Override
     public IQueue getQueue()
     {
         return this.queue;
     }
-
+    
     @Override
     public IMetrics getTaskMetrics()
     {
         return this.dueTask.getMetrics();
     }
-
+    
     @Override
     public IPropertyBlock getTaskPropertyBlock()
     {
         return this.dueTask.getPropertyBlock();
     }
-
+    
     @Override
     public ITaskControl getTaskControl()
     {
         return this.dueTask.getTaskControl();
     }
-
+    
     @Override
     public List<IQueueTask> currentProcessedTaskList()
     {
-        if(this.currentProcessedTaskList == null)
+        if (this.currentProcessedTaskList == null)
         {
             this.currentProcessedTaskListWritable.clear();
             for (final TaskContainer taskContainer : this.dueTaskList)
@@ -66,21 +66,21 @@ public class QueueTaskContextImpl implements IQueueTaskContext
         this.currentProcessedTaskList = this.currentProcessedTaskListReadOnly;
         return this.currentProcessedTaskList;
     }
-
+    
     public void setQueue(final IQueue queue)
     {
         this.queue = queue;
     }
-
+    
     public void resetCurrentProcessedTaskList()
     {
         this.currentProcessedTaskList = null;
-        if(!this.currentProcessedTaskListWritable.isEmpty())
+        if (!this.currentProcessedTaskListWritable.isEmpty())
         {
             this.currentProcessedTaskListWritable.clear();
         }
     }
-
+    
     public void setDueTask(final TaskContainer dueTask)
     {
         this.dueTask = dueTask;

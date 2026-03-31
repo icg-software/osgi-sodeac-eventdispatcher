@@ -13,16 +13,16 @@ public class ScopeTimeoutAdapter extends TimeOutServiceAdapter
     {
         super(timeOut);
     }
-
+    
     public ScopeTimeoutAdapter(final long timeOut, final TimeUnit unit)
     {
         super(timeOut, unit);
     }
-
+    
     @Override
     public void onTimeout(final IQueue queue, final IPropertyBlock propertyBlock, final ITaskControl taskControl)
     {
         ((IQueueChildScope) queue).dispose();
     }
-
+    
 }

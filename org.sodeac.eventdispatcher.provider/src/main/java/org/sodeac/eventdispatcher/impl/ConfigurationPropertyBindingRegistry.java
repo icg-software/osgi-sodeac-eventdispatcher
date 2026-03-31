@@ -22,35 +22,35 @@ public class ConfigurationPropertyBindingRegistry
         this.serviceContainerIndex = new HashMap<String, Set<ServiceContainer>>();
         this.lock = new ReentrantLock();
     }
-
+    
     private Map<String, Set<ControllerContainer>> controllerContainerIndex = null;
     private Map<String, Set<ServiceContainer>> serviceContainerIndex = null;
     private Lock lock = null;
-
+    
     public void register(final ControllerContainer controllerContainer)
     {
-        if(controllerContainer == null)
+        if (controllerContainer == null)
         {
             return;
         }
-
+        
         final List<ControllerFilterObjects> controllerFilterObjectsList = controllerContainer.getFilterObjectList();
-        if(controllerFilterObjectsList == null)
+        if (controllerFilterObjectsList == null)
         {
             return;
         }
-
+        
         this.lock.lock();
         try
         {
             for (final ControllerFilterObjects controllerFilterObjects : controllerFilterObjectsList)
             {
-                if((controllerFilterObjects.attributes != null) && (!controllerFilterObjects.attributes.isEmpty()))
+                if ((controllerFilterObjects.attributes != null) && (!controllerFilterObjects.attributes.isEmpty()))
                 {
                     for (final String attributeName : controllerFilterObjects.attributes)
                     {
                         Set<ControllerContainer> controllerContainerSet = this.controllerContainerIndex.get(attributeName);
-                        if(controllerContainerSet == null)
+                        if (controllerContainerSet == null)
                         {
                             controllerContainerSet = new HashSet<ControllerContainer>();
                             this.controllerContainerIndex.put(attributeName, controllerContainerSet);
@@ -65,19 +65,19 @@ public class ConfigurationPropertyBindingRegistry
             this.lock.unlock();
         }
     }
-
+    
     public Set<ControllerContainer> getControllerContainer(final String... attributes)
     {
-        if(attributes == null)
+        if (attributes == null)
         {
             return null;
         }
-
-        if(attributes.length == 0)
+        
+        if (attributes.length == 0)
         {
             return null;
         }
-
+        
         this.lock.lock();
         try
         {
@@ -85,11 +85,11 @@ public class ConfigurationPropertyBindingRegistry
             for (final String attribute : attributes)
             {
                 final Set<ControllerContainer> controllerContainerSet = this.controllerContainerIndex.get(attribute);
-                if(controllerContainerSet == null)
+                if (controllerContainerSet == null)
                 {
                     continue;
                 }
-                if(set == null)
+                if (set == null)
                 {
                     set = new HashSet<ControllerContainer>();
                 }
@@ -102,35 +102,35 @@ public class ConfigurationPropertyBindingRegistry
             this.lock.unlock();
         }
     }
-
+    
     public void unregister(final ControllerContainer controllerContainer)
     {
-        if(controllerContainer == null)
+        if (controllerContainer == null)
         {
             return;
         }
-
+        
         final List<ControllerFilterObjects> controllerFilterObjectsList = controllerContainer.getFilterObjectList();
-        if(controllerFilterObjectsList == null)
+        if (controllerFilterObjectsList == null)
         {
             return;
         }
-
+        
         LinkedList<String> removeList = null;
-
+        
         this.lock.lock();
         try
         {
-            if(this.controllerContainerIndex != null)
+            if (this.controllerContainerIndex != null)
             {
                 for (final Entry<String, Set<ControllerContainer>> controllerContainerSetEntry : this.controllerContainerIndex.entrySet())
                 {
-                    if(controllerContainerSetEntry.getValue().remove(controllerContainer))
+                    if (controllerContainerSetEntry.getValue().remove(controllerContainer))
                     {
-
-                        if(controllerContainerSetEntry.getValue().isEmpty())
+                        
+                        if (controllerContainerSetEntry.getValue().isEmpty())
                         {
-                            if(removeList == null)
+                            if (removeList == null)
                             {
                                 removeList = new LinkedList<String>();
                             }
@@ -138,8 +138,8 @@ public class ConfigurationPropertyBindingRegistry
                         }
                     }
                 }
-
-                if(removeList != null)
+                
+                if (removeList != null)
                 {
                     for (final String attribute : removeList)
                     {
@@ -153,31 +153,31 @@ public class ConfigurationPropertyBindingRegistry
             this.lock.unlock();
         }
     }
-
+    
     public void register(final ServiceContainer serviceContainer)
     {
-        if(serviceContainer == null)
+        if (serviceContainer == null)
         {
             return;
         }
-
+        
         final List<ServiceFilterObjects> serviceFilterObjectsList = serviceContainer.getFilterObjectList();
-        if(serviceFilterObjectsList == null)
+        if (serviceFilterObjectsList == null)
         {
             return;
         }
-
+        
         this.lock.lock();
         try
         {
             for (final ServiceFilterObjects serviceFilterObjects : serviceFilterObjectsList)
             {
-                if((serviceFilterObjects.attributes != null) && (!serviceFilterObjects.attributes.isEmpty()))
+                if ((serviceFilterObjects.attributes != null) && (!serviceFilterObjects.attributes.isEmpty()))
                 {
                     for (final String attributeName : serviceFilterObjects.attributes)
                     {
                         Set<ServiceContainer> serviceContainerSet = this.serviceContainerIndex.get(attributeName);
-                        if(serviceContainerSet == null)
+                        if (serviceContainerSet == null)
                         {
                             serviceContainerSet = new HashSet<ServiceContainer>();
                             this.serviceContainerIndex.put(attributeName, serviceContainerSet);
@@ -192,19 +192,19 @@ public class ConfigurationPropertyBindingRegistry
             this.lock.unlock();
         }
     }
-
+    
     public Set<ServiceContainer> getServiceContainer(final String... attributes)
     {
-        if(attributes == null)
+        if (attributes == null)
         {
             return null;
         }
-
-        if(attributes.length == 0)
+        
+        if (attributes.length == 0)
         {
             return null;
         }
-
+        
         this.lock.lock();
         try
         {
@@ -212,11 +212,11 @@ public class ConfigurationPropertyBindingRegistry
             for (final String attribute : attributes)
             {
                 final Set<ServiceContainer> serviceContainerSet = this.serviceContainerIndex.get(attribute);
-                if(serviceContainerSet == null)
+                if (serviceContainerSet == null)
                 {
                     continue;
                 }
-                if(set == null)
+                if (set == null)
                 {
                     set = new HashSet<ServiceContainer>();
                 }
@@ -229,35 +229,35 @@ public class ConfigurationPropertyBindingRegistry
             this.lock.unlock();
         }
     }
-
+    
     public void unregister(final ServiceContainer serviceContainer)
     {
-        if(serviceContainer == null)
+        if (serviceContainer == null)
         {
             return;
         }
-
+        
         final List<ServiceFilterObjects> serviceFilterObjectsList = serviceContainer.getFilterObjectList();
-        if(serviceFilterObjectsList == null)
+        if (serviceFilterObjectsList == null)
         {
             return;
         }
-
+        
         LinkedList<String> removeList = null;
-
+        
         this.lock.lock();
         try
         {
-            if(this.serviceContainerIndex != null)
+            if (this.serviceContainerIndex != null)
             {
                 for (final Entry<String, Set<ServiceContainer>> serviceContainerSetEntry : this.serviceContainerIndex.entrySet())
                 {
-                    if(serviceContainerSetEntry.getValue().remove(serviceContainer))
+                    if (serviceContainerSetEntry.getValue().remove(serviceContainer))
                     {
-
-                        if(serviceContainerSetEntry.getValue().isEmpty())
+                        
+                        if (serviceContainerSetEntry.getValue().isEmpty())
                         {
-                            if(removeList == null)
+                            if (removeList == null)
                             {
                                 removeList = new LinkedList<String>();
                             }
@@ -265,8 +265,8 @@ public class ConfigurationPropertyBindingRegistry
                         }
                     }
                 }
-
-                if(removeList != null)
+                
+                if (removeList != null)
                 {
                     for (final String attribute : removeList)
                     {
@@ -280,7 +280,7 @@ public class ConfigurationPropertyBindingRegistry
             this.lock.unlock();
         }
     }
-
+    
     public void clear()
     {
         this.lock.lock();
@@ -288,7 +288,7 @@ public class ConfigurationPropertyBindingRegistry
         {
             for (final Entry<String, Set<ControllerContainer>> controllerContainerSetEntry : this.controllerContainerIndex.entrySet())
             {
-                if(controllerContainerSetEntry.getValue() == null)
+                if (controllerContainerSetEntry.getValue() == null)
                 {
                     continue;
                 }
@@ -296,10 +296,10 @@ public class ConfigurationPropertyBindingRegistry
             }
             this.controllerContainerIndex.clear();
             this.controllerContainerIndex = null;
-
+            
             for (final Entry<String, Set<ServiceContainer>> serviceContainerSetEntry : this.serviceContainerIndex.entrySet())
             {
-                if(serviceContainerSetEntry.getValue() == null)
+                if (serviceContainerSetEntry.getValue() == null)
                 {
                     continue;
                 }

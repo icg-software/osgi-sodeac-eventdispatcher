@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2018, 2019 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2018, 2019 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.common.controller;
 
@@ -31,55 +28,49 @@ import org.sodeac.eventdispatcher.api.IOnQueueDetach;
 import org.sodeac.eventdispatcher.api.IQueue;
 import org.sodeac.eventdispatcher.api.IQueueController;
 
-@Component
-        (
-                name = "QueueFactoryController",
-                service = IQueueController.class,
-                configurationPid = QueueFactoryController.SERVICE_PID,
-                configurationPolicy = ConfigurationPolicy.REQUIRE
-        )
+@Component(name = "QueueFactoryController", service = IQueueController.class, configurationPid = QueueFactoryController.SERVICE_PID, configurationPolicy = ConfigurationPolicy.REQUIRE)
 
 public class QueueFactoryController implements IQueueController, IOnQueueAttach, IOnQueueDetach
 {
     public static final String SERVICE_PID = "org.sodeac.eventdispatcher.common.controller.queuefactory";
-
+    
     private volatile ComponentContext context = null;
     private volatile Map<String, ?> properties = null;
     private final List<IQueue> queues = new ArrayList<IQueue>();
     private final ReentrantLock lock = new ReentrantLock();
-
+    
     @ObjectClassDefinition(name = SERVICE_PID, description = "", factoryPid = QueueFactoryController.SERVICE_PID)
     interface Config
     {
         @AttributeDefinition(name = "dispatcher", description = "id of dispatcher (default:'default')", defaultValue = EventDispatcherConstants.DEFAULT_DISPATCHER_ID, type = AttributeType.STRING, required = true)
         String dispatcherid();
-
+        
         @AttributeDefinition(name = "queueid", description = "queueid of attached / created queue", type = AttributeType.STRING, required = true)
         String queueid();
-
+        
         @AttributeDefinition(name = "queuetype", description = "value for configuration property 'type'", type = AttributeType.STRING, required = true)
         String queuetype();
-
+        
         @AttributeDefinition(name = "name", description = "name of factory", type = AttributeType.STRING)
         String jmxname();
-
+        
         @AttributeDefinition(name = "category", description = "category of factory", type = AttributeType.STRING)
         String jmxcategory();
     }
-
+    
     @Activate
     public void activate(final ComponentContext context, final Map<String, ?> properties)
     {
         this.context = context;
         this.properties = properties;
-
-        if(this.properties == null)
+        
+        if (this.properties == null)
         {
             return;
         }
-
+        
         List<IQueue> queueCopy = null;
-
+        
         this.lock.lock();
         try
         {
@@ -89,7 +80,7 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
         {
             this.lock.unlock();
         }
-
+        
         for (final IQueue queue : queueCopy)
         {
             for (final Entry<String, ?> entry : this.properties.entrySet())
@@ -98,13 +89,13 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
             }
         }
     }
-
+    
     @Deactivate
     public void deactivate(final ComponentContext context)
     {
         this.context = null;
         this.properties = null;
-
+        
         this.lock.lock();
         try
         {
@@ -115,20 +106,20 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
             this.lock.unlock();
         }
     }
-
+    
     @SuppressWarnings("unchecked")
     @Modified
     public void modified(final Map<String, ?> properties)
     {
         this.properties = properties;
-
-        if(this.properties == null)
+        
+        if (this.properties == null)
         {
             return;
         }
-
+        
         List<IQueue> queueCopy = null;
-
+        
         this.lock.lock();
         try
         {
@@ -138,13 +129,13 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
         {
             this.lock.unlock();
         }
-
+        
         for (final IQueue queue : queueCopy)
         {
             queue.getConfigurationPropertyBlock().setPropertyEntrySet(((Map<String, Object>) this.properties).entrySet(), true);
         }
     }
-
+    
     @SuppressWarnings("unchecked")
     @Override
     public void onQueueAttach(final IQueue queue)
@@ -155,13 +146,13 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
             boolean found = false;
             for (final IQueue queueItem : this.queues)
             {
-                if(queueItem == queue)
+                if (queueItem == queue)
                 {
                     found = true;
                     break;
                 }
             }
-            if(!found)
+            if (!found)
             {
                 this.queues.add(queue);
             }
@@ -170,21 +161,22 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
         {
             this.lock.unlock();
         }
-
-        if(this.properties == null)
+        
+        if (this.properties == null)
         {
             return;
         }
         queue.getConfigurationPropertyBlock().setPropertyEntrySet(((Map<String, Object>) this.properties).entrySet(), true);
     }
-
+    
     @Override
     public void onQueueDetach(final IQueue queue)
     {
         this.lock.lock();
         try
         {
-            while (this.queues.remove(queue)) { }
+            while (this.queues.remove(queue))
+            {}
         }
         finally
         {

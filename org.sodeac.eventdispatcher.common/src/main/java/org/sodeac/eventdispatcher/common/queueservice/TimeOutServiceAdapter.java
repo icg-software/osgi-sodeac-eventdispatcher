@@ -14,40 +14,40 @@ public abstract class TimeOutServiceAdapter
         this.lastHeartBeat = System.currentTimeMillis();
         this.timeOut = timeOut;
     }
-
+    
     public TimeOutServiceAdapter(final long timeOut, TimeUnit unit)
     {
         super();
-        if(unit == null)
+        if (unit == null)
         {
             unit = TimeUnit.MILLISECONDS;
         }
         this.lastHeartBeat = System.currentTimeMillis();
         this.timeOut = unit.toMillis(timeOut);
     }
-
+    
     private long lastHeartBeat;
     private final long timeOut;
-
+    
     public long getLastHeartBeatTimeStamp()
     {
         return this.lastHeartBeat;
     }
-
+    
     public void heartBeat()
     {
         this.lastHeartBeat = System.currentTimeMillis();
     }
-
+    
     public long getTimeOutValue()
     {
         return this.timeOut;
     }
-
+    
     public long calculateNextTimeOutTimestamp()
     {
         return this.lastHeartBeat + this.timeOut;
     }
-
+    
     public abstract void onTimeout(IQueue queue, IPropertyBlock propertyBlock, ITaskControl taskControl);
 }

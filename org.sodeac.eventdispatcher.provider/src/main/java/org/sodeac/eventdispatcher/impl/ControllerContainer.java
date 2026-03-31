@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2017, 2019 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2017, 2019 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.impl;
 
@@ -41,17 +38,15 @@ import org.sodeac.xuri.ldapfilter.LDAPFilterDecodingHandler;
 
 public class ControllerContainer
 {
-    public ControllerContainer
-            (
-                    final EventDispatcherImpl dispatcher,
-                    final IQueueController queueController,
-                    final Map<String, ?> properties,
-                    final List<QueueComponentConfiguration.BoundedByQueueId> boundByIdList,
-                    final List<QueueComponentConfiguration.BoundedByQueueConfiguration> boundedByQueueConfigurationList,
-                    final List<QueueComponentConfiguration.SubscribeEvent> subscribeEventList,
-                    final List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList,
-                    final List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList
-            )
+    public ControllerContainer(
+        final EventDispatcherImpl dispatcher,
+        final IQueueController queueController,
+        final Map<String, ?> properties,
+        final List<QueueComponentConfiguration.BoundedByQueueId> boundByIdList,
+        final List<QueueComponentConfiguration.BoundedByQueueConfiguration> boundedByQueueConfigurationList,
+        final List<QueueComponentConfiguration.SubscribeEvent> subscribeEventList,
+        final List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList,
+        final List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList)
     {
         super();
         this.boundedByQueueConfigurationList = boundedByQueueConfigurationList;
@@ -65,7 +60,7 @@ public class ControllerContainer
         this.createFilterObjectList();
         this.detectControllerImplementions();
     }
-
+    
     private EventDispatcherImpl dispatcher = null;
     private volatile Map<String, ?> properties = null;
     private volatile IQueueController queueController = null;
@@ -74,12 +69,12 @@ public class ControllerContainer
     private List<QueueComponentConfiguration.SubscribeEvent> subscribeEventList = null;
     private List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> chainDispatcherRuleConfigurationList = null;
     private List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> runTaskOnQueuedInChainRuleConfigurationList = null;
-
+    
     private volatile boolean registered = false;
-
+    
     private volatile List<ControllerFilterObjects> filterObjectList;
     private volatile Set<String> filterAttributes;
-
+    
     private volatile boolean implementsIOnFireEvent = false;
     private volatile boolean implementsIOnTaskDone = false;
     private volatile boolean implementsIOnTaskError = false;
@@ -90,10 +85,10 @@ public class ControllerContainer
     private volatile boolean implementsIOnScheduleEvent = false;
     private volatile boolean implementsIOnScheduleEventList = false;
     private volatile boolean implementsIOnRemoveEvent = false;
-
+    
     public void detectControllerImplementions()
     {
-        if(this.queueController == null)
+        if (this.queueController == null)
         {
             this.implementsIOnFireEvent = false;
             this.implementsIOnTaskDone = false;
@@ -108,8 +103,8 @@ public class ControllerContainer
             this.implementsIOnTaskTimeout = false;
             return;
         }
-
-        if(this.queueController instanceof IFeatureConfigurableController)
+        
+        if (this.queueController instanceof IFeatureConfigurableController)
         {
             final IFeatureConfigurableController featureConfigurableController = (IFeatureConfigurableController) this.queueController;
             this.implementsIOnFireEvent = featureConfigurableController.implementsOnFiredEvent();
@@ -137,49 +132,49 @@ public class ControllerContainer
             this.implementsIOnRemoveEvent = this.queueController instanceof IOnRemovedEvent;
         }
     }
-
+    
     private void createFilterObjectList()
     {
         final List<ControllerFilterObjects> list = new ArrayList<ControllerFilterObjects>();
-        if(this.boundedByQueueConfigurationList != null)
+        if (this.boundedByQueueConfigurationList != null)
         {
             for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByQueueConfiguration : this.boundedByQueueConfigurationList)
             {
-                if(boundedByQueueConfiguration.getLdapFilter() == null)
+                if (boundedByQueueConfiguration.getLdapFilter() == null)
                 {
                     continue;
                 }
-                if(boundedByQueueConfiguration.getLdapFilter().isEmpty())
+                if (boundedByQueueConfiguration.getLdapFilter().isEmpty())
                 {
                     continue;
                 }
                 final ControllerFilterObjects controllerFilterObjects = new ControllerFilterObjects();
                 controllerFilterObjects.bound = boundedByQueueConfiguration;
                 controllerFilterObjects.filterExpression = boundedByQueueConfiguration.getLdapFilter();
-
+                
                 try
                 {
                     controllerFilterObjects.filter = FrameworkUtil.createFilter(controllerFilterObjects.filterExpression);
-
+                    
                     final LinkedList<IFilterItem> discoverLDAPItem = new LinkedList<IFilterItem>();
                     IFilterItem filter = LDAPFilterDecodingHandler.getInstance().decodeFromString(controllerFilterObjects.filterExpression);
-
+                    
                     discoverLDAPItem.addLast(filter);
-
+                    
                     while (!discoverLDAPItem.isEmpty())
                     {
                         filter = discoverLDAPItem.removeFirst();
-
-                        if(filter instanceof Attribute)
+                        
+                        if (filter instanceof Attribute)
                         {
                             controllerFilterObjects.attributes.add(((Attribute) filter).getName());
                         }
-                        else if(filter instanceof AttributeLinker)
+                        else if (filter instanceof AttributeLinker)
                         {
                             discoverLDAPItem.addAll(((AttributeLinker) filter).getLinkedItemList());
                         }
                     }
-
+                    
                     list.add(controllerFilterObjects);
                 }
                 catch (final Exception e)
@@ -192,7 +187,7 @@ public class ControllerContainer
         this.filterAttributes = new HashSet<String>();
         for (final ControllerFilterObjects controllerFilterObjects : this.filterObjectList)
         {
-            if(controllerFilterObjects.attributes != null)
+            if (controllerFilterObjects.attributes != null)
             {
                 for (final String attribute : controllerFilterObjects.attributes)
                 {
@@ -201,87 +196,87 @@ public class ControllerContainer
             }
         }
     }
-
+    
     public Map<String, ?> getProperties()
     {
         return this.properties;
     }
-
+    
     public IQueueController getQueueController()
     {
         return this.queueController;
     }
-
+    
     public boolean isRegistered()
     {
         return this.registered;
     }
-
+    
     public void setRegistered(final boolean registered)
     {
         this.registered = registered;
     }
-
+    
     public List<QueueComponentConfiguration.BoundedByQueueConfiguration> getBoundedByQueueConfigurationList()
     {
         return this.boundedByQueueConfigurationList;
     }
-
+    
     public List<QueueComponentConfiguration.BoundedByQueueId> getBoundByIdList()
     {
         return this.boundByIdList;
     }
-
+    
     public List<QueueComponentConfiguration.SubscribeEvent> getSubscribeEventList()
     {
         return this.subscribeEventList;
     }
-
+    
     public List<ControllerFilterObjects> getFilterObjectList()
     {
         return this.filterObjectList;
     }
-
+    
     public Set<String> getFilterAttributeSet()
     {
         return this.filterAttributes;
     }
-
+    
     public boolean isDisableQueueMetrics()
     {
         int countPreferMetrics = 0;
         int countPreferNoMetrics = 0;
-        if(this.boundByIdList != null)
+        if (this.boundByIdList != null)
         {
             for (final QueueComponentConfiguration.BoundedByQueueId boundedById : this.boundByIdList)
             {
-                if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
+                if (boundedById.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
                 {
                     return false;
                 }
-                if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
+                if (boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
                 {
                     countPreferMetrics++;
                 }
-                else if(boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
+                else if (boundedById.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
                 {
                     countPreferNoMetrics++;
                 }
             }
         }
-        if(this.boundedByQueueConfigurationList != null)
+        if (this.boundedByQueueConfigurationList != null)
         {
             for (final QueueComponentConfiguration.BoundedByQueueConfiguration boundedByConfiguration : this.boundedByQueueConfigurationList)
             {
-                if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
+                if (boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.RequireMetrics)
                 {
                     return false;
                 }
-                if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
+                if (boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferMetrics)
                 {
                     countPreferMetrics++;
                 }
-                else if(boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
+                else if (boundedByConfiguration.getQueueMetricsRequirement() == MetricsRequirement.PreferNoMetrics)
                 {
                     countPreferNoMetrics++;
                 }
@@ -289,7 +284,7 @@ public class ControllerContainer
         }
         return countPreferNoMetrics > countPreferMetrics;
     }
-
+    
     public void clean()
     {
         this.dispatcher = null;
@@ -301,7 +296,7 @@ public class ControllerContainer
         this.filterObjectList = null;
         this.filterAttributes = null;
     }
-
+    
     public class ControllerFilterObjects
     {
         QueueComponentConfiguration.BoundedByQueueConfiguration bound = null;
@@ -309,65 +304,65 @@ public class ControllerContainer
         Filter filter = null;
         Set<String> attributes = new HashSet<String>();
     }
-
+    
     public boolean isImplementingIOnFireEvent()
     {
         return this.implementsIOnFireEvent;
     }
-
+    
     public boolean isImplementingIOnTaskDone()
     {
         return this.implementsIOnTaskDone;
     }
-
+    
     public boolean isImplementingIOnTaskError()
     {
         return this.implementsIOnTaskError;
     }
-
+    
     public boolean isImplementingIOnQueueAttach()
     {
         return this.implementsIOnQueueAttach;
     }
-
+    
     public boolean isImplementingIOnQueueDetach()
     {
         return this.implementsIOnQueueDetach;
     }
-
+    
     public boolean isImplementingIOnQueueSignal()
     {
         return this.implementsIOnQueueSignal;
     }
-
+    
     public boolean isImplementingIOnScheduleEvent()
     {
         return this.implementsIOnScheduleEvent;
     }
-
+    
     public boolean isImplementingIOnScheduleEventList()
     {
         return this.implementsIOnScheduleEventList;
     }
-
+    
     public boolean isImplementingIOnRemoveEvent()
     {
         return this.implementsIOnRemoveEvent;
     }
-
+    
     public boolean isImplementingIOnTaskTimeout()
     {
         return this.implementsIOnTaskTimeout;
     }
-
+    
     public List<QueueComponentConfiguration.ChainDispatcherRuleConfiguration> getChainDispatcherRuleConfigurationList()
     {
         return this.chainDispatcherRuleConfigurationList;
     }
-
+    
     public List<QueueComponentConfiguration.RunTaskOnTriggerRuleConfiguration> getRunTaskOnQueuedInChainRuleConfigurationList()
     {
         return this.runTaskOnQueuedInChainRuleConfigurationList;
     }
-
+    
 }
