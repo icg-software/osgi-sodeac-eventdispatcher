@@ -104,9 +104,8 @@ public class ControllerContainer
             return;
         }
         
-        if (this.queueController instanceof IFeatureConfigurableController)
+        if (this.queueController instanceof final IFeatureConfigurableController featureConfigurableController)
         {
-            final IFeatureConfigurableController featureConfigurableController = (IFeatureConfigurableController) this.queueController;
             this.implementsIOnFireEvent = featureConfigurableController.implementsOnFiredEvent();
             this.implementsIOnTaskDone = featureConfigurableController.implementsOnTaskDone();
             this.implementsIOnTaskError = featureConfigurableController.implementsOnTaskError();

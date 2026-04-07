@@ -105,17 +105,8 @@ public class TimerImpl implements ITimer, IExtensibleTimer
         return this.timer.getFifteenMinuteRate();
     }
     
-    private static final class Context implements ITimer.Context
+    private record Context(Timer.Context ctx, TimerImpl timer) implements ITimer.Context
     {
-        private final Timer.Context ctx;
-        private final TimerImpl timer;
-        
-        private Context(final Timer.Context ctx, final TimerImpl timer)
-        {
-            super();
-            this.ctx = ctx;
-            this.timer = timer;
-        }
         
         @Override
         public void close() throws IOException
