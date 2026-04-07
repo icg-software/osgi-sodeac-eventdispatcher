@@ -56,6 +56,7 @@ public class ScopeSingleSyncCallServiceAdapter<T>
         return this.exchanger.exchange(
             null,
             (timeout < 1L) ? this.defaultTimeout : timeout,
-            ((timeout < 1L) || (unit == null)) ? this.defaultUnit : unit);
+            ((timeout < 1L) || (unit == null)) ? this.defaultUnit : unit
+        );
     }
 }

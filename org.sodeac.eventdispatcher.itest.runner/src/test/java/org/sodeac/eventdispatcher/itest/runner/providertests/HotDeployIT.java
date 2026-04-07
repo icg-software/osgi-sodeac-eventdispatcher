@@ -46,7 +46,7 @@ public class HotDeployIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()

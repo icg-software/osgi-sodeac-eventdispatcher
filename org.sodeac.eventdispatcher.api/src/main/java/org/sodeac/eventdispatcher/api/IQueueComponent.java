@@ -13,4 +13,4 @@ package org.sodeac.eventdispatcher.api;
  * @author Sebastian Palarus *
  */
 public interface IQueueComponent
-{}
+{ }

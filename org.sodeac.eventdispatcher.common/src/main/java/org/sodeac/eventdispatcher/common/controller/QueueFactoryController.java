@@ -176,7 +176,7 @@ public class QueueFactoryController implements IQueueController, IOnQueueAttach,
         try
         {
             while (this.queues.remove(queue))
-            {}
+            { }
         }
         finally
         {

@@ -36,7 +36,8 @@ import org.sodeac.eventdispatcher.common.CommonEventDispatcherHelper;
 
 @Component(name = "DirectoryWatcherManagementController", service = IQueueController.class, property = {
     EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER + "=" + "(" + DirectoryWatcherConfigurationAdapter.ADAPTER_CLASS + "=*)",
-})
+}
+)
 public class DirectoryWatcherManagementController implements IQueueController, IOnQueueAttach, IOnQueueDetach, IOnQueueSignal, IDescriptionProvider, IStateInfoProvider
 {
     private volatile ComponentContext context = null;
@@ -187,7 +188,8 @@ public class DirectoryWatcherManagementController implements IQueueController, I
                     null,
                     configurationProperties,
                     null,
-                    false, false);
+                    false, false
+                );
                 
                 this.registeredServiceController.put(watcherConfiguration.getId(), watcherConfiguration.getVersion());
             }

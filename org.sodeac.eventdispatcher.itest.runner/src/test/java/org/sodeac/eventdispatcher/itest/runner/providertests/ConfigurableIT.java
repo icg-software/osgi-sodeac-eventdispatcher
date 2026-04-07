@@ -46,7 +46,7 @@ public class ConfigurableIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()
@@ -114,8 +114,9 @@ public class ConfigurableIT extends AbstractIT
         }
         
         queue.queueEvents(Arrays.asList(new Event("event1", new HashMap<String, Object>()),
-            new Event("event2", new HashMap<String, Object>()),
-            new Event("event3", new HashMap<String, Object>())));
+                                        new Event("event2", new HashMap<String, Object>()),
+                                        new Event("event3", new HashMap<String, Object>())
+        ));
         
         snapNull = queue.getEventSnapshot(null);
         try

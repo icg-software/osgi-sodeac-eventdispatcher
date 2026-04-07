@@ -250,11 +250,11 @@ public class TaskControlImpl implements ITaskControl
             final ExecutionTimestampSource executionTimestampSource = setTimestampRequest.getTaskControl().getExecutionTimestampSource();
             
             return // (| ....)
-            (executionTimeStamp < old) || // earlier execution is requested
+                (executionTimeStamp < old) || // earlier execution is requested
                 (old < System.currentTimeMillis()) || // last request in past
                 (executionTimestampSource == ITaskControl.ExecutionTimestampSource.SCHEDULE) || // last request from schedule
                 (executionTimestampSource == ITaskControl.ExecutionTimestampSource.RESCHEDULE) // or reschedule
-            ;
+                ;
             
             /*
              * => ignore if current execution plan requires earlier execution in the future
@@ -308,8 +308,8 @@ public class TaskControlImpl implements ITaskControl
             final ExecutionTimestampSource executionTimestampSource = setTimestampRequest.getTaskControl().getExecutionTimestampSource();
             
             return !((old > System.currentTimeMillis()) &&
-                (executionTimestampSource == ITaskControl.ExecutionTimestampSource.RESCHEDULE) &&
-                (executionTimeStamp > 0));
+                     (executionTimestampSource == ITaskControl.ExecutionTimestampSource.RESCHEDULE) &&
+                     (executionTimeStamp > 0));
             
             /*
              * => ignore if current execution plan is in the future and was requested by

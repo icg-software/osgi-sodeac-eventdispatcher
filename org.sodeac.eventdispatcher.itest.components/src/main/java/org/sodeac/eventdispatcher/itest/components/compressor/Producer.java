@@ -49,7 +49,8 @@ public class Producer implements EventHandler
                     }
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
             }
         }
     }

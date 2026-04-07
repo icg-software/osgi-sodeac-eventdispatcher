@@ -55,7 +55,7 @@ public abstract class AbstractIT
         }
         
         throw new IllegalStateException("Bundle jar not found for artifactId=%s, version=%s, baseDir=%s"
-            .formatted(artifactId, version, PathUtils.getBaseDir()));
+                                            .formatted(artifactId, version, PathUtils.getBaseDir()));
     }
     
     public static String getBundleStateName(final int state)
@@ -118,7 +118,8 @@ public abstract class AbstractIT
             editConfigurationFileExtend(
                 "etc/org.ops4j.pax.url.mvn.cfg",
                 "org.ops4j.pax.url.mvn.repositories",
-                ", https://oss.sonatype.org/content/repositories/snapshots@id=sonatype.snapshots.deploy@snapshots@noreleases"),
+                ", https://oss.sonatype.org/content/repositories/snapshots@id=sonatype.snapshots.deploy@snapshots@noreleases"
+            ),
             // repositories(repository("https://oss.sonatype.org/content/repositories/snapshots@id=sonatype.snapshots.deploy").allowSnapshots().disableReleases()),
             keepRuntimeFolder(),
             cleanCaches(true),
@@ -157,7 +158,8 @@ public abstract class AbstractIT
                 Thread.sleep(108);
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
     }
     

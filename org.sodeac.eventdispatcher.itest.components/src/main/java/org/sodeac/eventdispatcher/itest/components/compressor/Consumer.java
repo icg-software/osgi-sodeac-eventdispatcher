@@ -17,7 +17,8 @@ import org.sodeac.eventdispatcher.itest.components.TracingObject;
 @Component(immediate = true, service = EventHandler.class, property = {
     EventConstants.EVENT_TOPIC + "=" + CompressorStatics.TOPIC_PUBLISH_TRACING_OBJECT,
     EventConstants.EVENT_TOPIC + "=" + CompressorStatics.TOPIC_COMPRESSED_EVENT
-})
+}
+)
 public class Consumer implements EventHandler
 {
     

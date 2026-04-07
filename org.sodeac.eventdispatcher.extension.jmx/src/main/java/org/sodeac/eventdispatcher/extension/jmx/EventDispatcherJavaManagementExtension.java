@@ -293,7 +293,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
     
     @Override
     public void updateCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
-    {}
+    { }
     
     @Override
     public void unregisterCounter(final IExtensibleEventDispatcher dispatcher, final IExtensibleCounter counter)
@@ -341,7 +341,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
     
     @Override
     public void updateMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
-    {}
+    { }
     
     @Override
     public void unregisterMeter(final IExtensibleEventDispatcher dispatcher, final IExtensibleMeter meter)
@@ -389,7 +389,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
     
     @Override
     public void updateHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
-    {}
+    { }
     
     @Override
     public void unregisterHistogram(final IExtensibleEventDispatcher dispatcher, final IExtensibleHistogram histogram)
@@ -437,7 +437,7 @@ public class EventDispatcherJavaManagementExtension implements IEventDispatcherE
     
     @Override
     public void updateTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)
-    {}
+    { }
     
     @Override
     public void unregisterTimer(final IExtensibleEventDispatcher dispatcher, final IExtensibleTimer timer)

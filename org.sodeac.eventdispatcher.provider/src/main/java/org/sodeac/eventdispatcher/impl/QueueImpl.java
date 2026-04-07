@@ -154,58 +154,64 @@ public class QueueImpl implements IQueue, IExtensibleQueue
         }
         
         this.metrics.registerGauge(new IGauge<Long>()
-        {
-            @Override
-            public Long getValue()
-            {
-                return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_LAST_SEND_EVENT);
-            }
-        }, IMetrics.GAUGE_LAST_SEND_EVENT);
+                                   {
+                                       @Override
+                                       public Long getValue()
+                                       {
+                                           return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_LAST_SEND_EVENT);
+                                       }
+                                   }, IMetrics.GAUGE_LAST_SEND_EVENT
+        );
         
         this.metrics.registerGauge(new IGauge<Long>()
-        {
-            @Override
-            public Long getValue()
-            {
-                return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_LAST_POST_EVENT);
-            }
-        }, IMetrics.GAUGE_LAST_POST_EVENT);
+                                   {
+                                       @Override
+                                       public Long getValue()
+                                       {
+                                           return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_LAST_POST_EVENT);
+                                       }
+                                   }, IMetrics.GAUGE_LAST_POST_EVENT
+        );
         
         this.metrics.registerGauge(new IGauge<Long>()
-        {
-            @Override
-            public Long getValue()
-            {
-                return QueueImpl.this.eventQueue.getNodeSize();
-            }
-        }, IMetrics.GAUGE_SIZE_EVENTQUEUE);
+                                   {
+                                       @Override
+                                       public Long getValue()
+                                       {
+                                           return QueueImpl.this.eventQueue.getNodeSize();
+                                       }
+                                   }, IMetrics.GAUGE_SIZE_EVENTQUEUE
+        );
         
         this.metrics.registerGauge(new IGauge<Long>()
-        {
-            @Override
-            public Long getValue()
-            {
-                return QueueImpl.this.newEventQueue.getNodeSize();
-            }
-        }, IMetrics.GAUGE_SIZE_NEW_EVENTQUEUE);
+                                   {
+                                       @Override
+                                       public Long getValue()
+                                       {
+                                           return QueueImpl.this.newEventQueue.getNodeSize();
+                                       }
+                                   }, IMetrics.GAUGE_SIZE_NEW_EVENTQUEUE
+        );
         
         this.metrics.registerGauge(new IGauge<Long>()
-        {
-            @Override
-            public Long getValue()
-            {
-                return QueueImpl.this.removedEventQueue.getNodeSize();
-            }
-        }, IMetrics.GAUGE_SIZE_REMOVED_EVENTQUEUE);
+                                   {
+                                       @Override
+                                       public Long getValue()
+                                       {
+                                           return QueueImpl.this.removedEventQueue.getNodeSize();
+                                       }
+                                   }, IMetrics.GAUGE_SIZE_REMOVED_EVENTQUEUE
+        );
         
         this.metrics.registerGauge(new IGauge<Long>()
-        {
-            @Override
-            public Long getValue()
-            {
-                return QueueImpl.this.fireEventQueue.getNodeSize();
-            }
-        }, IMetrics.GAUGE_SIZE_FIRE_EVENTQUEUE);
+                                   {
+                                       @Override
+                                       public Long getValue()
+                                       {
+                                           return QueueImpl.this.fireEventQueue.getNodeSize();
+                                       }
+                                   }, IMetrics.GAUGE_SIZE_FIRE_EVENTQUEUE
+        );
         
         this.queueConfigurationModifyListener = new QueueConfigurationModifyListener(this);
         this.configurationPropertyBlock.addModifyListener(this.queueConfigurationModifyListener);
@@ -780,7 +786,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
             
             while (this.controllerList.remove(unlinkFromQueue))
-            {}
+            { }
             this.controllerIndex.remove(unlinkFromQueue);
             this.controllerListCopy = null;
             
@@ -1151,7 +1157,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                 return false;
             }
             while (this.serviceList.remove(toDelete))
-            {}
+            { }
             this.serviceIndex.remove(serviceContainer);
             this.serviceListCopy = null;
             
@@ -1595,44 +1601,48 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             if (taskContainer.isNamedTask())
             {
                 metric.registerGauge(new IGauge<Long>()
-                {
-                    
-                    @Override
-                    public Long getValue()
-                    {
-                        return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_CREATED);
-                    }
-                }, IMetrics.GAUGE_TASK_CREATED);
+                                     {
+                                         
+                                         @Override
+                                         public Long getValue()
+                                         {
+                                             return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_CREATED);
+                                         }
+                                     }, IMetrics.GAUGE_TASK_CREATED
+                );
                 
                 metric.registerGauge(new IGauge<Long>()
-                {
-                    
-                    @Override
-                    public Long getValue()
-                    {
-                        return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_FINISHED_TIMESTAMP);
-                    }
-                }, IMetrics.GAUGE_TASK_FINISHED);
+                                     {
+                                         
+                                         @Override
+                                         public Long getValue()
+                                         {
+                                             return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_FINISHED_TIMESTAMP);
+                                         }
+                                     }, IMetrics.GAUGE_TASK_FINISHED
+                );
                 
                 metric.registerGauge(new IGauge<Long>()
-                {
-                    
-                    @Override
-                    public Long getValue()
-                    {
-                        return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_STARTED_TIMESTAMP);
-                    }
-                }, IMetrics.GAUGE_TASK_STARTED);
+                                     {
+                                         
+                                         @Override
+                                         public Long getValue()
+                                         {
+                                             return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_STARTED_TIMESTAMP);
+                                         }
+                                     }, IMetrics.GAUGE_TASK_STARTED
+                );
                 
                 metric.registerGauge(new IGauge<Long>()
-                {
-                    
-                    @Override
-                    public Long getValue()
-                    {
-                        return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT);
-                    }
-                }, IMetrics.GAUGE_TASK_LAST_HEARTBEAT);
+                                     {
+                                         
+                                         @Override
+                                         public Long getValue()
+                                         {
+                                             return (Long) qualityValues.getProperty(IMetrics.QUALITY_VALUE_LAST_HEARTBEAT);
+                                         }
+                                     }, IMetrics.GAUGE_TASK_LAST_HEARTBEAT
+                );
             }
         }
         finally
@@ -1937,7 +1947,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     
     @Override
     @SuppressWarnings(
-    { "rawtypes", "unchecked" })
+        { "rawtypes", "unchecked" }
+    )
     public Snapshot<IQueuedEvent> getEventSnapshot(final String chainName)
     {
         if (this.disposed)
@@ -1956,7 +1967,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
     
     @Override
     @SuppressWarnings(
-    { "rawtypes", "unchecked" })
+        { "rawtypes", "unchecked" }
+    )
     public Snapshot<IQueuedEvent> getEventSnapshotPoll(final String chainName)
     {
         if (this.disposed)
@@ -2366,7 +2378,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         try
         {
@@ -2374,7 +2387,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             this.disabledRules = null;
         }
         catch (final Exception e)
-        {}
+        {
+        }
         try
         {
             if (this.metrics != null)
@@ -2383,7 +2397,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         try
         {
@@ -2492,7 +2507,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
             this.queueScopeIndex.remove(scope.getScopeId());
             while (this.queueScopeList.remove(scope))
-            {}
+            { }
             this.queueScopeListCopy = Collections.unmodifiableList(new ArrayList<IQueueChildScope>(this.queueScopeList));
         }
         finally
@@ -2616,7 +2631,8 @@ public class QueueImpl implements IQueue, IExtensibleQueue
                     timerContext.stop();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
             }
             
             if (this.registrationTypes.onFireEvents)
@@ -3223,7 +3239,7 @@ public class QueueImpl implements IQueue, IExtensibleQueue
             }
             
             while (this.consumeEventHandlerList.remove(consumeEventHandler))
-            {}
+            { }
         }
         finally
         {

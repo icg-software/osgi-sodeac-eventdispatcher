@@ -12,11 +12,11 @@ import java.util.List;
 public class DummyQueueEventResult extends QueueEventResultImpl
 {
     public DummyQueueEventResult()
-    {}
+    { }
     
     @Override
     public void markQueued()
-    {}
+    { }
     
     @Override
     public boolean isQeueued()
@@ -26,7 +26,7 @@ public class DummyQueueEventResult extends QueueEventResultImpl
     
     @Override
     public void addError(final Throwable throwable)
-    {}
+    { }
     
     @Override
     public boolean hasErrors()
@@ -48,7 +48,7 @@ public class DummyQueueEventResult extends QueueEventResultImpl
     
     @Override
     public void setDetailResultObject(final Object detailResultObject)
-    {}
+    { }
     
     @Override
     public List<Object> getDetailResultObjectList()
@@ -64,14 +64,14 @@ public class DummyQueueEventResult extends QueueEventResultImpl
     
     @Override
     public void addDetailResultObjectList(final Object detailResultObject)
-    {}
+    { }
     
     @Override
     protected void waitForProcessingIsFinished()
-    {}
+    { }
     
     @Override
     protected void processPhaseIsFinished()
-    {}
+    { }
     
 }

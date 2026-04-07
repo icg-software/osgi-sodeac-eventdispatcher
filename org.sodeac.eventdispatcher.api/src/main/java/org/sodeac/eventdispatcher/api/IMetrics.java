@@ -64,6 +64,7 @@ public interface IMetrics
      * Quality-values acts as database for gauges.
      *
      * @param key the key whose associated quality-value is to be returned
+     *
      * @return the quality with specified key, or null if property does not exists
      */
     Object getQualityValue(String key);
@@ -74,6 +75,7 @@ public interface IMetrics
      *
      * @param key   key with which the specified quality is to be associated
      * @param value quality to be associated with the specified key
+     *
      * @return previews quality-value registered with {@code key}, or null
      */
     Object setQualityValue(String key, Object value);
@@ -82,8 +84,9 @@ public interface IMetrics
      * remove quality-value with associated {@code key}
      *
      * @param key key the key whose associated quality-value is to be removed
+     *
      * @return the removed quality-value with specified key, or null if
-     *         quality-value does not exists
+     * quality-value does not exists
      */
     Object removeQualityValue(String key);
     
@@ -93,8 +96,9 @@ public interface IMetrics
      *
      * @param type  the type of {@link IGauge}
      * @param names registration names of {@link IGauge}
+     *
      * @return {@link IGauge} with type {@code type} registered under {@code names},
-     *         or null
+     * or null
      */
     <T> IGauge<T> getGauge(Class<T> type, String... names);
     
@@ -103,6 +107,7 @@ public interface IMetrics
      *
      * @param gauge implementation of {@link IGauge} to register
      * @param names registration names
+     *
      * @return registered {@link IGauge}
      */
     IGauge<?> registerGauge(IGauge<?> gauge, String... names);
@@ -113,6 +118,7 @@ public interface IMetrics
      * returns
      *
      * @param names registration names of {@link IMeter}
+     *
      * @return {@link IMeter} registered under {@code names}
      */
     IMeter meter(String... names);
@@ -123,6 +129,7 @@ public interface IMetrics
      * returns
      *
      * @param names registration names of {@link ITimer}
+     *
      * @return {@link ITimer} registered under {@code names}
      */
     ITimer timer(String... names);
@@ -133,6 +140,7 @@ public interface IMetrics
      * registered before returns
      *
      * @param names registration names of {@link ICounter}
+     *
      * @return {@link ICounter} registered under {@code names}
      */
     ICounter counter(String... names);
@@ -143,6 +151,7 @@ public interface IMetrics
      * registered before returns
      *
      * @param names registration names of {@link IHistogram}
+     *
      * @return {@link IHistogram} registered under {@code names}
      */
     IHistogram histogram(String... names);
@@ -155,6 +164,7 @@ public interface IMetrics
      * @param taskId       id of task or null
      * @param postfix      Counter/Gauge/Histogram/Meter/Timer
      * @param names        registration name of metric object
+     *
      * @return common metric key
      */
     static String metricName(final String dispatcherId, final String queueId, final String taskId, final String postfix, final String... names)

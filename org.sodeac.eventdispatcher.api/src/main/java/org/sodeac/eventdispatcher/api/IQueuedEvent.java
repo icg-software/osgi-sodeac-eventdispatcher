@@ -39,6 +39,7 @@ public interface IQueuedEvent
      *
      * @param key   property key
      * @param value property value
+     *
      * @return overwritten property or null
      */
     Object setProperty(String key, Object value);
@@ -47,8 +48,9 @@ public interface IQueuedEvent
      * get property for {@link IQueuedEvent} registered with {@code key}
      *
      * @param key property key
+     *
      * @return property for {@link IQueuedEvent} registered with {@code key} or
-     *         null, if absent
+     * null, if absent
      */
     Object getProperty(String key);
     
@@ -84,6 +86,7 @@ public interface IQueuedEvent
      * get registered adapter
      *
      * @param adapterClass type of adapter
+     *
      * @return registered adapter with specified adapterClass
      */
     @SuppressWarnings("unchecked")

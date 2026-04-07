@@ -19,7 +19,8 @@ import org.sodeac.eventdispatcher.api.ITaskControl;
     EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER + "=" + "(org.sodeac.eventdispatcher.common.queueservice.TimeOutServiceAdapter=*)",
     EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL + "= 108000",
     EventDispatcherConstants.PROPERTY_SERVICE_ID + "=" + TimeOutService.SERVICE_ID
-})
+}
+)
 public class TimeOutService implements IQueueService
 {
     

@@ -18,7 +18,8 @@ import org.sodeac.eventdispatcher.api.IQueueTaskContext;
     EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER + "=" + "(org.sodeac.eventdispatcher.common.queueservice.ScopeSingleSyncCallServiceAdapter=*)",
     EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL + "= 108000",
     EventDispatcherConstants.PROPERTY_SERVICE_ID + "=" + ScopeSingleSyncCallService.SERVICE_ID
-})
+}
+)
 public class ScopeSingleSyncCallService implements IQueueService
 {
     public static final String SERVICE_ID = "org.sodeac.eventdispatcher.common.queueservice.scopesinglecall";
@@ -47,7 +48,8 @@ public class ScopeSingleSyncCallService implements IQueueService
                 ((IQueueChildScope) queue).dispose();
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
         
     }

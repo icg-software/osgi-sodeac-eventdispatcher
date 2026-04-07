@@ -69,7 +69,8 @@ public class MetricContainer
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().counterObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     this.extension.log(LogService.LOG_ERROR, "clean counter", e);
@@ -84,7 +85,8 @@ public class MetricContainer
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().meterObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     this.extension.log(LogService.LOG_ERROR, "clean meter", e);
@@ -99,7 +101,8 @@ public class MetricContainer
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().histogramObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     this.extension.log(LogService.LOG_ERROR, "clean histogram", e);
@@ -114,7 +117,8 @@ public class MetricContainer
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().timerObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     this.extension.log(LogService.LOG_ERROR, "clean timer", e);
@@ -129,7 +133,8 @@ public class MetricContainer
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().gaugeObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     this.extension.log(LogService.LOG_ERROR, "clean gauge", e);
@@ -179,7 +184,8 @@ public class MetricContainer
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
                         catch (final Exception ie)
-                        {}
+                        {
+                        }
                         try
                         {
                             counterBean = new Counter(objectName, counter);
@@ -230,7 +236,8 @@ public class MetricContainer
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(counterBean.counterObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         this.extension.log(LogService.LOG_ERROR, "unregister counter", e);
@@ -280,7 +287,8 @@ public class MetricContainer
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
                         catch (final Exception ie)
-                        {}
+                        {
+                        }
                         try
                         {
                             meterBean = new Meter(objectName, meter);
@@ -331,7 +339,8 @@ public class MetricContainer
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(meterBean.meterObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         this.extension.log(LogService.LOG_ERROR, "unregister meter", e);
@@ -381,7 +390,8 @@ public class MetricContainer
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
                         catch (final Exception ie)
-                        {}
+                        {
+                        }
                         try
                         {
                             histogramBean = new Histogram(objectName, histogram);
@@ -432,7 +442,8 @@ public class MetricContainer
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(histogramBean.histogramObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         this.extension.log(LogService.LOG_ERROR, "unregister histogram", e);
@@ -482,7 +493,8 @@ public class MetricContainer
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
                         catch (final Exception ie)
-                        {}
+                        {
+                        }
                         try
                         {
                             timerBean = new Timer(objectName, timer);
@@ -533,7 +545,8 @@ public class MetricContainer
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(timerBean.timerObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         this.extension.log(LogService.LOG_ERROR, "unregister timer", e);
@@ -583,7 +596,8 @@ public class MetricContainer
                             ManagementFactory.getPlatformMBeanServer().unregisterMBean(objectName);
                         }
                         catch (final Exception ie)
-                        {}
+                        {
+                        }
                         try
                         {
                             gaugeBean = new Gauge(objectName, gauge);
@@ -634,7 +648,8 @@ public class MetricContainer
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(gaugeBean.gaugeObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         this.extension.log(LogService.LOG_ERROR, "unregister gauge", e);

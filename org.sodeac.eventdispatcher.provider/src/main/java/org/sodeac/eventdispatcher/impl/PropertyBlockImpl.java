@@ -529,7 +529,8 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                     // TODO doit in future -- this.modifyListenerListCopy.clear();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
             }
             this.modifyListenerListCopy = null;
         }
@@ -551,7 +552,7 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
             }
             
             while (this.modifyListenerList.remove(listener))
-            {}
+            { }
             
             this.modifyListenerList = new ArrayList<IPropertyBlockModifyListener>(this.modifyListenerList);
             
@@ -563,7 +564,8 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                     // TODO doit in future -- this.modifyListenerListCopy.clear();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
             }
             this.modifyListenerListCopy = null;
         }
@@ -589,7 +591,8 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                     }
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
                 this.modifyListenerList = null;
             }
             this.modifyListenerListCopy = null;
@@ -601,7 +604,8 @@ public class PropertyBlockImpl implements IPropertyBlock, IExtensiblePropertyBlo
                     this.properties.clear();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
                 this.properties = null;
             }
             this.propertiesCopy = null;

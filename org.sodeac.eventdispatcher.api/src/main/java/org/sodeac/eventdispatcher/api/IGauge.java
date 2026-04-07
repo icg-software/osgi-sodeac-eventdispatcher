@@ -11,10 +11,11 @@ package org.sodeac.eventdispatcher.api;
  * Wrapper for io.dropwizard.metrics.Gauge
  *
  * @param <T> the type of the metric's value
+ *
  * @author Sebastian Palarus
  * @see <a href=
- *      "http://metrics.dropwizard.io/3.2.3/manual/core.html#gauges">Coda Hale
- *      Metrics</a>
+ * "http://metrics.dropwizard.io/3.2.3/manual/core.html#gauges">Coda Hale
+ * Metrics</a>
  */
 public interface IGauge<T>
 {

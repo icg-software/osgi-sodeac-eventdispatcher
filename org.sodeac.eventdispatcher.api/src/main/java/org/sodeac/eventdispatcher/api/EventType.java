@@ -87,6 +87,7 @@ public enum EventType
      * search event type enum represents by {@code value}
      *
      * @param value integer value of event type
+     *
      * @return event type enum represents by {@code value}
      */
     public static EventType findByInteger(final int value)
@@ -105,6 +106,7 @@ public enum EventType
      * search event type enum represents by {@code name}
      *
      * @param name of event type
+     *
      * @return event type enum represents by {@code name}
      */
     public static EventType findByName(final String name)

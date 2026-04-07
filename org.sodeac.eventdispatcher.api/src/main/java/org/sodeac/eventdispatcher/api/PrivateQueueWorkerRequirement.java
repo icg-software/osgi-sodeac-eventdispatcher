@@ -108,6 +108,7 @@ public enum PrivateQueueWorkerRequirement
      * search privateQueueWorker enum represents by {@code value}
      *
      * @param value integer value of privateQueueWorker
+     *
      * @return privateQueueWorker enum represents by {@code value}
      */
     public static PrivateQueueWorkerRequirement findByInteger(final int value)
@@ -126,6 +127,7 @@ public enum PrivateQueueWorkerRequirement
      * search privateQueueWorker enum represents by {@code name}
      *
      * @param name of privateQueueWorker
+     *
      * @return enum represents by {@code name}
      */
     public static PrivateQueueWorkerRequirement findByName(final String name)

@@ -41,7 +41,7 @@ public class EventController implements EventControllerMBean
     }
     
     public void dispose()
-    {}
+    { }
     
     @Override
     public String showStateInfo()

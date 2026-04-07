@@ -40,6 +40,7 @@ public interface IQueue
      * queue an osgi event
      *
      * @param event osgi-event to queue
+     *
      * @throws QueueIsFullException
      */
     void queueEvent(Event event) throws QueueIsFullException;
@@ -48,6 +49,7 @@ public interface IQueue
      * queue a collection of osgi events
      *
      * @param eventList list of osgi-events to queue
+     *
      * @throws QueueIsFullException
      */
     void queueEvents(Collection<Event> events) throws QueueIsFullException;
@@ -56,7 +58,9 @@ public interface IQueue
      * queue an osgi event
      *
      * @param event osgi-event to queue
+     *
      * @return Future of {@link IQueueEventResult}
+     *
      * @throws QueueIsFullException
      */
     Future<IQueueEventResult> queueEventWithResult(Event event) throws QueueIsFullException;
@@ -65,7 +69,9 @@ public interface IQueue
      * queue a list of osgi events
      *
      * @param eventList list of osgi-events to queue
+     *
      * @return Future of {@link IQueueEventResult}
+     *
      * @throws QueueIsFullException
      */
     Future<IQueueEventResult> queueEventsWithResult(Collection<Event> events) throws QueueIsFullException;
@@ -104,6 +110,7 @@ public interface IQueue
      * returns {@link IQueuedEvent} queued with {@code uuid}
      *
      * @param uuid searchfilter
+     *
      * @return IQueuedEvent queued with {@code uuid} or null if not present
      */
     IQueuedEvent getEvent(String uuid);
@@ -115,6 +122,7 @@ public interface IQueue
      * @param queuedEventFilter osgi-filter for {@link IQueuedEvent}-properties
      * @param nativeEventFilter osgi-filter for
      *                          {@link org.osgi.service.event.Event}-properties
+     *
      * @return list of {@link IQueuedEvent}s matched by filter parameter
      */
     List<IQueuedEvent> getEventList(String[] topics, Filter queuedEventFilter, Filter nativeEventFilter);
@@ -123,6 +131,7 @@ public interface IQueue
      * remove {@link IQueuedEvent} queued with {@code uuid}
      *
      * @param uuid identifier for {@link IQueuedEvent} to remove
+     *
      * @return true if {@link IQueuedEvent} was found and remove, otherwise false
      */
     boolean removeEvent(String uuid);
@@ -131,6 +140,7 @@ public interface IQueue
      * return event chain-snapshot
      *
      * @param chainName define chain
+     *
      * @return snapshot for chain
      */
     Snapshot<IQueuedEvent> getEventSnapshot(String chainName);
@@ -139,6 +149,7 @@ public interface IQueue
      * return event chain-snapshot-poll (clears returned elements)
      *
      * @param chainName define chain
+     *
      * @return snapshot for chain
      */
     Snapshot<IQueuedEvent> getEventSnapshotPoll(String chainName);
@@ -148,6 +159,7 @@ public interface IQueue
      *
      * @param adapterClass type of adapter
      * @param adapter      implementation of adapter
+     *
      * @throws PropertyIsLockedException
      */
     default <T> void setAdapter(final Class<T> adapterClass, final T adapter) throws PropertyIsLockedException
@@ -159,6 +171,7 @@ public interface IQueue
      * get registered adapter
      *
      * @param adapterClass type of adapter
+     *
      * @return registered adapter with specified adapterClass
      */
     default <T> T getAdapter(final Class<T> adapterClass)
@@ -172,6 +185,7 @@ public interface IQueue
      * @param adapterClass              type of adapter
      * @param adapterFactoryIfNotExists factory to create adapter if not exists ,
      *                                  and store with specified key
+     *
      * @return registered adapter with specified adapterClass
      */
     default <T> T getAdapter(final Class<T> adapterClass, final Supplier<T> adapterFactoryIfNotExists)
@@ -183,6 +197,7 @@ public interface IQueue
      * remove registered adapter
      *
      * @param adapterClass type of adapter
+     *
      * @throws PropertyIsLockedException
      */
     default <T> void removeAdapter(final Class<T> adapterClass) throws PropertyIsLockedException
@@ -194,8 +209,9 @@ public interface IQueue
      * remove list of {@link IQueuedEvent}s queued with one of {@code uuid}s
      *
      * @param uuidList list of identifiers for {@link IQueuedEvent} to remove
+     *
      * @return true if one of {@link IQueuedEvent} was found and remove, otherwise
-     *         false
+     * false
      */
     boolean removeEventList(List<String> uuidList);
     
@@ -203,6 +219,7 @@ public interface IQueue
      * returns list of scheduled {@link IQueueTask} matched by filter parameter
      *
      * @param filter osgi-filter for {@link IQueueTask}-properties
+     *
      * @return list of {@link IQueueTask}s matched by filter parameter
      */
     List<IQueueTask> getTaskList(Filter filter);
@@ -211,6 +228,7 @@ public interface IQueue
      * returns map with taskid-task-pairs matched by filter parameter
      *
      * @param filter osgi-filter for {@link IQueueTask}-properties
+     *
      * @return map with taskid-task-pairs matched by filter parameter
      */
     Map<String, IQueueTask> getTaskIndex(Filter filter);
@@ -221,6 +239,7 @@ public interface IQueue
      * equivalent to scheduleTask(null,task, null, -1, -1, -1);
      *
      * @param task {@link IQueueTask} to schedule
+     *
      * @return generated taskid
      */
     String scheduleTask(IQueueTask task);
@@ -230,6 +249,7 @@ public interface IQueue
      *
      * @param id   registration-id for {@link IQueueTask} to schedule
      * @param task {@link IQueueTask} to schedule
+     *
      * @return taskid (generated, if parameter id is null)
      */
     String scheduleTask(String id, IQueueTask task);
@@ -245,6 +265,7 @@ public interface IQueue
      * @param timeOutValue       timeout value in ms, before notify for timeout
      * @param heartBeatTimeOut   heartbeat-timeout value in ms, before notify for
      *                           timeout
+     *
      * @return taskid (generated, in parameter id is null)
      */
     String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut);
@@ -263,6 +284,7 @@ public interface IQueue
      * @param stopOnTimeOut      stop unlinked worker-thread on timeout. This option
      *                           is NOT necessary to create new worker running other
      *                           tasks. Attention: can be dangerous
+     *
      * @return taskid (generated, in parameter id is null)
      */
     String scheduleTask(String id, IQueueTask task, IPropertyBlock propertyBlock, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut, boolean stopOnTimeOut);
@@ -280,6 +302,7 @@ public interface IQueue
      * @param timeOutValue       new timeout value in ms, before notify for timeout
      * @param heartBeatTimeOut   heartbeat-timeout value in ms, before notify for
      *                           timeout
+     *
      * @return affected {@link IQueueTask} or null if not found
      */
     IQueueTask rescheduleTask(String id, long executionTimeStamp, long timeOutValue, long heartBeatTimeOut);
@@ -288,6 +311,7 @@ public interface IQueue
      * returns {@link IQueueTask} scheduled under registration {@code id}
      *
      * @param id registration-id for {@link IQueueTask}
+     *
      * @return {@link IQueueTask} scheduled under registration {@code id}
      */
     IQueueTask getTask(String id);
@@ -296,8 +320,9 @@ public interface IQueue
      * remove{@link IQueueTask} scheduled under registration {@code id}
      *
      * @param id registration-id for {@link IQueueTask} to remove
+     *
      * @return removed {@link IQueueTask} or null if no scheduled with {@code id}
-     *         found
+     * found
      */
     IQueueTask removeTask(String id);
     
@@ -306,8 +331,9 @@ public interface IQueue
      * {@code id}
      *
      * @param id registration-id for {@link IQueueTask}
+     *
      * @return properties of {@link IQueueTask} scheduled under registration
-     *         {@code id}
+     * {@code id}
      */
     IPropertyBlock getTaskPropertyBlock(String id);
     
@@ -371,6 +397,7 @@ public interface IQueue
      *                                new scope (nullable)
      * @param stateProperties         blue print for state propertyblock of new
      *                                scope (nullable)
+     *
      * @return new scope, or null, if scope already exists
      */
     default IQueueChildScope createChildScope(final UUID scopeId, final String scopeName, final IQueueChildScope parentScope, final Map<String, Object> configurationProperties, final Map<String, Object> stateProperties)
@@ -392,6 +419,7 @@ public interface IQueue
      *                                scope (nullable)
      * @param adoptContoller          keep controller of parent queue
      * @param adoptServices           keep services of parent queue
+     *
      * @return new scope, or null, if scope already exists
      */
     IQueueChildScope createChildScope(UUID scopeId, String scopeName, IQueueChildScope parentScope, Map<String, Object> configurationProperties, Map<String, Object> stateProperties, boolean adoptContoller, boolean adoptServices);
@@ -416,6 +444,7 @@ public interface IQueue
      * returns scopelist of queue with positiv match result for {@code filter}
      *
      * @param filter match condition for configuration propertyblock
+     *
      * @return scopelist of queue with positiv match result for {@code filter}
      */
     List<IQueueChildScope> getChildScopes(Filter filter);
@@ -424,6 +453,7 @@ public interface IQueue
      * returns scope with given {@code scopeId}
      *
      * @param scopeId id of scope to return
+     *
      * @return scope with given {@code scopeId} or null, if scope not found
      */
     IQueueChildScope getChildScope(UUID scopeId);

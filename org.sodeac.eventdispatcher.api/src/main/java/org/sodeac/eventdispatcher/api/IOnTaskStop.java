@@ -31,6 +31,7 @@ public interface IOnTaskStop extends IQueueTask
      * @param worker                worker thread invoked
      *                              {@link IQueueTask#run(IQueue, IMetrics, IPropertyBlock, ITaskControl, java.util.List)}
      *                              currently runs in timeout
+     *
      * @return time in ms tasks requires for clean up
      */
     long requestForMoreLifeTime(long requestNumber, long totalMoreTimeUntilNow, IQueueWorker worker);

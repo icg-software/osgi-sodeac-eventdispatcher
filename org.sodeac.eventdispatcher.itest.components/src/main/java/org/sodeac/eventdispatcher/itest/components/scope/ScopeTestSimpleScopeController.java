@@ -31,7 +31,8 @@ import org.sodeac.eventdispatcher.itest.components.base.AbstractBaseTestControll
 
 @Component(immediate = true, service = { IQueueController.class }, property = {
     EventDispatcherConstants.PROPERTY_QUEUE_MATCH_FILTER + "=" + "(" + EventDispatcherConstants.PROPERTY_QUEUE_TYPE + "=" + ScopeTestSimpleManagementController.SCOPE_TYPE + ")",
-})
+}
+)
 public class ScopeTestSimpleScopeController extends AbstractBaseTestController implements IQueueController, IOnQueuedEvent, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent, IOnQueueAttach, IOnQueueDetach,
     IOnQueueSignal
 {

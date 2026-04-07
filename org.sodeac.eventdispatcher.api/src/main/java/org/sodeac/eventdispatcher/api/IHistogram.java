@@ -12,8 +12,8 @@ package org.sodeac.eventdispatcher.api;
  *
  * @author Sebastian Palarus
  * @see <a href=
- *      "http://metrics.dropwizard.io/3.2.3/manual/core.html#histograms">Coda
- *      Hale Metrics</a>
+ * "http://metrics.dropwizard.io/3.2.3/manual/core.html#histograms">Coda
+ * Hale Metrics</a>
  */
 public interface IHistogram
 {

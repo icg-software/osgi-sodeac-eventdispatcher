@@ -52,7 +52,7 @@ public class ScheduleResultIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()

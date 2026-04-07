@@ -31,7 +31,8 @@ import org.sodeac.eventdispatcher.api.ITaskControl;
 @Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + JobMetricTestController.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + JobMetricTestController.RUN_EVENT
-})
+}
+)
 public class JobMetricTestController implements IQueueController, IOnQueuedEvent, EventHandler, IOnTaskDone
 {
     public static final String EVENT_PROPERTY_LATCH = "LATCH";
@@ -68,7 +69,9 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
             new Job(
                 (int) event.getNativeEventProperties().get(EVENT_PROPERTY_REPEAT),
                 (int) event.getNativeEventProperties().get(EVENT_PROPERTY_SLEEP_TIME),
-                (int) event.getNativeEventProperties().get(EVENT_PROPERTY_WORK_TIME)));
+                (int) event.getNativeEventProperties().get(EVENT_PROPERTY_WORK_TIME)
+            )
+        );
     }
     
     // IOnJobDone
@@ -83,7 +86,8 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
             Thread.sleep(3000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
     }
     
     // Job
@@ -122,7 +126,8 @@ public class JobMetricTestController implements IQueueController, IOnQueuedEvent
                 Thread.sleep(this.worktime);
             }
             catch (final Exception e)
-            {}
+            {
+            }
             
             queue.sendEvent("test/topic/send", new HashMap<>());
             queue.postEvent("test/topic/post", new HashMap<>());

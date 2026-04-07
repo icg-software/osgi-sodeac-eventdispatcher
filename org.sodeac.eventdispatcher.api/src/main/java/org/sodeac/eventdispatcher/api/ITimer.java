@@ -15,8 +15,8 @@ import java.util.concurrent.TimeUnit;
  *
  * @author Sebastian Palarus
  * @see <a href=
- *      "http://metrics.dropwizard.io/3.2.3/manual/core.html#timers">Coda Hale
- *      Metrics</a>
+ * "http://metrics.dropwizard.io/3.2.3/manual/core.html#timers">Coda Hale
+ * Metrics</a>
  */
 public interface ITimer
 {
@@ -50,6 +50,7 @@ public interface ITimer
      * Returns a new {@link Context}.
      *
      * @return a new {@link Context}
+     *
      * @see Context
      */
     Context time();
@@ -66,7 +67,7 @@ public interface ITimer
      * created.
      *
      * @return the mean rate at which events have occurred since the meter was
-     *         created
+     * created
      */
     double getMeanRate();
     
@@ -79,7 +80,7 @@ public interface ITimer
      * top} Unix command.
      *
      * @return the one-minute exponentially-weighted moving average rate at which
-     *         events have occurred since the meter was created
+     * events have occurred since the meter was created
      */
     double getOneMinuteRate();
     
@@ -92,7 +93,7 @@ public interface ITimer
      * top} Unix command.
      *
      * @return the five-minute exponentially-weighted moving average rate at which
-     *         events have occurred since the meter was created
+     * events have occurred since the meter was created
      */
     double getFiveMinuteRate();
     
@@ -104,7 +105,7 @@ public interface ITimer
      * average in the {@code top} Unix command.
      *
      * @return the fifteen-minute exponentially-weighted moving average rate at
-     *         which events have occurred since the meter was created
+     * which events have occurred since the meter was created
      */
     double getFifteenMinuteRate();
     

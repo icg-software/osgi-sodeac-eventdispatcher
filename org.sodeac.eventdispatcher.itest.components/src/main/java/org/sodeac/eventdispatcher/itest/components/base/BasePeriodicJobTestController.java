@@ -35,7 +35,8 @@ import org.sodeac.eventdispatcher.itest.components.TracingEvent;
 @Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + BasePeriodicJobTestController.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + BasePeriodicJobTestController.SCHEDULE_EVENT
-})
+}
+)
 public class BasePeriodicJobTestController extends AbstractBaseTestController implements EventHandler, IQueueController, IOnQueuedEvent, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent, IOnQueueAttach,
     IOnQueueDetach, IOnQueueSignal
 {

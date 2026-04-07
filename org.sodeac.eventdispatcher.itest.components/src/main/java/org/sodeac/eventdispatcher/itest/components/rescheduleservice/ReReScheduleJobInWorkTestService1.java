@@ -33,7 +33,8 @@ import org.sodeac.eventdispatcher.api.ITaskControl;
     EventDispatcherConstants.PROPERTY_SERVICE_ID + "=" + ReReScheduleJobInWorkTestService1.SERVICE_ID,
     EventConstants.EVENT_TOPIC + "=" + ReReScheduleJobInWorkTestService1.SHARED_OBJECT_EVENT,
     EventConstants.EVENT_TOPIC + "=" + ReReScheduleJobInWorkTestService1.DATA_VALUE_EVENT
-})
+}
+)
 public class ReReScheduleJobInWorkTestService1 implements EventHandler, IQueueController, IOnQueuedEvent, IQueueService
 {
     public static final String QUEUE_ID = "reschedulejobbyoneventscheduledtestservicequeue1";

@@ -27,12 +27,13 @@ public interface IQueueTask
      * @param taskControl   state-handler for this task
      */
     default void configure(final IQueue queue, final String id, final IMetrics metrics, final IPropertyBlock propertyBlock, final ITaskControl taskControl)
-    {}
+    { }
     
     /**
      * run this task, invoked by queue-worker.
      *
      * @param context of task running
+     *
      * @throws Exception
      */
     void run(IQueueTaskContext taskContext) throws Exception;

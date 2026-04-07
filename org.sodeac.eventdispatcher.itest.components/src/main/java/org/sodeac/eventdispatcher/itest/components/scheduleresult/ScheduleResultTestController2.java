@@ -30,7 +30,8 @@ import org.sodeac.multichainlist.Snapshot;
 @Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController2.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController2.SCHEDULE_EVENT
-})
+}
+)
 public class ScheduleResultTestController2 implements EventHandler, IQueueController, IOnQueuedEventList
 {
     public static final String QUEUE_ID = "scheduleresulttest2";

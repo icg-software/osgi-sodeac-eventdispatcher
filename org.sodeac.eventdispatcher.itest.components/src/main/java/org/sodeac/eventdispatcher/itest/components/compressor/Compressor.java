@@ -30,7 +30,8 @@ import org.sodeac.eventdispatcher.api.IQueuedEvent;
     EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC + "=" + CompressorStatics.TOPIC_START_COMPRESSOR,
     EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC + "=" + CompressorStatics.TOPIC_STOP_COMPRESSOR,
     EventDispatcherConstants.PROPERTY_CONSUME_EVENT_TOPIC + "=" + CompressorStatics.TOPIC_RAW_EVENT
-})
+}
+)
 public class Compressor implements IQueueService, IQueueController, IOnQueuedEvent
 {
     @Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC)

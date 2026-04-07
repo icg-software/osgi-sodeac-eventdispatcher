@@ -256,7 +256,8 @@ public class DispatcherGuardian extends Thread
                 }
             }
             catch (final InterruptedException e)
-            {}
+            {
+            }
             catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run Dispatcher DispatcherGuardian", e);
@@ -349,9 +350,11 @@ public class DispatcherGuardian extends Thread
                     this.waitMonitor.notify();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
                 catch (final Error e)
-                {}
+                {
+                }
             }
         }
         

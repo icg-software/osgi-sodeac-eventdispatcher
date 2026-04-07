@@ -58,6 +58,7 @@ public interface IQueueChildScope extends IQueue
      *                                new scope (nullable)
      * @param stateProperties         blue print for state propertyblock of new
      *                                scope (nullable)
+     *
      * @return new scope, or null, if scope already exists
      */
     default IQueueChildScope createChildScope(final UUID scopeId, final String scopeName, final Map<String, Object> configurationProperties, final Map<String, Object> stateProperties)

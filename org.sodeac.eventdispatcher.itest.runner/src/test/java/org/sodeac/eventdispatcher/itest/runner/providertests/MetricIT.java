@@ -65,7 +65,7 @@ public class MetricIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()
@@ -104,7 +104,8 @@ public class MetricIT extends AbstractIT
         final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "test123");
         final ServiceRegistration<IQueueController> reg = this.bundleContext.registerService(IQueueController.class, new IQueueController()
-        {}, properties);
+                                                                                             { }, properties
+        );
         
         final long counterWhile = counterControllerRegistration.getCount();
         assertEquals("size of controllerlist should increment after add registration", counterBefore + 1, counterWhile);
@@ -138,7 +139,8 @@ public class MetricIT extends AbstractIT
         final Dictionary<String, Object> properties = new Hashtable<String, Object>();
         properties.put(EventDispatcherConstants.PROPERTY_QUEUE_ID, "test123");
         final ServiceRegistration<IQueueController> reg = this.bundleContext.registerService(IQueueController.class, new IQueueController()
-        {}, properties);
+                                                                                             { }, properties
+        );
         
         final long counterWhile = counterQueues.getCount();
         assertEquals("size of queuelist size should increment after add registration", counterBefore + 1, counterWhile);
@@ -197,7 +199,8 @@ public class MetricIT extends AbstractIT
             latch.await(108, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         final long stopTS = System.currentTimeMillis();
         
@@ -330,7 +333,8 @@ public class MetricIT extends AbstractIT
             latch.await(108, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         key = IMetrics.metricName("default", JobDisableMetricTestController1.QUEUE_ID, null, IMetrics.POSTFIX_METER, IMetrics.METRICS_SCHEDULE_EVENT);
         final Meter scheduleCountAfterMeter = metricRegistry.getMeters(new MetricFilterByName(key)).get(key);

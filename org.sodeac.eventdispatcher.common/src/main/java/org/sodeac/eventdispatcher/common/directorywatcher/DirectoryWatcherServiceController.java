@@ -49,7 +49,8 @@ import org.sodeac.eventdispatcher.common.CommonEventDispatcherHelper;
     EventDispatcherConstants.PROPERTY_SERVICE_ID + "=" + DirectoryWatcherServiceController.SERVICE_ID,
     EventDispatcherConstants.PROPERTY_PERIODIC_REPETITION_INTERVAL + "=0",
     EventDispatcherConstants.PROPERTY_TIMEOUT_MS + "=" + (1000L * 3600L * 24L * 365L * 1080L),
-})
+}
+)
 public class DirectoryWatcherServiceController implements IQueueController, IOnTaskError, IOnQueueAttach, IOnQueueDetach, IQueueService
 {
     private volatile ComponentContext context = null;
@@ -85,7 +86,8 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
                 watchService.close();
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
     }
     
@@ -245,7 +247,8 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
                     }
                 }
                 catch (final InterruptedException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     if (e instanceof ClosedWatchServiceException)
@@ -285,7 +288,8 @@ public class DirectoryWatcherServiceController implements IQueueController, IOnT
                 }
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
         
     }

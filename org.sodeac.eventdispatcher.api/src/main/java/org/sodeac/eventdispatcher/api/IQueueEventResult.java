@@ -30,7 +30,7 @@ public interface IQueueEventResult
      * {@link IOnQueuedEvent} or {@link IOnQueuedEventList} marks queued event !
      *
      * @return true, if {@link IOnQueuedEvent} / {@link IOnQueuedEventList}
-     *         successfully processed queued event, otherwise false
+     * successfully processed queued event, otherwise false
      */
     boolean isQeueued();
     

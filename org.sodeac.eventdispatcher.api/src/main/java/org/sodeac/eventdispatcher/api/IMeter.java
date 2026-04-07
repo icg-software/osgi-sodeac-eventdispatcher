@@ -12,8 +12,8 @@ package org.sodeac.eventdispatcher.api;
  *
  * @author Sebastian Palarus
  * @see <a href=
- *      "http://metrics.dropwizard.io/3.2.3/manual/core.html#meters">Coda Hale
- *      Metrics</a>
+ * "http://metrics.dropwizard.io/3.2.3/manual/core.html#meters">Coda Hale
+ * Metrics</a>
  */
 public interface IMeter
 {
@@ -41,7 +41,7 @@ public interface IMeter
      * created.
      *
      * @return the mean rate at which events have occurred since the meter was
-     *         created
+     * created
      */
     double getMeanRate();
     
@@ -54,7 +54,7 @@ public interface IMeter
      * top} Unix command.
      *
      * @return the one-minute exponentially-weighted moving average rate at which
-     *         events have occurred since the meter was created
+     * events have occurred since the meter was created
      */
     double getOneMinuteRate();
     
@@ -67,7 +67,7 @@ public interface IMeter
      * top} Unix command.
      *
      * @return the five-minute exponentially-weighted moving average rate at which
-     *         events have occurred since the meter was created
+     * events have occurred since the meter was created
      */
     double getFiveMinuteRate();
     
@@ -79,7 +79,7 @@ public interface IMeter
      * average in the {@code top} Unix command.
      *
      * @return the fifteen-minute exponentially-weighted moving average rate at
-     *         which events have occurred since the meter was created
+     * which events have occurred since the meter was created
      */
     double getFifteenMinuteRate();
 }

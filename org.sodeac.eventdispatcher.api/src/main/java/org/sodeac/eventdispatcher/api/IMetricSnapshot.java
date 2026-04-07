@@ -12,8 +12,8 @@ package org.sodeac.eventdispatcher.api;
  *
  * @author Sebastian Palarus
  * @see <a href=
- *      "http://metrics.dropwizard.io/3.2.3/manual/core.html#histograms">Coda
- *      Hale Metrics</a>
+ * "http://metrics.dropwizard.io/3.2.3/manual/core.html#histograms">Coda
+ * Hale Metrics</a>
  */
 public interface IMetricSnapshot
 {
@@ -21,6 +21,7 @@ public interface IMetricSnapshot
      * Returns the value at the given quantile.
      *
      * @param quantile a given quantile, in {@code [0..1]}
+     *
      * @return the value in the distribution at {@code quantile}
      */
     double getValue(double quantile);

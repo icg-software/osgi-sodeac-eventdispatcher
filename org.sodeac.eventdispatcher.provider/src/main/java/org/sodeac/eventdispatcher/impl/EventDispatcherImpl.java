@@ -558,14 +558,16 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 this.dispatcherGuardian.stopGuardian();
             }
             catch (final Exception e)
-            {}
+            {
+            }
             
             try
             {
                 this.spooledQueueWorkerScheduler.stopScheduler();
             }
             catch (final Exception e)
-            {}
+            {
+            }
             
             this.counterQueueSize = null;
             this.counterConfigurationSize = null;
@@ -592,7 +594,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         worker.stopWorker();
                     }
                     catch (final Exception e)
-                    {}
+                    {
+                    }
                 }
                 this.workerPool.clear();
                 this.workerPool = null;
@@ -622,7 +625,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             this.configurationPropertyBindingRegistry.clear();
         }
         catch (final Exception e)
-        {}
+        {
+        }
     }
     
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
@@ -737,7 +741,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             try
             {
                 while (this.extensionList.remove(eventDispatcherExtension))
-                {}
+                { }
                 this.extensionListCopy = Collections.unmodifiableList(new ArrayList<IEventDispatcherExtension>(this.extensionList));
             }
             finally
@@ -999,7 +1003,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 boundedByQueueConfiguration = (QueueComponentConfiguration.BoundedByQueueConfiguration) config;
                 if ((boundedByQueueConfiguration.getDispatcherId() != null) && (!boundedByQueueConfiguration.getDispatcherId().equals(this.id)) && (!boundedByQueueConfiguration.getDispatcherId()
-                    .equals(EventDispatcherConstants.ALL_DISPATCHERS)))
+                                                                                                                                                                                .equals(EventDispatcherConstants.ALL_DISPATCHERS)))
                 {
                     continue;
                 }
@@ -1057,7 +1061,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     boundedByQueueConfigurationList,
                     subscribeEventList,
                     chainDispatcherRuleConfigurationList,
-                    runTaskOnQueuedInChainRuleConfigurationList);
+                    runTaskOnQueuedInChainRuleConfigurationList
+                );
                 
                 this.controllerDetachIndex.put(queueController, controllerContainer);
                 this.controllerList.add(controllerContainer);
@@ -1100,9 +1105,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             controllerContainer.setRegistered(true);
             
             if (((controllerContainer.getBoundByIdList() == null) ||
-                controllerContainer.getBoundByIdList().isEmpty()) &&
+                 controllerContainer.getBoundByIdList().isEmpty()) &&
                 ((controllerContainer.getBoundedByQueueConfigurationList() == null) ||
-                    controllerContainer.getBoundedByQueueConfigurationList().isEmpty()))
+                 controllerContainer.getBoundedByQueueConfigurationList().isEmpty()))
             {
                 log(LogService.LOG_WARNING, "Missing QueueId or ConfigurationFilter", null);
                 return false;
@@ -1245,7 +1250,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                                         createQueueTimerContext.stop();
                                     }
                                     catch (final Exception e)
-                                    {}
+                                    {
+                                    }
                                 }
                             }
                         }
@@ -1316,7 +1322,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     timerContext.stop();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
             }
             
             return controllerInUse;
@@ -1494,7 +1501,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                             removeQueueTimerContext.stop();
                         }
                         catch (final Exception e)
-                        {}
+                        {
+                        }
                     }
                     
                 }
@@ -1512,7 +1520,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 timerContext.stop();
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
         
         return registered;
@@ -1571,7 +1580,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     removeQueueTimerContext.stop();
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
             }
         }
         finally
@@ -1819,7 +1829,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             {
                 boundedByQueueConfiguration = (QueueComponentConfiguration.BoundedByQueueConfiguration) config;
                 if ((boundedByQueueConfiguration.getDispatcherId() != null) && (!boundedByQueueConfiguration.getDispatcherId().equals(this.id)) && (!boundedByQueueConfiguration.getDispatcherId()
-                    .equals(EventDispatcherConstants.ALL_DISPATCHERS)))
+                                                                                                                                                                                .equals(EventDispatcherConstants.ALL_DISPATCHERS)))
                 {
                     continue;
                 }
@@ -1876,7 +1886,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     boundedByQueueConfigurationList,
                     serviceBehaviorConfigurationList,
                     chainDispatcherRuleConfigurationList,
-                    runTaskOnQueuedInChainRuleConfigurationList);
+                    runTaskOnQueuedInChainRuleConfigurationList
+                );
                 serviceContainer.setQueueService(queueService);
                 serviceContainer.setProperties(properties);
                 
@@ -1905,9 +1916,9 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
             serviceContainer.setRegistered(true);
             
             if (((serviceContainer.getBoundByIdList() == null) ||
-                serviceContainer.getBoundByIdList().isEmpty()) &&
+                 serviceContainer.getBoundByIdList().isEmpty()) &&
                 ((serviceContainer.getBoundedByQueueConfigurationList() == null) ||
-                    serviceContainer.getBoundedByQueueConfigurationList().isEmpty()))
+                 serviceContainer.getBoundedByQueueConfigurationList().isEmpty()))
             {
                 log(LogService.LOG_WARNING, "Missing queueId or queueConfigurationFilter for service", null);
                 return false;
@@ -1994,7 +2005,7 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 
                 this.serviceDetachIndex.remove(queueService);
                 while (this.serviceList.remove(serviceContainer))
-                {}
+                { }
                 
                 this.configurationPropertyBindingRegistry.unregister(serviceContainer);
             }
@@ -2174,9 +2185,11 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                     }
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
                 catch (final Error e)
-                {}
+                {
+                }
             }
             for (final QueueWorker remove : removeList)
             {
@@ -2221,13 +2234,15 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         controller.onTaskTimeout(queue, task);
                     }
                     catch (final Exception e)
-                    {}
+                    {
+                    }
                     return task;
                 }
             }).get(7, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
     }
     
     public void executeOnTaskStopExecuter(final QueueWorker worker, final IQueueTask task)
@@ -2282,13 +2297,15 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                         onQueueDetach.onQueueDetach(queue);
                     }
                     catch (final Exception e)
-                    {}
+                    {
+                    }
                     return queue;
                 }
             }).get(3, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
     }
     
     public Future<IQueueEventResult> createFutureOfScheduleResult(final QueueEventResultImpl scheduleResult)
@@ -2420,7 +2437,8 @@ public class EventDispatcherImpl implements IEventDispatcher, IExtensibleEventDi
                 timerContext.stop();
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
         
         if (queue.getControllerSize() < 1)

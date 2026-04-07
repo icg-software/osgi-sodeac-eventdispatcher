@@ -40,7 +40,8 @@ import org.sodeac.eventdispatcher.itest.components.base.AbstractBaseTestControll
     EventConstants.EVENT_TOPIC + "=" + ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_REQUEST1,
     EventConstants.EVENT_TOPIC + "=" + ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_REQUEST2,
     EventConstants.EVENT_TOPIC + "=" + ScopeTestSimpleManagementController.REQUEST_EVENT_SCOPE_SIZE
-})
+}
+)
 public class ScopeTestSimpleManagementController extends AbstractBaseTestController implements EventHandler, IQueueController, IOnQueuedEvent, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent, IOnQueueAttach,
     IOnQueueDetach, IOnQueueSignal
 {

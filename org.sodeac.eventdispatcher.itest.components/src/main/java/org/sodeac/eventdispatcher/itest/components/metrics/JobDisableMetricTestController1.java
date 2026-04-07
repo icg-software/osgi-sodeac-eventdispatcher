@@ -22,7 +22,8 @@ import org.sodeac.eventdispatcher.api.IQueueController;
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + JobDisableMetricTestController1.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + JobDisableMetricTestController1.RUN_EVENT,
     EventDispatcherConstants.PROPERTY_DISABLE_METRICS + "=true"
-})
+}
+)
 public class JobDisableMetricTestController1 extends JobMetricTestController
 {
     public static final String QUEUE_ID = "jobdisablemetrics1";

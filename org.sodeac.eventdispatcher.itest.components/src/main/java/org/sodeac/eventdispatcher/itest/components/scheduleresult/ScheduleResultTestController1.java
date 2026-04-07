@@ -27,7 +27,8 @@ import org.sodeac.eventdispatcher.api.IQueuedEvent;
 @Component(immediate = true, service = { IQueueController.class, EventHandler.class }, property = {
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + ScheduleResultTestController1.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + ScheduleResultTestController1.SCHEDULE_EVENT
-})
+}
+)
 public class ScheduleResultTestController1 implements EventHandler, IQueueController, IOnQueuedEvent
 {
     public static final String QUEUE_ID = "scheduleresulttest1";

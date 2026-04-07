@@ -134,6 +134,7 @@ public enum MetricsRequirement
      * search metrics enum represents by {@code value}
      *
      * @param value integer value of metrics
+     *
      * @return metrics enum represents by {@code value}
      */
     public static MetricsRequirement findByInteger(final int value)
@@ -152,6 +153,7 @@ public enum MetricsRequirement
      * search metrics enum represents by {@code name}
      *
      * @param name of metrics
+     *
      * @return enum represents by {@code name}
      */
     public static MetricsRequirement findByName(final String name)

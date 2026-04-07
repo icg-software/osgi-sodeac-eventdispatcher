@@ -40,7 +40,8 @@ import org.sodeac.multichainlist.Snapshot;
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + BaseTestScheduleEventList.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + BaseTestScheduleEventList.BUSY_EVENT,
     EventConstants.EVENT_TOPIC + "=" + BaseTestScheduleEventList.SCHEDULE_EVENT
-})
+}
+)
 public class BaseTestScheduleEventList extends AbstractBaseTestController implements EventHandler, IQueueController, IOnQueuedEvent, IOnQueuedEventList, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent,
     IOnQueueAttach, IOnQueueDetach, IOnQueueSignal
 {
@@ -67,14 +68,15 @@ public class BaseTestScheduleEventList extends AbstractBaseTestController implem
         {
             super.latch = (CountDownLatch) event.getNativeEventProperties().get(EVENT_PROPERTY_LATCH);
             event.getQueue().scheduleTask((ctx) ->
-            {
-                try
-                {
-                    Thread.sleep(BUSY_TIME);
-                }
-                catch (final InterruptedException e)
-                {}
-            });
+                                          {
+                                              try
+                                              {
+                                                  Thread.sleep(BUSY_TIME);
+                                              }
+                                              catch (final InterruptedException e)
+                                              {
+                                              }
+                                          });
         }
     }
     

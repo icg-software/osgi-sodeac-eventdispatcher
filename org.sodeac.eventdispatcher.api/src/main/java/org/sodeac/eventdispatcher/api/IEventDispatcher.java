@@ -23,6 +23,7 @@ public interface IEventDispatcher
      *
      * @param queueId id of {@link IQueue}
      * @param event   osgi-event to schedule to {@link IQueue}
+     *
      * @throws QueueNotFoundException
      * @throws QueueIsFullException
      */
@@ -33,6 +34,7 @@ public interface IEventDispatcher
      *
      * @param queueId   id of {@link IQueue}
      * @param eventList list of osgi-events to schedule to {@link IQueue}
+     *
      * @throws QueueNotFoundException
      * @throws QueueIsFullException
      */
@@ -56,6 +58,7 @@ public interface IEventDispatcher
      * getter to request for {@link IQueue} with given id
      *
      * @param queueId id for queue
+     *
      * @return instance of {@link IQueue} registered with {@code queueId}
      */
     IQueue getQueue(String queueId);

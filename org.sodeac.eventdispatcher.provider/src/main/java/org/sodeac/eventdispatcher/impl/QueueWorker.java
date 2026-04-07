@@ -145,7 +145,8 @@ public class QueueWorker extends Thread
                                 scheduledResultSet.add(event.getScheduleResultObject());
                             }
                             catch (final Exception ie)
-                            {}
+                            {
+                            }
                         }
                         
                         for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
@@ -184,7 +185,8 @@ public class QueueWorker extends Thread
                                             scheduleResult.addError(e);
                                         }
                                         catch (final Exception ie)
-                                        {}
+                                        {
+                                        }
                                     }
                                 }
                             }
@@ -214,7 +216,8 @@ public class QueueWorker extends Thread
                                             event.getScheduleResultObject().addError(e);
                                         }
                                         catch (final Exception ie)
-                                        {}
+                                        {
+                                        }
                                     }
                                 }
                             }
@@ -226,7 +229,8 @@ public class QueueWorker extends Thread
                                 ((QueueEventResultImpl) scheduleResult).processPhaseIsFinished();
                             }
                             catch (final Exception ie)
-                            {}
+                            {
+                            }
                         }
                         for (final QueuedEventImpl event : (org.sodeac.multichainlist.Snapshot<QueuedEventImpl>) newEventsSnapshot)
                         {
@@ -235,7 +239,8 @@ public class QueueWorker extends Thread
                                 event.setScheduleResultObject(null);
                             }
                             catch (final Exception e)
-                            {}
+                            {
+                            }
                         }
                     }
                 }
@@ -316,7 +321,8 @@ public class QueueWorker extends Thread
                                     dueTask.getTaskControl().setExecutionTimeStamp(
                                         System.currentTimeMillis() + periodicRepetitionInterval,
                                         ExecutionTimestampSource.PERODIC,
-                                        PeriodicServiceTimestampPredicate.getInstance());
+                                        PeriodicServiceTimestampPredicate.getInstance()
+                                    );
                                     dueTask.getTaskControl().preRunPeriodicTask();
                                 }
                                 else if (dueTask.getTask() instanceof IQueueService)
@@ -343,7 +349,8 @@ public class QueueWorker extends Thread
                                         }
                                     }
                                     catch (final Exception e)
-                                    {}
+                                    {
+                                    }
                                     
                                     if (periodicRepetitionInterval < 1)
                                     {
@@ -352,7 +359,8 @@ public class QueueWorker extends Thread
                                     dueTask.getTaskControl().setExecutionTimeStamp(
                                         System.currentTimeMillis() + periodicRepetitionInterval,
                                         ExecutionTimestampSource.PERODIC,
-                                        PeriodicServiceTimestampPredicate.getInstance());
+                                        PeriodicServiceTimestampPredicate.getInstance()
+                                    );
                                     dueTask.getTaskControl().preRunPeriodicTask();
                                 }
                                 else
@@ -477,7 +485,8 @@ public class QueueWorker extends Thread
                                         }
                                     }
                                     catch (final Exception e)
-                                    {}
+                                    {
+                                    }
                                 }
                             }
                         }
@@ -492,7 +501,8 @@ public class QueueWorker extends Thread
                             }
                         }
                         catch (final Exception ie)
-                        {}
+                        {
+                        }
                         log(LogService.LOG_ERROR, "Error while process currentProcessedTaskList", e);
                     }
                     
@@ -679,7 +689,8 @@ public class QueueWorker extends Thread
             this.eventQueue.getMetrics().meter(IMetrics.METRICS_RUN_TASK_ERROR).mark();
         }
         catch (final Exception e2)
-        {}
+        {
+        }
     }
     
     private static void stopTimer(final ITimer.Context timer)
@@ -691,7 +702,8 @@ public class QueueWorker extends Thread
                 timer.stop();
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
     }
     
@@ -749,7 +761,8 @@ public class QueueWorker extends Thread
                                 }
                             }
                             catch (final Exception e)
-                            {}
+                            {
+                            }
                         }
                     }
                 }
@@ -807,7 +820,8 @@ public class QueueWorker extends Thread
                                 }
                             }
                             catch (final Exception e)
-                            {}
+                            {
+                            }
                         }
                     }
                 }
@@ -881,7 +895,8 @@ public class QueueWorker extends Thread
                         signalSnapshot.close();
                     }
                     catch (final Exception e)
-                    {}
+                    {
+                    }
                 }
             }
         }
@@ -969,7 +984,8 @@ public class QueueWorker extends Thread
             }
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         for (final ControllerContainer conf : this.eventQueue.getConfigurationList())
         {
@@ -981,7 +997,8 @@ public class QueueWorker extends Thread
                 }
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
         
         if (timeOutTask.getTaskControl().getStopOnTimeoutFlag())
@@ -994,7 +1011,8 @@ public class QueueWorker extends Thread
                     ((EventDispatcherImpl) this.eventQueue.getDispatcher()).executeOnTaskStopExecuter(this, timeOutTask.getTask());
                 }
                 catch (final Exception e)
-                {}
+                {
+                }
                 
             }
             else

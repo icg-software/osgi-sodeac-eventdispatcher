@@ -51,7 +51,7 @@ public class ScopeIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()
@@ -96,7 +96,8 @@ public class ScopeIT extends AbstractIT
             worklatch.await(3, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         final IQueueChildScope scope = queue.getChildScope(scopeId);
         assertNotNull("scope shoult be not null", scope);
@@ -106,7 +107,8 @@ public class ScopeIT extends AbstractIT
             Thread.sleep(1000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         int counter = 0;
         TracingObject tracingObject2 = null;
@@ -118,7 +120,8 @@ public class ScopeIT extends AbstractIT
                 Thread.sleep(200);
             }
             catch (final Exception e)
-            {}
+            {
+            }
             assertTrue("tracingObject schould created after 3 Seconds ", counter < 15);
             counter++;
         }
@@ -136,7 +139,8 @@ public class ScopeIT extends AbstractIT
             worklatch.await(3, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         worklatch = new CountDownLatch(1);
         eventProperties = new HashMap<String, Object>();
@@ -150,14 +154,16 @@ public class ScopeIT extends AbstractIT
             worklatch.await(3, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         try
         {
             Thread.sleep(1000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         worklatch = new CountDownLatch(1);
         eventProperties = new HashMap<String, Object>();
@@ -170,7 +176,8 @@ public class ScopeIT extends AbstractIT
             worklatch.await(3, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // Global: 1. Queue Observe
         

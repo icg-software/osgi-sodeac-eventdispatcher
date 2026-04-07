@@ -49,6 +49,7 @@ public interface ITaskControl
      *
      * @param executionTimestamp timestamp for next run
      * @param force              force to set new execution timestamp
+     *
      * @return success state
      */
     boolean setExecutionTimestamp(long executionTimestamp, boolean force);
@@ -64,6 +65,7 @@ public interface ITaskControl
      * setter for timeout value
      *
      * @param timeout new timeout value
+     *
      * @return overwritten timeout value
      */
     long setTimeout(long timeout);
@@ -79,6 +81,7 @@ public interface ITaskControl
      * setter for heartbeat timeout value
      *
      * @param heartbeatTimeout new heartbeat timeout value
+     *
      * @return overwritten heartbeat timeout value
      */
     long setHeartbeatTimeout(long heartbeatTimeout);
@@ -90,7 +93,7 @@ public interface ITaskControl
     
     /**
      * @return true if task runs to long (timeout or heartbeat timeout), otherwise
-     *         false
+     * false
      */
     boolean isInTimeout();
     
@@ -108,6 +111,7 @@ public interface ITaskControl
      * {@link IOnTaskStop}
      *
      * @param stopOnTimeoutFlag new stopOnTimeoutFlag value
+     *
      * @return old stopOnTimeout value
      */
     boolean setStopOnTimeoutFlag(boolean stopOnTimeoutFlag);

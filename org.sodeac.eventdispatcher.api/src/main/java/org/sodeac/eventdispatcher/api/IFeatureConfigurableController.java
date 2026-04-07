@@ -80,43 +80,43 @@ public interface IFeatureConfigurableController extends
     
     @Override
     default void onQueuedEventList(final IQueue queue, final Snapshot<IQueuedEvent> newEvents)
-    {}
+    { }
     
     @Override
     default void onQueuedEvent(final IQueuedEvent event)
-    {}
+    { }
     
     @Override
     default void onQueueSignal(final IQueue queue, final String signal)
-    {}
+    { }
     
     @Override
     default void onQueueDetach(final IQueue queue)
-    {}
+    { }
     
     @Override
     default void onQueueAttach(final IQueue queue)
-    {}
+    { }
     
     @Override
     default void onTaskError(final IQueue queue, final IQueueTask task, final Throwable throwable)
-    {}
+    { }
     
     @Override
     default void onTaskDone(final IQueue queue, final IQueueTask task)
-    {}
+    { }
     
     @Override
     default void onTaskTimeout(final IQueue queue, final IQueueTask task)
-    {}
+    { }
     
     @Override
     default void onFiredEvent(final Event event, final IQueue queue)
-    {}
+    { }
     
     @Override
     default void onRemovedEvent(final IQueuedEvent event)
-    {}
+    { }
     
     default boolean implementsControllerMethod(final String name, final Class<?> returnType, final Class<?>... parameterTypes)
     {
@@ -132,7 +132,8 @@ public interface IFeatureConfigurableController extends
                 }
             }
             catch (final NoSuchMethodException e)
-            {}
+            {
+            }
             clazz = clazz.getSuperclass();
         }
         return false;

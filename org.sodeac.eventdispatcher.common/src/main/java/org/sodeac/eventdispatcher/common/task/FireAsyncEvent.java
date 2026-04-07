@@ -63,7 +63,8 @@ public class FireAsyncEvent implements IQueueTask, IConcernEvent
                 queue.removeEvent(this.event.getUUID());
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
         queue.postEvent(this.topic, this.properties);
     }

@@ -49,7 +49,7 @@ public class CompressorIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()
@@ -88,8 +88,7 @@ public class CompressorIT extends AbstractIT
         {
             Thread.sleep(1000);
         }
-        catch (final Exception e)
-        {}
+        catch (final Exception e) { }
         
         this.eventAdmin.sendEvent(new Event(CompressorStatics.TOPIC_START_TEST, new HashMap<>()));
         
@@ -97,8 +96,7 @@ public class CompressorIT extends AbstractIT
         {
             Thread.sleep(2000);
         }
-        catch (final Exception e)
-        {}
+        catch (final Exception e) { }
         
         this.eventAdmin.sendEvent(new Event(CompressorStatics.TOPIC_STOP_COMPRESSOR, new HashMap<>()));
         
@@ -106,8 +104,7 @@ public class CompressorIT extends AbstractIT
         {
             Thread.sleep(1000);
         }
-        catch (final Exception e)
-        {}
+        catch (final Exception e) { }
         
         boolean firstSignal = true;
         boolean firstHeartBeat = true;

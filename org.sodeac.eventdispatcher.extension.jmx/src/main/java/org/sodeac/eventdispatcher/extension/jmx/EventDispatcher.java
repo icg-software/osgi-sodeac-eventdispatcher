@@ -142,7 +142,8 @@ public class EventDispatcher implements EventDispatcherMBean
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().queueObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event qeueue", e);
@@ -166,7 +167,8 @@ public class EventDispatcher implements EventDispatcherMBean
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(entry.getValue().controllerObjectName);
                     }
                     catch (final InstanceNotFoundException e)
-                    {}
+                    {
+                    }
                     catch (final Exception e)
                     {
                         e.printStackTrace();
@@ -180,7 +182,8 @@ public class EventDispatcher implements EventDispatcherMBean
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(this.managemantObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 catch (final Exception e)
                 {
                     this.eventDispatcherExtension.log(LogService.LOG_ERROR, "unregister event eventdispatcher", e);
@@ -270,7 +273,8 @@ public class EventDispatcher implements EventDispatcherMBean
                         ManagementFactory.getPlatformMBeanServer().unregisterMBean(controllerObjectName);
                     }
                     catch (final Exception ie)
-                    {}
+                    {
+                    }
                     try
                     {
                         mBeanServer.registerMBean(eventControllerBean, controllerObjectName);
@@ -360,7 +364,8 @@ public class EventDispatcher implements EventDispatcherMBean
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(eventControllerBean.controllerObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 this.eventControllerIndex.remove(eventController);
                 this.eventControllerObjectNameIndex.remove(eventControllerBean.objectNamePrefix);
             }
@@ -392,7 +397,8 @@ public class EventDispatcher implements EventDispatcherMBean
                     ManagementFactory.getPlatformMBeanServer().unregisterMBean(eventQueueBean.queueObjectName);
                 }
                 catch (final InstanceNotFoundException e)
-                {}
+                {
+                }
                 this.eventQueueIndex.remove(eventQueue);
                 this.eventQueueObjectNameIndex.remove(eventQueueBean.objectNamePrefix);
                 eventQueueBean.dispose();

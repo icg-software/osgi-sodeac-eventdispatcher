@@ -37,7 +37,8 @@ import org.sodeac.eventdispatcher.itest.components.TracingEvent;
     EventDispatcherConstants.PROPERTY_QUEUE_ID + "=" + BaseGetJobTestController.QUEUE_ID,
     EventConstants.EVENT_TOPIC + "=" + BaseGetJobTestController.SCHEDULE_EVENT,
     EventConstants.EVENT_TOPIC + "=" + BaseGetJobTestController.GETJOB_EVENT
-})
+}
+)
 public class BaseGetJobTestController extends AbstractBaseTestController implements EventHandler, IQueueController, IOnQueuedEvent, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent, IOnQueueAttach, IOnQueueDetach,
     IOnQueueSignal
 {

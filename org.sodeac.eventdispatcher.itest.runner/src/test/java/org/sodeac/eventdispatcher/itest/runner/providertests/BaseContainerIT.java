@@ -90,7 +90,7 @@ public class BaseContainerIT extends AbstractIT
     
     @Before
     public void setUp()
-    {}
+    { }
     
     @Test
     public void test00ComponentInstance()
@@ -131,7 +131,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -271,7 +272,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5 + (BaseDelayedTestController.DELAY / 1000), TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -339,7 +341,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5 + (BaseTimeoutTestController.SLEEP_VALUE / 1000), TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -362,7 +365,8 @@ public class BaseContainerIT extends AbstractIT
         tracingEventPosition++;
         
         assertTrue("Timeout Handling should be invoked after  " + BaseTimeoutTestController.TIMEOUT_VALUE + " (+/- 100 ms). Actual: " + (timeoutTimeStamp - schedulingTimeStamp),
-            super.checkTimeMeasure(BaseTimeoutTestController.TIMEOUT_VALUE, timeoutTimeStamp - schedulingTimeStamp, 100, -1));
+                   super.checkTimeMeasure(BaseTimeoutTestController.TIMEOUT_VALUE, timeoutTimeStamp - schedulingTimeStamp, 100, -1)
+        );
         System.out.println("[INFO] Definied timeout for timeoutTest: " + BaseTimeoutTestController.TIMEOUT_VALUE + " ms / measured timeouthandling on runtime: " + (timeoutTimeStamp - schedulingTimeStamp) + " ms");
         
     }
@@ -389,14 +393,16 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5 + (BaseTimeoutAndStop1TestController.SLEEP_VALUE / 1000), TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         try
         {
             Thread.sleep(2000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -429,7 +435,8 @@ public class BaseContainerIT extends AbstractIT
         assertFalse("tracingEventLists should contains no more items " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         
         assertTrue("Timeout Handling should be invoked after  " + BaseTimeoutAndStop1TestController.TIMEOUT_VALUE + " (+/- 100 ms). Actual: " + (timeoutTimeStamp - schedulingTimeStamp),
-            super.checkTimeMeasure(BaseTimeoutAndStop1TestController.TIMEOUT_VALUE, timeoutTimeStamp - schedulingTimeStamp, 100, -1));
+                   super.checkTimeMeasure(BaseTimeoutAndStop1TestController.TIMEOUT_VALUE, timeoutTimeStamp - schedulingTimeStamp, 100, -1)
+        );
         System.out.println("[INFO] Definied timeout for timeoutAndStop1Test: " + BaseTimeoutAndStop1TestController.TIMEOUT_VALUE + " ms / measured timeouthandling on runtime: " + (timeoutTimeStamp - schedulingTimeStamp) + " ms");
         
     }
@@ -456,14 +463,16 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5 + (BaseTimeoutAndStop2TestController.SLEEP_VALUE / 1000), TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         try
         {
             Thread.sleep(2000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -520,7 +529,8 @@ public class BaseContainerIT extends AbstractIT
         assertFalse("tracingEventLists should contains no more items " + tracingEventPosition, tracingObject.getTracingEventList().size() > tracingEventPosition);
         
         assertTrue("Timeout Handling should be invoked after  " + BaseTimeoutAndStop2TestController.TIMEOUT_VALUE + " (+/- 100 ms). Actual: " + (timeoutTimeStamp - schedulingTimeStamp),
-            super.checkTimeMeasure(BaseTimeoutAndStop2TestController.TIMEOUT_VALUE, timeoutTimeStamp - schedulingTimeStamp, 100, -1));
+                   super.checkTimeMeasure(BaseTimeoutAndStop2TestController.TIMEOUT_VALUE, timeoutTimeStamp - schedulingTimeStamp, 100, -1)
+        );
         System.out.println("[INFO] Definied timeout for timeoutAndStop2Test: " + BaseTimeoutAndStop2TestController.TIMEOUT_VALUE + " ms / measured timeouthandling on runtime: " + (timeoutTimeStamp - schedulingTimeStamp) + " ms");
         
     }
@@ -547,7 +557,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(20, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -600,7 +611,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(BaseReCreateWorkerTestController.TIMEOUT_VALUE + 1500);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         latch = new CountDownLatch(1);
         
@@ -655,7 +667,8 @@ public class BaseContainerIT extends AbstractIT
         long timeDiff = timeoutTimeStamp - schedulingTimeStamp;
         
         assertTrue("First jobtimeout on recreate test  should be " + BaseReCreateWorkerTestController.TIMEOUT_VALUE + " (+/- 100 ms). Actual: " + timeDiff,
-            super.checkTimeMeasure(BaseReCreateWorkerTestController.TIMEOUT_VALUE, timeDiff, 100, -1));
+                   super.checkTimeMeasure(BaseReCreateWorkerTestController.TIMEOUT_VALUE, timeDiff, 100, -1)
+        );
         System.out.println("[INFO] Definied first jobtimeout in worker-recreate test: " + BaseReCreateWorkerTestController.TIMEOUT_VALUE + " ms / measured timeouthandling on runtime: " + timeDiff + " ms");
         
         // 5. First Job continue working with timeout flag = true // + 6000
@@ -699,7 +712,8 @@ public class BaseContainerIT extends AbstractIT
         
         timeDiff = timeoutTimeStamp - schedulingTimeStamp;
         assertTrue("Second jobtimeout on recreate test  should be " + BaseReCreateWorkerTestController.TIMEOUT_VALUE + " (+/- 100 ms). Actual: " + timeDiff,
-            super.checkTimeMeasure(BaseReCreateWorkerTestController.TIMEOUT_VALUE, timeDiff, 100, -1));
+                   super.checkTimeMeasure(BaseReCreateWorkerTestController.TIMEOUT_VALUE, timeDiff, 100, -1)
+        );
         System.out.println("[INFO] Definied second jobtimeout with new worker in worker-recreate test: " + BaseReCreateWorkerTestController.TIMEOUT_VALUE + " ms / measured timeouthandling on runtime: " + timeDiff + " ms");
         
         for (int i = 0; i < 6; i++)
@@ -735,7 +749,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -778,7 +793,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(BaseReScheduleTestController.RESCHEDULE_DELAY);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         event = new Event(BaseReScheduleTestController.RESCHEDULE_EVENT1, eventProperties);
         this.eventAdmin.sendEvent(event);
@@ -788,7 +804,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5 + (BaseReScheduleTestController.DELAY / 1000), TimeUnit.SECONDS); // TODO Timeout??
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -861,7 +878,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(BaseReScheduleTestController.RESCHEDULE_DELAY);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         event = new Event(BaseReScheduleTestController.RESCHEDULE_EVENT2, eventProperties);
         this.eventAdmin.sendEvent(event);
@@ -871,7 +889,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -939,7 +958,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(1000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         this.eventAdmin.sendEvent(new Event(BaseGetJobTestController.GETJOB_EVENT, new HashMap<String, Object>()));
         
@@ -948,7 +968,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5 + (BaseGetJobTestController.DELAY / 1000), TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -1001,7 +1022,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(3000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 8. Signal 2 Event
         
@@ -1208,7 +1230,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(3000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         final IQueuedEvent queuedEvent1 = (IQueuedEvent) queue.getStatePropertyBlock().getProperty(BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1);
         assertNotNull("queuedEvent1  should not be null", queuedEvent1);
@@ -1234,97 +1257,137 @@ public class BaseContainerIT extends AbstractIT
         // test queueevent filter
         
         assertTrue("queue.getEventList  1 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=value1)"), null)));
+                       new Object[]
+                           { queuedEvent1 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=value1)"), null)
+                   )
+        );
         
         // test some filter expressions
         
         assertTrue("queue.getEventList  2 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent2 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2=-200)"), null)));
+                       new Object[]
+                           { queuedEvent2 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2=-200)"), null)
+                   )
+        );
         assertTrue("queue.getEventList  3 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent2, queuedEvent3 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2>=-300)"), null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent2, queuedEvent3 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2>=-300)"), null)
+                   )
+        );
         assertTrue("queue.getEventList  4 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent3 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2>=0)"), null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent3 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL2>=0)"), null)
+                   )
+        );
         assertTrue("queue.getEventList  5 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent2 },
-            queue.getEventList(null, this.bundleContext.createFilter("(!(QINTVAL2>=0))"), null)));
+                       new Object[]
+                           { queuedEvent2 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(!(QINTVAL2>=0))"), null)
+                   )
+        );
         assertTrue("queue.getEventList  6 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent2, queuedEvent3 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL3=*)"), null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent2, queuedEvent3 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QINTVAL3=*)"), null)
+                   )
+        );
         assertTrue("queue.getEventList  7 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=*ue1)"), null)));
+                       new Object[]
+                           { queuedEvent1 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=*ue1)"), null)
+                   )
+        );
         assertTrue("queue.getEventList  8 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent2 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=value*)"), null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent2 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QSTRVAL1=value*)"), null)
+                   )
+        );
         assertTrue("queue.getEventList  9 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent2, queuedEvent3 },
-            queue.getEventList(null, this.bundleContext.createFilter("(|(QSTRVAL1=value*)(QSTRVAL1=abc))"), null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent2, queuedEvent3 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(|(QSTRVAL1=value*)(QSTRVAL1=abc))"), null)
+                   )
+        );
         assertTrue("queue.getEventList 10 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QBOOLVAL1=true)"), null)));
+                       new Object[]
+                           { queuedEvent1 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QBOOLVAL1=true)"), null)
+                   )
+        );
         assertTrue("queue.getEventList 11 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent2, queuedEvent3 },
-            queue.getEventList(null, this.bundleContext.createFilter("(QBOOLVAL1=false)"), null)));
+                       new Object[]
+                           { queuedEvent2, queuedEvent3 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(QBOOLVAL1=false)"), null)
+                   )
+        );
         assertTrue("queue.getEventList 12 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent2 },
-            queue.getEventList(null, this.bundleContext.createFilter("(!(|(QBOOLVAL2=true)(QBOOLVAL2=false)))"), null)));
+                       new Object[]
+                           { queuedEvent2 },
+                       queue.getEventList(null, this.bundleContext.createFilter("(!(|(QBOOLVAL2=true)(QBOOLVAL2=false)))"), null)
+                   )
+        );
         
         // test event filter
         
         assertTrue("queue.getEventList nativ  1 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1 },
-            queue.getEventList(null, null, this.bundleContext.createFilter("(STRVAL1=value1)"))));
+                       new Object[]
+                           { queuedEvent1 },
+                       queue.getEventList(null, null, this.bundleContext.createFilter("(STRVAL1=value1)"))
+                   )
+        );
         
         // test job filter
         
         assertTrue("queue.getJobList  1 should returns correct list", listContentEqueals(
-            new Object[]
-            { job2 },
-            queue.getTaskList(this.bundleContext.createFilter("(JSTRVAL2=valueb)"))));
+                       new Object[]
+                           { job2 },
+                       queue.getTaskList(this.bundleContext.createFilter("(JSTRVAL2=valueb)"))
+                   )
+        );
         
         // test topic
         
         assertTrue("queue.getEventList topic 1 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent3 },
-            queue.getEventList(new String[]
-            {
-                BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1,
-                BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT3
-            }, null, null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent3 },
+                       queue.getEventList(new String[]
+                                              {
+                                                  BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT1,
+                                                  BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.EVENT3
+                                              }, null, null
+                       )
+                   )
+        );
         
         assertTrue("queue.getEventList topic 2 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent2, queuedEvent3 },
-            queue.getEventList(new String[]
-            { BaseFilterTestController.ALL }, null, null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent2, queuedEvent3 },
+                       queue.getEventList(new String[]
+                                              { BaseFilterTestController.ALL }, null, null
+                       )
+                   )
+        );
         assertTrue("queue.getEventList topic 3 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent1, queuedEvent2, queuedEvent3 },
-            queue.getEventList(new String[]
-            { BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.ALL }, null, null)));
+                       new Object[]
+                           { queuedEvent1, queuedEvent2, queuedEvent3 },
+                       queue.getEventList(new String[]
+                                              { BaseFilterTestController.SCHEDULE_EVENT + BaseFilterTestController.ALL }, null, null
+                       )
+                   )
+        );
         assertTrue("queue.getEventList topic 4 should returns correct list", listContentEqueals(
-            new Object[]
-            { queuedEvent2 },
-            queue.getEventList(new String[]
-            { BaseFilterTestController.ALL + BaseFilterTestController.EVENT2 }, null, null)));
+                       new Object[]
+                           { queuedEvent2 },
+                       queue.getEventList(new String[]
+                                              { BaseFilterTestController.ALL + BaseFilterTestController.EVENT2 }, null, null
+                       )
+                   )
+        );
     }
     
     private boolean listContentEqueals(final Object[] expect, final List<?> actual)
@@ -1387,7 +1450,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(10, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -1450,7 +1514,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(1000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         final Event event2 = new Event(BaseServiceTestController.RESCHEDULE_EVENT2, new HashMap<String, Object>());
         this.eventAdmin.sendEvent(event2);
@@ -1460,7 +1525,8 @@ public class BaseContainerIT extends AbstractIT
             Thread.sleep(1000);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         final Event event3 = new Event(BaseServiceTestController.RESCHEDULE_EVENT3, new HashMap<String, Object>());
         this.eventAdmin.sendEvent(event3);
@@ -1470,7 +1536,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(10, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         Thread.sleep(3000);
         
@@ -1540,7 +1607,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         
@@ -1609,7 +1677,8 @@ public class BaseContainerIT extends AbstractIT
             latch.await(5, TimeUnit.SECONDS);
         }
         catch (final Exception e)
-        {}
+        {
+        }
         
         // 1. Queue Observe
         

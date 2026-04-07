@@ -42,7 +42,8 @@ public class QueueEventResultImpl implements IQueueEventResult
                 this.countDownLatch.await();
             }
             catch (final Exception e)
-            {}
+            {
+            }
         }
     }
     

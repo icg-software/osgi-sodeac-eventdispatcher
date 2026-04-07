@@ -168,7 +168,8 @@ public class SpooledQueueWorkerScheduler extends Thread
                 }
             }
             catch (final InterruptedException e)
-            {}
+            {
+            }
             catch (final Exception e)
             {
                 log(LogService.LOG_ERROR, "Exception while run SpooledQueueWorkerScheduler", e);

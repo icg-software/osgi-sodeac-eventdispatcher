@@ -46,7 +46,8 @@ import org.sodeac.eventdispatcher.itest.components.TracingEvent;
     EventConstants.EVENT_TOPIC + "=" + BaseServiceTestController.RESCHEDULE_EVENT1,
     EventConstants.EVENT_TOPIC + "=" + BaseServiceTestController.RESCHEDULE_EVENT2,
     EventConstants.EVENT_TOPIC + "=" + BaseServiceTestController.RESCHEDULE_EVENT3
-})
+}
+)
 
 public class BaseServiceTestController extends AbstractBaseTestController implements EventHandler, IQueueController, IOnQueuedEvent, IOnRemovedEvent, IOnTaskDone, IOnTaskError, IOnTaskTimeout, IOnFiredEvent, IOnQueueAttach, IOnQueueDetach,
     IOnQueueSignal, IQueueService

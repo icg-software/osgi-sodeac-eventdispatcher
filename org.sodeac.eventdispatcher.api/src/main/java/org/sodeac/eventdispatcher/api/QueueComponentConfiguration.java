@@ -56,6 +56,7 @@ public abstract class QueueComponentConfiguration implements Serializable
      *
      * @param dispatcherId id of dispatcher (NULL for all dispatchers ) managed the
      *                     queue
+     *
      * @return queue component configuration
      */
     protected QueueComponentConfiguration setDispatcherId(final String dispatcherId)
@@ -78,6 +79,7 @@ public abstract class QueueComponentConfiguration implements Serializable
      * setter for name of queue component
      *
      * @param name name of queue component
+     *
      * @return component configuration
      */
     protected QueueComponentConfiguration setName(final String name)
@@ -100,6 +102,7 @@ public abstract class QueueComponentConfiguration implements Serializable
      * setter for category of queue component
      *
      * @param category category of queue component
+     *
      * @return component configuration
      */
     protected QueueComponentConfiguration setCategory(final String category)
@@ -122,6 +125,7 @@ public abstract class QueueComponentConfiguration implements Serializable
      * setter for metrics requirement
      *
      * @param metricsRequirement declares necessity to use queue metrics or not
+     *
      * @return queue component configuration
      */
     protected QueueComponentConfiguration setQueueMetricsRequirement(final MetricsRequirement queueMetricsRequirement)
@@ -134,7 +138,7 @@ public abstract class QueueComponentConfiguration implements Serializable
      * getter for private queue worker requirement
      *
      * @return necessity to use same queue worker thread for synchronized queue
-     *         activities at all times
+     * activities at all times
      */
     protected PrivateQueueWorkerRequirement getPrivateQueueWorkerRequirement()
     {
@@ -147,6 +151,7 @@ public abstract class QueueComponentConfiguration implements Serializable
      * @param privateQueueWorkerRequirement declares necessity to use same queue
      *                                      worker thread for synchronized queue
      *                                      activities at all times
+     *
      * @return queue component configuration
      */
     protected QueueComponentConfiguration setPrivateQueueWorkerRequirement(final PrivateQueueWorkerRequirement privateQueueWorkerRequirement)
@@ -223,6 +228,7 @@ public abstract class QueueComponentConfiguration implements Serializable
          *
          * @param autoCreateQueue if true, dispatcher creates automatically a queue with
          *                        {@code queueId} if it still does not exist
+         *
          * @return queue component configuration
          */
         public BoundedByQueueId setAutoCreateQueue(final boolean autoCreateQueue)
@@ -235,7 +241,7 @@ public abstract class QueueComponentConfiguration implements Serializable
          * getter for auto create queue mode
          *
          * @return true, if queue should automatically create, if not exists. return
-         *         false, if not
+         * false, if not
          */
         public boolean isAutoCreateQueue()
         {
@@ -571,6 +577,7 @@ public abstract class QueueComponentConfiguration implements Serializable
          * setter for service timeout in ms
          *
          * @param timeOutInMS service timeout in ms
+         *
          * @return queue service configuration
          */
         public QueueServiceConfiguration setTimeOutInMS(final long timeOutInMS)
@@ -593,6 +600,7 @@ public abstract class QueueComponentConfiguration implements Serializable
          * setter for service heartbeat timeout in ms
          *
          * @param heartbeatTimeOutInMS service heartbeat timeout in ms
+         *
          * @return queue service configuration
          */
         public QueueServiceConfiguration setHeartbeatTimeOutInMS(final long heartbeatTimeOutInMS)
@@ -615,6 +623,7 @@ public abstract class QueueComponentConfiguration implements Serializable
          * setter for start delay of service in ms
          *
          * @param startDelayInMS start delay of service in ms
+         *
          * @return queue service configuration
          */
         public QueueServiceConfiguration setStartDelayInMS(final long startDelayInMS)
@@ -637,6 +646,7 @@ public abstract class QueueComponentConfiguration implements Serializable
          * setter for periodic repetition interval of service in ms
          *
          * @param periodicRepetitionIntervalMS repetition interval of service in ms
+         *
          * @return queue service configuration
          */
         public QueueServiceConfiguration setPeriodicRepetitionIntervalMS(final long periodicRepetitionIntervalMS)
