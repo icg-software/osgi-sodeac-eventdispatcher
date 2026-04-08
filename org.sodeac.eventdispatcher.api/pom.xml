@@ -19,6 +19,11 @@
             <artifactId>org.sodeac.common</artifactId>
             <version>${sodeac.common.version}</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.sodeac</groupId>
+            <artifactId>org.sodeac.multichainlist</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

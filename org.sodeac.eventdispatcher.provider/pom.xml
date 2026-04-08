@@ -18,10 +18,14 @@
             <artifactId>org.sodeac.eventdispatcher.api</artifactId>
             <version>${project.version}</version>
         </dependency>
+
         <dependency>
             <groupId>io.dropwizard.metrics</groupId>
             <artifactId>metrics-core</artifactId>
-            <version>3.2.6</version>
+        </dependency>
+        <dependency>
+            <groupId>org.sodeac</groupId>
+            <artifactId>org.sodeac.xuri</artifactId>
         </dependency>
     </dependencies>
 
