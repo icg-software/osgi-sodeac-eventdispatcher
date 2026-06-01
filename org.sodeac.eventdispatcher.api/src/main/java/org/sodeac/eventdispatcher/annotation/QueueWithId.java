@@ -1,12 +1,9 @@
 /*******************************************************************************
- * Copyright (c) 2018, 2019 Sebastian Palarus
- * All rights reserved. This program and the accompanying materials
- * are made available under the terms of the Eclipse Public License v2.0
- * which accompanies this distribution, and is available at
- * http://www.eclipse.org/legal/epl-v20.html
- *
- * Contributors:
- *     Sebastian Palarus - initial API and implementation
+ * Copyright (c) 2018, 2019 Sebastian Palarus All rights reserved. This program
+ * and the accompanying materials are made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution, and is
+ * available at http://www.eclipse.org/legal/epl-v20.html Contributors:
+ * Sebastian Palarus - initial API and implementation
  *******************************************************************************/
 package org.sodeac.eventdispatcher.annotation;
 
@@ -25,15 +22,21 @@ import org.sodeac.eventdispatcher.api.PrivateQueueWorkerRequirement;
 @Documented
 @Retention(RUNTIME)
 @Target(TYPE)
-@EventDispatcherAnnotation(tag="org.sodeac.eventdispatcher.api.IEventDispatcher")
+@EventDispatcherAnnotation(tag = "org.sodeac.eventdispatcher.api.IEventDispatcher")
 @Repeatable(QueuesWithId.class)
 public @interface QueueWithId
 {
-	String value();
-	String dispatcherId() default EventDispatcherConstants.DEFAULT_DISPATCHER_ID;
-	String name() default "";
-	String category() default "";
-	MetricsRequirement queueMetricRequirement() default MetricsRequirement.RequireMetrics;
-	PrivateQueueWorkerRequirement privateQueueWorkerRequirement() default PrivateQueueWorkerRequirement.NoPreferenceOrRequirement;
-	boolean autoCreateQueue() default true;
+    String value();
+    
+    String dispatcherId() default EventDispatcherConstants.DEFAULT_DISPATCHER_ID;
+    
+    String name() default "";
+    
+    String category() default "";
+    
+    MetricsRequirement queueMetricRequirement() default MetricsRequirement.RequireMetrics;
+    
+    PrivateQueueWorkerRequirement privateQueueWorkerRequirement() default PrivateQueueWorkerRequirement.NoPreferenceOrRequirement;
+    
+    boolean autoCreateQueue() default true;
 }

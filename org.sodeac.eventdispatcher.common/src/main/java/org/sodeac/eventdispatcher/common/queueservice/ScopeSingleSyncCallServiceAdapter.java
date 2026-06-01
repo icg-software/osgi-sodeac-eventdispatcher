@@ -8,56 +8,55 @@ import org.sodeac.eventdispatcher.api.IQueue;
 
 public class ScopeSingleSyncCallServiceAdapter<T>
 {
-	private Exchanger<T> exchanger = null;
-	private long defaultTimeout; 
-	private TimeUnit defaultUnit;
-	private IQueue queue;
-	private T value;
-	
-	protected IQueue getQueue()
-	{
-		return queue;
-	}
-	protected T getValue()
-	{
-		return value;
-	}
-	protected Exchanger<T> getExchanger()
-	{
-		return exchanger;
-	}
-	protected void setQueue(IQueue queue)
-	{
-		this.queue = queue;
-	}
-	public ScopeSingleSyncCallServiceAdapter(long defaultTimeout, TimeUnit defaultUnit)
-	{
-		super();
-		this.exchanger = new Exchanger<T>();
-		this.defaultTimeout = defaultTimeout;
-		this.defaultUnit = defaultUnit;
-	}
-	public void publishResult(T value)
-	{
-		this.value = value;
-		if(queue != null)
-		{
-			queue.rescheduleTask(ScopeSingleSyncCallService.SERVICE_ID,System.currentTimeMillis(),-1,-1);
-		}
-	}
-	public T waitForResult(long timeout, TimeUnit unit) throws InterruptedException, TimeoutException
-	{
-		try
-		{
-			return exchanger.exchange
-			(
-				null, 
-				(timeout < 1L) ? defaultTimeout : timeout, 
-				((timeout < 1L) || (unit == null)) ? defaultUnit : unit
-			);
-		}
-		finally
-		{
-		}
-	}
+    private Exchanger<T> exchanger = null;
+    private final long defaultTimeout;
+    private final TimeUnit defaultUnit;
+    private IQueue queue;
+    private T value;
+    
+    protected IQueue getQueue()
+    {
+        return this.queue;
+    }
+    
+    protected T getValue()
+    {
+        return this.value;
+    }
+    
+    protected Exchanger<T> getExchanger()
+    {
+        return this.exchanger;
+    }
+    
+    protected void setQueue(final IQueue queue)
+    {
+        this.queue = queue;
+    }
+    
+    public ScopeSingleSyncCallServiceAdapter(final long defaultTimeout, final TimeUnit defaultUnit)
+    {
+        super();
+        this.exchanger = new Exchanger<T>();
+        this.defaultTimeout = defaultTimeout;
+        this.defaultUnit = defaultUnit;
+    }
+    
+    public void publishResult(final T value)
+    {
+        this.value = value;
+        if (this.queue != null)
+        {
+            this.queue.rescheduleTask(ScopeSingleSyncCallService.SERVICE_ID, System.currentTimeMillis(), -1, -1);
+        }
+    }
+    
+    public T waitForResult(final long timeout, final TimeUnit unit) throws InterruptedException, TimeoutException
+    {
+        return this.exchanger.exchange(
+            null,
+            (timeout < 1L) ? this.defaultTimeout : timeout,
+            ((timeout < 1L) || (unit == null)) ? this.defaultUnit : unit
+        );
+    }
 }
